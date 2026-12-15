@@ -562,7 +562,7 @@
 .topbar{margin-top:14px!important;background:var(--glass)!important;border-color:var(--glass-line)!important}
 .topbar .brand strong{white-space:nowrap}
 .brand-mark{background:linear-gradient(140deg,var(--accent),var(--accent-2))!important;color:var(--rq-on-primary)!important}
-:is(.button,.button-secondary,.icon-button,.account-button,.settings-button,.campus-button,.ui-button,.text-button,.admin-link,.study-link,.view-btn){
+:is(.button,.button-secondary,.icon-button,.account-button,.settings-button,.campus-button,.view-btn){
   background:var(--glass)!important;border-color:var(--glass-line)!important;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 :is(.button,.button-secondary,.icon-button,.account-button,.settings-button,.campus-button,.ui-button,.text-button,.admin-link,.study-link,.view-btn):hover{
