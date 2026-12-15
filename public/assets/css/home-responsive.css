@@ -1,0 +1,24 @@
+/* v37: a public-only visual preview with no authentication or admin navigation. */
+html.riwaq-preview-mode #account-open,
+html.riwaq-preview-mode #admin-shortcut,
+html.riwaq-preview-mode #drawer-account-open,
+html.riwaq-preview-mode #drawer-admin-link,
+html.riwaq-preview-mode #auth-dialog {
+  display: none !important;
+}
+/* Improve clarity of the separate reader on small screens, without assuming Drive iframe pinch works. */
+@media (max-width: 680px) {
+  .reader-header {
+    align-items: flex-start;
+  }
+  .reader-main {
+    width: 100%;
+    min-height: 65dvh;
+  }
+  .reader-actions {
+    justify-content: space-between !important;
+  }
+  .reader-title {
+    flex: 1 1 60%;
+  }
+}

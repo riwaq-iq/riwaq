@@ -1,0 +1,57 @@
+/* توزيع أزرار النسخة الأصلية */
+.home-page .topbar .top-actions,
+.admin-body .topbar .top-actions {
+  align-items: center;
+  gap: .5rem;
+}
+
+.topbar .icon-button {
+  inline-size: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.topbar .account-button { min-block-size: 44px; }
+
+:is(.home-page, .admin-body, .settings-page, .tasks-page, .campus-page, .study-body, .note-tools-page)
+:is(.form-actions, .admin-welcome-actions, .settings-actions, .tasks-editor-actions,
+    .study-step-actions, .campus-actions, .rv50-actions, .rv55-actions, .row-actions) {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .65rem;
+}
+
+:is(.admin-body, .settings-page, .tasks-page, .campus-page, .study-body, .note-tools-page)
+:is(.form-actions, .admin-welcome-actions, .settings-actions, .tasks-editor-actions,
+    .study-step-actions, .campus-actions, .rv50-actions, .rv55-actions) > :is(button, a) {
+  min-block-size: 44px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.home-page .section-heading-row,
+.admin-body .panel-heading {
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  row-gap: .65rem;
+}
+.home-page .section-heading-row .view-switch { flex: 0 0 auto; }
+.home-page .view-switch .view-btn { min-block-size: 40px; min-inline-size: 40px; }
+.home-page .semester-tabs { gap: .7rem; grid-auto-rows: 1fr; }
+.home-page .semester-tab { margin: 0; min-block-size: 58px; }
+.admin-body .admin-panel { min-inline-size: 0; }
+.admin-body .panel-heading { margin-block-end: 1rem; }
+
+@media (max-width: 520px) {
+  :is(.settings-actions, .tasks-editor-actions, .rv55-actions, .rv50-actions) > :is(a, button) {
+    flex: 1 1 8rem;
+  }
+
+  .reader-body .reader-header { row-gap: .55rem; }
+  .reader-body .reader-actions { gap: .45rem; }
+  .reader-body .reader-actions > :is(a, button) { min-block-size: 44px; }
+}
+
+@media (max-width: 380px) {
+  .home-page .topbar .top-actions { column-gap: .3rem; }
+}

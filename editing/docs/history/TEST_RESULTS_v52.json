@@ -1,0 +1,11 @@
+{
+  "js_files": 55,
+  "js_syntax_errors": [],
+  "html_pages": 22,
+  "local_refs": 291,
+  "missing_references": [],
+  "checklist_items": 40,
+  "sql_one_transaction": true,
+  "sql_not_run_on_supabase": true,
+  "chromium_visual_test": "unavailable: headless process timed out"
+}

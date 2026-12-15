@@ -1,0 +1,52 @@
+/* توحيد هيدر الصفحات مع هيدر رواق الأصلي، دون تغيير لوحة الألوان أو تخطيط المحتوى. */
+.rq-site-bar {
+  box-sizing: border-box;
+  width: min(calc(100% - 42px), 1180px) !important;
+  max-width: 1180px !important;
+  min-height: 82px;
+  height: 82px;
+  margin: 14px auto 0 !important;
+  padding: 0 clamp(14px, 2.4vw, 28px) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--glass-line, var(--line)) !important;
+  border-radius: 24px !important;
+  background: var(--glass, var(--surface)) !important;
+  color: var(--text);
+  box-shadow: 0 12px 40px -16px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+}
+.rq-site-bar .brand { display:flex; align-items:center; gap:12px; min-width:0; color:inherit; text-decoration:none; }
+.rq-site-bar .brand-mark { width:42px; height:42px; flex:none; }
+.rq-site-bar .brand-mark svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; }
+.rq-site-bar .brand strong { display:block; font-size:19px; line-height:1.35; white-space:nowrap; }
+.rq-site-bar .brand small { display:block; color:var(--muted); font-size:11px; white-space:nowrap; }
+.rq-site-bar .top-actions { display:flex; align-items:center; justify-content:flex-end; gap:.5rem; margin-inline-start:auto; }
+.rq-site-bar .site-menu-open { display:grid; place-items:center; }
+.rq-scroll-header {
+  position: sticky !important;
+  top: 0;
+  z-index: 1000 !important;
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform .22s ease, opacity .22s ease;
+  will-change: transform;
+}
+.rq-scroll-header.rq-header-hidden {
+  transform: translateY(calc(-100% - 18px));
+  opacity: .96;
+  pointer-events: none;
+}
+#site-menu { z-index: 1200; }
+@media (max-width: 600px) {
+  .rq-site-bar { width: calc(100% - 20px) !important; min-height: 68px; height:68px; margin-top:8px !important; padding-inline:12px !important; border-radius:18px !important; }
+  .rq-site-bar .brand-mark { width:38px; height:38px; }
+  .rq-site-bar .brand strong { font-size:17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rq-scroll-header { transition:none; }
+}
+@media print { .rq-site-bar,.rq-scroll-header { display:none !important; } }

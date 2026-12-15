@@ -1,0 +1,301 @@
+/* جرس الإشعارات ومركز الإشعارات */
+#rv60-bell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.65rem;
+  min-block-size: 2.65rem;
+  padding: 0.55rem;
+}
+
+#rv60-bell svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+#rv60-badge {
+  position: absolute;
+  inset-block-start: -0.3rem;
+  inset-inline-end: -0.3rem;
+  min-inline-size: 1.25rem;
+  padding: 0.12rem 0.25rem;
+  border-radius: 1rem;
+  background: var(--accent-2);
+  color: #0a1424;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.notification-panel {
+  width: min(100% - 1.25rem, 40rem);
+  max-width: none;
+  max-height: min(82vh, 45rem);
+  max-height: min(82dvh, 45rem);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.notification-panel-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.notification-panel-header h2,
+.notification-panel-header p {
+  margin: 0;
+}
+
+.notification-panel-header p {
+  color: var(--muted);
+}
+
+.notification-panel-header button {
+  flex: none;
+}
+
+#rv60-notice-content {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 1rem 1rem;
+}
+
+#rv60-notice-content > section,
+#rv60-notice-content > div {
+  margin: 0;
+}
+
+#rv50-notifications-section h2 {
+  margin: 0;
+}
+
+.notification-panel .rv50-notice {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line);
+  overflow-wrap: anywhere;
+}
+
+#rv60-empty,
+.rv60-publication-option small {
+  margin: 0;
+  color: var(--muted, inherit);
+}
+
+/* الاستفتاء للطالب وخيارات النشر للإدارة */
+.rv60-poll,
+.rv60-publication-option,
+.rv60-supervisor-title {
+  margin-block-start: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line, #34435a);
+  border-radius: 0.75rem;
+}
+
+.rv60-poll summary {
+  cursor: pointer;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.rv60-poll fieldset,
+.rv60-publication-option fieldset {
+  display: grid;
+  gap: 0.45rem;
+  min-inline-size: 0;
+  margin: 0.75rem 0;
+  padding: 0.65rem;
+  border: 1px solid var(--line, #34435a);
+  border-radius: 0.65rem;
+}
+
+.rv60-poll label,
+.rv60-publication-option .rv60-inline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+  overflow-wrap: anywhere;
+}
+
+.rv60-poll input[type='radio'],
+.rv60-publication-option input[type='checkbox'] {
+  flex: none;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  accent-color: var(--accent, #8b7cff);
+}
+
+.rv60-poll small,
+.rv60-poll p {
+  color: var(--muted);
+}
+
+[data-post-form] :is(input, textarea):focus,
+#rv50-form :is(input, textarea):focus {
+  color: var(--text, #eef4ff);
+  caret-color: currentColor;
+  outline: 2px solid var(--accent, #8b7cff);
+  outline-offset: 2px;
+}
+
+.rv60-supervisor-title {
+  margin-block-start: 0;
+}
+
+@media (max-width: 530px) {
+  #rv60-bell {
+    min-inline-size: 2.35rem;
+    min-block-size: 2.35rem;
+  }
+}
+
+/* حركات قصيرة للبطاقات والجرس والجولة */
+@media (prefers-reduced-motion: no-preference) {
+  .notification-panel[open] #rv60-notice-content,
+  .rv60-poll[open] form,
+  .rv46-tour {
+    animation: rv60-reveal 220ms ease-out both;
+  }
+
+  .notification-panel :is(.rv50-notice, .rv46-event-card),
+  #rv60-bell svg {
+    transition: transform 180ms ease-out;
+  }
+
+  .notification-panel :is(.rv50-notice, .rv46-event-card):focus-within {
+    transform: translateY(-2px);
+  }
+
+  @media (hover: hover) {
+    .notification-panel :is(.rv50-notice, .rv46-event-card):hover {
+      transform: translateY(-2px);
+    }
+
+    #rv60-bell:hover svg {
+      transform: rotate(-12deg);
+    }
+  }
+}
+
+@keyframes rv60-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* استجابة قصيرة في مكتبة المواد والتنقل الإداري */
+@media (prefers-reduced-motion: no-preference) {
+  .courses-section :is(.subject-card, .course-tab),
+  .admin-sidebar .admin-tab {
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .courses-section :is(.subject-card, .course-tab):hover,
+    .admin-sidebar .admin-tab:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .admin-panel:not([hidden]) > .panel-heading {
+    animation: rv60-reveal 180ms ease-out both;
+  }
+}
+
+/* توزيع الأصوات في الموقع، وحقول الخيارات في محرر الإدارة */
+.poll-results {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.65rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poll-results li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--surface-3);
+  border-radius: 0.5rem;
+}
+
+.poll-results strong {
+  color: var(--accent-2);
+  white-space: nowrap;
+}
+
+.poll-options {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.poll-option-row {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.poll-option-row label {
+  min-width: 0;
+  flex: 1 1 11rem;
+}
+
+/* أسماء المصوّتين في لوحة الإدارة */
+.poll-voters {
+  margin-block: 0.25rem 0.65rem;
+  padding-inline-start: 0.5rem;
+}
+
+.poll-voters summary {
+  cursor: pointer;
+}
+
+.poll-voters li {
+  overflow-wrap: anywhere;
+}
+
+.poll-voters :is(ul, p):empty {
+  display: none;
+}
+
+.notice-kind-label {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  margin-block-end: 0.45rem;
+  color: var(--accent-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+[data-report-notice-list] { display: grid; gap: .55rem; margin-block-end: .7rem; }
+.report-notice-card {
+  display: grid;
+  gap: .3rem;
+  padding: .7rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+.report-notice-card p { margin: 0; white-space: pre-wrap; }
+.report-notice-card small { color: var(--muted); }
+.report-notice-card a { justify-self: start; }

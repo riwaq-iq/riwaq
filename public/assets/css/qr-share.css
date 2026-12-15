@@ -1,0 +1,73 @@
+.riwaq-qr-dialog {
+  direction: rtl;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: min(92vw, 410px);
+  width: 100%;
+  padding: 22px;
+  border: 1px solid #354365;
+  border-radius: 20px;
+  background: #111b2d;
+  color: #f2f4ff;
+  box-shadow: 0 15px 60px #0007;
+}
+.riwaq-qr-dialog::backdrop {
+  background: #060a17bb;
+  backdrop-filter: blur(5px);
+}
+.riwaq-qr-head,
+.riwaq-qr-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.riwaq-qr-dialog button {
+  background: #223352;
+  color: white;
+  border: 1px solid #3a4c6f;
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.riwaq-qr-graphic {
+  margin: 14px auto;
+  background: #fff;
+  padding: 10px;
+  border-radius: 13px;
+  max-width: 270px;
+  aspect-ratio: 1;
+}
+.riwaq-qr-graphic svg {
+  width: 100%;
+  height: 100%;
+}
+.riwaq-qr-caption {
+  font-size: 0.85rem;
+  color: #b9c6db;
+}
+.riwaq-qr-dialog p {
+  overflow-wrap: anywhere;
+}
+.riwaq-qr-dialog:focus-visible,
+.riwaq-qr-dialog button:focus-visible {
+  outline: 3px solid #8b7cff;
+  outline-offset: 2px;
+}
+.riwaq-event-attachment {
+  display: inline-block;
+  margin: 5px 6px 5px 0;
+  border: 1px solid #8273dc;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.82rem;
+  text-decoration: none;
+  color: inherit;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.riwaq-event-attachment:focus-visible {
+  outline: 3px solid #8b7cff;
+}

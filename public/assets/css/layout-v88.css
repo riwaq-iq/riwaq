@@ -1,0 +1,37 @@
+#hero-results:not([hidden]),.inline-notes {display:grid;gap:.4rem}
+#hero-results button,.inline-notes button {font:inherit;color:var(--text);text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:.65rem;padding:.6rem .85rem;cursor:pointer}
+.inline-notes {grid-column:1/-1;padding:1rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.inline-notes h4 {margin:0 0 .3rem}
+#home-hero #v26-next-lecture:not([hidden]) {flex:0 1 21rem;min-width:0;padding:1rem;background:var(--surface);border-radius:1rem}
+#home-hero:has(#v26-next-lecture:not([hidden])) #day-tasks {display:none}
+@media(max-width:740px){
+  #home-hero #v26-next-lecture:not([hidden]) {flex:auto;width:100%}
+  :root .home-page .home-study-shortcuts {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.65rem}
+  .home-page .home-study-shortcuts>a {min-width:0;height:auto;white-space:normal}
+}
+#desk table {border-collapse:collapse;width:100%;text-align:start}
+#desk :is(th,td){padding:.4rem;border-bottom:1px solid var(--line);text-align:start}
+#desk input[type=file]{max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+  #riwaq-entry-scene[open] .entry-box {animation:rq88-iris .65s cubic-bezier(.2,.7,.25,1) both}
+  @keyframes rq88-iris{from{clip-path:circle(3% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+  .admin-panel:not([hidden]) > :is(section,article,div):nth-child(-n+6),.inline-notes {animation:rq88-enter .3s ease-out both}
+  .admin-panel>:nth-child(2){animation-delay:40ms}.admin-panel>:nth-child(3){animation-delay:80ms}
+  @keyframes rq88-enter{from{opacity:.3;transform:translateY(7px)}to{opacity:1;transform:none}}
+  .admin-sidebar [aria-current],.admin-sidebar .active {box-shadow:inset -3px 0 var(--accent);transition:background-color .18s}
+}
+@media print{
+  body.attendance-page .attend>#desk, #desk .attend-card:has(#report), #desk #session,#desk #report {display:block!important}
+  #desk>.attend-card:not(:has(#report)),#desk .attend-card>h2,#desk button,#desk select,#desk form,#desk #status,#desk .attend-bar{display:none!important}
+  #desk table{color:#111;background:#fff}#desk tr{break-inside:avoid}
+}
+
+.admin-section-toggle {display:none}
+@media(max-width:960px){
+ #admin-section-toggle{display:block;margin-block:.7rem}
+ :root .admin-body #admin-section-toggle[aria-expanded=false]+.admin-layout .admin-sidebar{display:none!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .home-page .day-hero::after{animation:rq88-silk 14s ease-in-out infinite alternate}
+ @keyframes rq88-silk{to{transform:scale(1.045) translateX(1%)}}
+}

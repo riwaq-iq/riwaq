@@ -1,0 +1,41 @@
+/* v49 header & room controls */.admin-body>.topbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap
+}
+.admin-body>.topbar .top-actions {
+  margin-inline-start:auto;
+  display:flex;
+  gap:10px;
+  align-items:center
+}
+.admin-welcome-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px
+}
+.weekly-room {
+  width:100%
+}
+@media(max-width:680px) {
+  .admin-body>.topbar .top-actions {
+    margin-inline-start:0
+  }
+  .admin-body>.topbar {
+    padding-inline:12px
+  }
+}
+ .v49-admin-embed {
+  width:100%;
+  min-height:920px;
+  border:1px solid #334465;
+  border-radius:18px;
+  background:#0d1324
+}
+ @media(max-width:600px) {
+  .v49-admin-embed {
+    min-height:1100px
+  }
+}

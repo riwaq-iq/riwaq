@@ -1,0 +1,114 @@
+/* حسابات المستخدمين */
+.v34-users-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+  background: #17243c;
+  border-radius: 14px;
+  margin: 14px 0;
+}
+.v34-users-summary p {
+  width: 100%;
+  font-weight: 700;
+}
+.v34-count {
+  padding: 9px 13px;
+  border: 1px solid #3a4866;
+  border-radius: 12px;
+}
+.riwaq-v34-detail {
+  margin-inline-start: auto;
+}
+
+/* نطاق الإدارة */
+/* Riwaq v35 editor-local academic context. Original color palette. */
+.admin-welcome {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  flex-wrap: wrap !important;
+}
+.admin-welcome-heading {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.admin-welcome-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.admin-welcome-actions .button {
+  width: auto !important;
+  margin: 0 !important;
+  white-space: normal;
+}
+.riwaq-academic-context {
+  display: grid !important;
+  grid-template-columns: minmax(160px, 1.35fr) repeat(3, minmax(125px, 1fr));
+  gap: 12px !important;
+  align-items: end !important;
+  margin: 14px 0 22px !important;
+  box-sizing: border-box;
+}
+.riwaq-academic-context .riwaq-context-intro {
+  min-width: 0 !important;
+  display: grid;
+  gap: 4px;
+}
+.riwaq-academic-context label {
+  min-width: 0 !important;
+  width: 100%;
+  flex: none !important;
+}
+.riwaq-academic-context #academic-context-error {
+  grid-column: 1/-1;
+  min-height: 0;
+}
+.riwaq-academic-context #academic-context-error:empty {
+  display: none;
+}
+.riwaq-academic-context a {
+  color: #b7a9ff;
+  text-decoration: underline;
+}
+#weekly-group {
+  min-width: 170px;
+  max-width: 100%;
+  background: var(--surface-2);
+  color: var(--text);
+}
+@media (max-width: 950px) {
+  .riwaq-academic-context {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .riwaq-academic-context .riwaq-context-intro {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 620px) {
+  .admin-welcome {
+    align-items: stretch !important;
+  }
+  .admin-welcome-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .admin-welcome-actions .button {
+    width: 100% !important;
+    text-align: center;
+  }
+  .riwaq-academic-context {
+    grid-template-columns: 1fr !important;
+  }
+  .riwaq-academic-context .riwaq-context-intro {
+    grid-column: 1;
+  }
+  .riwaq-academic-context label {
+    width: 100%;
+  }
+}

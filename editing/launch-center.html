@@ -1,0 +1,191 @@
+<!doctype html>
+
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="noindex,nofollow" name="robots" />
+    <title>مركز الإطلاق | رِواق</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer="" src="../public/config.js"></script>
+    <script defer="" src="local-js/launch-admin-v42.js"></script>
+    <script src="../public/assets/js/theme.js?v=72"></script>
+    <link href="../public/assets/css/typography.css?v=72" rel="stylesheet" />
+    <link href="../public/assets/css/site-launch.css?v=72" rel="stylesheet" />
+    <link href="../public/assets/css/release-ui.css?v=72" rel="stylesheet" />
+    <link rel="stylesheet" href="../public/assets/css/daylight.css?v=72" />
+    <link href="../public/assets/css/riwaq-my-edits.css?v=72" rel="stylesheet" />
+    <link rel="icon" href="../public/icons/icon-192.png?v=72" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="../public/icons/icon-192.png?v=72" />
+    <link rel="stylesheet" href="../public/assets/css/student-journey.css?v=72" />
+    <script defer src="../public/assets/js/student-welcome.js?v=72"></script>
+  </head>
+  <body class="riwaq-launch-admin">
+    <!-- محتوى الصفحة -->
+    <main class="riwaq-launch-shell">
+      <nav>
+        <a href="../public/riwaq-control-8f2c.html"> العودة إلى إدارة رِواق </a>
+        ·
+        <a href="launch-audit.html"> فحص الجاهزية </a>
+      </nav>
+      <!-- رأس الصفحة -->
+      <header>
+        <h1>مركز الإطلاق والسلامة</h1>
+        <p>تحكم بحالة الموقع والإعلانات الطارئة. العمليات هنا لا تحذف بيانات الطلاب.</p>
+        <a class="button button-secondary" href="../public/riwaq-control-8f2c.html#overlays"
+          >إدارة الإعلانات داخل لوحة التحكم</a
+        >
+        <p>الإعلانات والإشعارات تُدار من لوحة التحكم. هذا المركز مخصص للصيانة والفحوص والتدقيق.</p>
+      </header>
+      <p id="launch-auth-status" role="status">جارٍ التحقق من صلاحيات المسؤول...</p>
+      <section hidden="" id="launch-admin-tools">
+        <div class="riwaq-launch-grid">
+          <article class="riwaq-launch-card">
+            <h2>وضع الصيانة</h2>
+            <p>
+              يعرض شاشة صيانة في صفحات الطلاب، حتى عند فتح رابط صفحة داخلية مباشرة. صفحات الإدارة
+              تبقى متاحة للمسؤول. هذا حجب واجهة، وليس جدارًا أمنيًا أو منعًا لملفات GitHub العامة.
+            </p>
+            <label class="riwaq-launch-check">
+              <input id="maintenance-enabled" type="checkbox" />
+              تفعيل شاشة الصيانة للطلاب
+            </label>
+            <label>
+              رسالة الصيانة
+              <textarea
+                id="maintenance-message"
+                maxlength="300"
+                placeholder="نجري تحسينات قصيرة على رِواق"
+                rows="3"
+              ></textarea>
+            </label>
+            <p class="riwaq-launch-hint">
+              يمكنك تعطيل الصيانة من هذه الصفحة حتى عند ظهورها للطلاب.
+            </p>
+          </article>
+          <article class="riwaq-launch-card" hidden="">
+            <h2>إعلان طارئ</h2>
+            <label class="riwaq-launch-check">
+              <input id="urgent-enabled" type="checkbox" />
+              إظهار الإعلان الطارئ
+            </label>
+            <label>
+              عنوان الإعلان
+              <input id="urgent-title" maxlength="100" placeholder="تنبيه مهم" />
+            </label>
+            <label>
+              تفاصيل الإعلان
+              <textarea id="urgent-message" maxlength="450" rows="3"></textarea>
+            </label>
+            <div class="riwaq-date-row">
+              <label>
+                تاريخ انتهاء التنبيه (اختياري)
+                <input id="urgent-expiry-day" type="date" />
+              </label>
+              <label>
+                الساعة
+                <select id="urgent-expiry-time">
+                  <option value="23:59">نهاية اليوم — 11:59 مساءً</option>
+                  <option value="08:00">8:00 صباحًا</option>
+                  <option value="12:00">12:00 ظهرًا</option>
+                  <option value="14:30">2:30 عصرًا</option>
+                  <option value="18:00">6:00 مساءً</option>
+                </select>
+              </label>
+            </div>
+            <input id="urgent-expiry" type="hidden" />
+            <button class="riwaq-secondary-button" id="clear-urgent-expiry" type="button">
+              إزالة تاريخ الانتهاء
+            </button>
+            <button class="riwaq-secondary-button" id="clear-urgent" type="button">
+              إزالة الإعلان الطارئ
+            </button>
+            <label>
+              عنوان زر رابط التنبيه (اختياري)
+              <input id="urgent-link-label" maxlength="45" placeholder="التفاصيل" />
+            </label>
+            <label>
+              الرابط (اختياري HTTPS)
+              <input id="urgent-link-url" placeholder="https://..." type="url" />
+            </label>
+            <p class="riwaq-launch-hint">
+              الإعلان يظهر لزوار الصفحة الرئيسية. الإعلانات الخاصة بقسم محدد تُدار من نظام الإعلانات
+              الأكاديمية.
+            </p>
+          </article>
+        </div>
+        <article class="riwaq-launch-card" hidden="">
+          <h2>إعلان منبثق اختياري</h2>
+          <p>
+            يمكن تحديد صفحة ظهوره وتجاهله لنفس الجلسة بعد إغلاقه. لا تُستخدم الإعلانات المنبثقة
+            لإجبار الطالب على التفاعل.
+          </p>
+          <label class="riwaq-launch-check">
+            <input id="popup-enabled" type="checkbox" />
+            تفعيل الإعلان المنبثق
+          </label>
+          <label>
+            عنوان الإعلان
+            <input id="popup-title" maxlength="100" placeholder="إعلان جديد" />
+          </label>
+          <label>
+            نص الإعلان
+            <textarea id="popup-message" maxlength="600" rows="3"></textarea>
+          </label>
+          <label>
+            صفحة العرض
+            <select id="popup-page">
+              <option value="home">الرئيسية فقط</option>
+              <option value="reader">قارئ الملازم</option>
+              <option value="my-study">ملخص دراستي</option>
+              <option value="student-tools">المهام والامتحانات</option>
+              <option value="profile">الملف الشخصي</option>
+              <option value="help">مركز المساعدة</option>
+              <option value="all">كل صفحات الطالب</option>
+            </select>
+          </label>
+          <label>
+            عنوان زر الرابط (اختياري)
+            <input id="popup-link-label" maxlength="45" placeholder="عرض التفاصيل" />
+          </label>
+          <label>
+            رابط الزر (HTTPS، اختياري)
+            <input id="popup-link-url" placeholder="https://..." type="url" />
+          </label>
+        </article>
+        <article class="riwaq-launch-card">
+          <h2>معاينة قبل الحفظ</h2>
+          <div class="riwaq-launch-preview" id="urgent-preview" role="status"></div>
+          <div class="riwaq-launch-actions">
+            <button id="preview-launch" type="button">تحديث المعاينة</button>
+            <button id="save-launch" type="button">نشر الإعدادات</button>
+          </div>
+          <p id="launch-save-status" role="status"></p>
+        </article>
+        <article class="riwaq-launch-card">
+          <h2>فحص جاهزية الإطلاق</h2>
+          <p>
+            تحقّق من اتصال Supabase والجداول المطلوبة ومن ملفات PWA. لا يثبت ذلك سلامة RLS أو نجاح
+            الاسترجاع.
+          </p>
+          <button id="launch-audit-run" type="button">فحص الآن</button>
+          <div id="launch-audit-results" role="status"></div>
+        </article>
+        <article class="riwaq-launch-card">
+          <h2>النسخ الاحتياطي وصلاحيات المساعدين</h2>
+          <p>
+            النسخ الكامل لقاعدة البيانات بما فيها Auth يتطلب أدوات Supabase الرسمية أو pg_dump خارج
+            متصفح الزوار. اتبع دليل النسخ الاحتياطي داخل الحزمة.
+          </p>
+          <p>
+            صلاحيات المساعدين لا تُفعل حتى توضع سياسات RLS حسب القسم وتُختبر بحسابات محدودة. لا
+            تستخدم مفاتيح الخدمة السرية داخل JavaScript.
+          </p>
+          <a href="docs/history/BACKUP_AND_SECURITY_v42_AR.md">
+            قراءة دليل الحماية والنسخ الاحتياطي
+          </a>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script src="assets/js/study-banner.js?v=77"></script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <meta content="noindex,nofollow" name="robots" />
+    <title>مرفقات المواعيد والإعلانات | إدارة رِواق</title>
+    <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+    <script defer="" src="config.js"></script>
+    <script defer src="assets/js/security.js?v=80"></script>
+    <script defer src="assets/js/supabase-client.js?v=80"></script>
+    <script defer="" src="assets/js/attachments-admin-v41.js?v=77"></script>
+    <script src="assets/js/theme.js?v=77"></script>
+    <link href="assets/css/typography.css?v=81" rel="stylesheet" />
+    <link href="assets/css/attachments.css?v=77" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
+    <link href="assets/css/riwaq-my-edits.css?v=77" rel="stylesheet" />
+    <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
+    <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
+    <script defer src="assets/js/student-welcome.js?v=86"></script>
+    <link rel="stylesheet" href="assets/css/riwaq-release.css?v=77" />
+    <script defer src="assets/js/upload-controls.js?v=77"></script>
+    <script defer src="assets/js/storage-upload.js?v=80"></script>
+      <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+    <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+  <body>
+    <!-- محتوى الصفحة -->
+    <main class="shell">
+      <!-- رأس الصفحة -->
+      <header>
+        <a href="riwaq-control-8f2c.html"> → العودة إلى إدارة رِواق </a>
+        <h1>مرفقات الإعلانات والواجبات والامتحانات</h1>
+        <p>
+          اربط صورة أو PDF أو رابطًا بالموعد المنشور أو المسودة. تظهر المرفقات للطلاب المعنيين بعد
+          نشر الموعد.
+        </p>
+      </header>
+      <section class="panel" id="auth-warning" role="status">
+        جارٍ التحقق من صلاحية المسؤول...
+      </section>
+      <section hidden="" id="attachment-manager">
+        <div class="panel">
+          <label>
+            اختر الإعلان أو الموعد
+            <select id="event-select"></select>
+          </label>
+          <label>
+            عنوان المرفق
+            <input id="attach-label" maxlength="150" placeholder="مثال: صورة جدول الامتحانات" />
+          </label>
+          <label>
+            رابط HTTPS اختياري
+            <input id="attach-url" placeholder="https://..." type="url" />
+          </label>
+          <label>
+            أو ملف PDF/صورة (حتى 10MB)
+            <input
+              accept="image/png,image/jpeg,image/webp,application/pdf"
+              id="attach-file"
+              type="file"
+            />
+          </label>
+          <button id="attach-save" type="button">إضافة المرفق</button>
+          <p id="attach-status" role="status"></p>
+        </div>
+        <div class="panel">
+          <h2>مرفقات الموعد المختار</h2>
+          <div id="attach-list"></div>
+        </div>
+      </section>
+      <p class="note">
+        رفع الملفات هنا مخصص فقط للمحتوى العام، ولا يسمح برفع بيانات طلاب خاصة. حماية الكتابة مفروضة
+        بسياسات Supabase عند تشغيل SQL الاختياري.
+      </p>
+    </main>
+      <script src="assets/js/riwaq-bg.js?v=87"></script>
+  <script defer src="assets/js/appearance.js?v=86"></script>
+</body>
+</html>

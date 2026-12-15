@@ -1,0 +1,323 @@
+/* Riwaq v43 – original navy/violet identity; shared welcome, maintenance and dialogs */
+.riwaq-university-note {
+  display: block;
+  color: #aebbd7;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  margin-top: 5px;
+}
+.study-complete {
+  border: 1px solid #6b68a9;
+  background: linear-gradient(145deg, #202d49, #151e35);
+  padding: clamp(20px, 4vw, 34px);
+  border-radius: 22px;
+  text-align: center;
+  animation: riwaq-appear 0.5s ease both;
+}
+.study-complete[hidden] {
+  display: none;
+}
+.study-complete-icon,
+.riwaq-lettermark {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #7165cf, #a298ef);
+  color: white;
+  font-weight: 800;
+  width: 68px;
+  height: 68px;
+  font-size: 2.4rem;
+  box-shadow: 0 12px 30px #0004;
+}
+.study-complete h2 {
+  margin: 17px 0 9px;
+}
+.study-complete p {
+  line-height: 1.8;
+  color: #b9c6e3;
+}
+.study-install-link {
+  background: none !important;
+  border: 1px solid #7579ad;
+  border-radius: 12px;
+  color: #dedbff;
+  padding: 12px 16px;
+  width: 100%;
+  font: inherit;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.riwaq-maintenance-v43 {
+  animation: riwaq-appear 0.42s ease both;
+  z-index: 2147483000;
+}
+.riwaq-maintenance-v43 article {
+  animation: riwaq-float-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.riwaq-maintenance-v43 .riwaq-lettermark {
+  margin: 0 auto;
+  animation: riwaq-breathe 3s ease-in-out infinite;
+}
+.riwaq-maintenance-v43 small {
+  display: block;
+  color: #bec4e0;
+  margin-top: 16px;
+}
+.riwaq-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  background: rgba(6, 11, 24, 0.75);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  backdrop-filter: blur(8px);
+}
+.riwaq-popup-card {
+  width: min(100%, 510px);
+  box-sizing: border-box;
+  background: #18243a;
+  color: #f7f6ff;
+  border: 1px solid #7772b4;
+  border-radius: 22px;
+  padding: clamp(20px, 4vw, 30px);
+  box-shadow: 0 20px 65px #0008;
+  animation: riwaq-float-in 0.36s ease both;
+}
+.riwaq-popup-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #b6b3f5;
+}
+.riwaq-popup-head .riwaq-lettermark {
+  width: 40px;
+  height: 40px;
+  font-size: 1.4rem;
+  border-radius: 11px;
+}
+.riwaq-popup-card h2 {
+  font-size: clamp(1.3rem, 4vw, 1.75rem);
+  margin: 18px 0 7px;
+}
+.riwaq-popup-card p {
+  white-space: pre-wrap;
+  line-height: 1.9;
+  color: #d6ddf3;
+}
+.riwaq-popup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.riwaq-popup-actions button,
+.riwaq-popup-link {
+  border: 1px solid #7772b4;
+  color: #fff;
+  background: #2b3453;
+  border-radius: 10px;
+  padding: 10px 17px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.riwaq-popup-link {
+  background: #7664d7;
+  border-color: #7664d7;
+}
+.riwaq-urgent-v43 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  box-shadow: 0 8px 25px #0002;
+}
+.riwaq-urgent-v43 small {
+  color: #c6b9ff;
+}
+.riwaq-urgent-v43 strong {
+  font-size: 1.08rem;
+}
+.riwaq-urgent-v43 button {
+  flex-shrink: 0;
+}
+.riwaq-secondary-button {
+  margin-top: 8px;
+  background: #27314f !important;
+  border: 1px solid #676a9a !important;
+}
+.v40-personal-greeting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  line-height: 1.65;
+}
+.v40-personal-greeting strong {
+  color: inherit;
+}
+@keyframes riwaq-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes riwaq-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes riwaq-breathe {
+  50% {
+    transform: scale(1.06);
+    filter: brightness(1.12);
+  }
+}
+@media (max-width: 480px) {
+  .riwaq-popup-card {
+    padding: 20px;
+  }
+  .riwaq-urgent-v43 {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .riwaq-maintenance-v43 article {
+    padding: 25px 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riwaq-popup-card,
+  .riwaq-maintenance-v43,
+  .riwaq-maintenance-v43 article,
+  .riwaq-maintenance-v43 .riwaq-lettermark,
+  .study-complete {
+    animation: none !important;
+  }
+}
+.login-wrap[hidden],
+#riwaq-attachments-dialog[hidden] {
+  display: none !important;
+}
+.riwaq-attachments-dialog {
+  width: min(96vw, 720px);
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #7771af;
+  border-radius: 19px;
+  background: #16233b;
+  color: #f5f5ff;
+  box-shadow: 0 22px 70px #0007;
+}
+.riwaq-attachments-dialog::backdrop {
+  background: #000b;
+  backdrop-filter: blur(4px);
+}
+.riwaq-attachments-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.riwaq-attachments-dialog label {
+  display: grid;
+  gap: 8px;
+  margin: 13px 0;
+}
+.riwaq-attachments-dialog input,
+.riwaq-attachments-dialog select {
+  width: 100%;
+  min-height: 43px;
+  box-sizing: border-box;
+  background: #192a46;
+  color: white;
+  border: 1px solid #576184;
+  border-radius: 9px;
+  padding: 9px;
+  font: inherit;
+}
+.riwaq-attachments-dialog button {
+  min-height: 42px;
+  cursor: pointer;
+}
+.riwaq-attachments-dialog .panel {
+  margin-top: 20px;
+}
+.riwaq-attachments-dialog .item {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px;
+  border-bottom: 1px solid #394969;
+}
+.riwaq-attachments-dialog .item a {
+  color: #b9b5ff;
+}
+.riwaq-attachments-dialog #attach-save {
+  background: #7365dc;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+}
+.riwaq-attachments-open {
+  margin: 12px 0;
+}
+.riwaq-university-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #3c4765;
+}
+.riwaq-university-row button {
+  background: #302e50;
+  color: #fff;
+  border: 1px solid #8073b8;
+  border-radius: 9px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.riwaq-date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.riwaq-launch-card select {
+  width: 100%;
+  display: block;
+  border: 1px solid #657096;
+  background: #111b30;
+  color: #fff;
+  border-radius: 9px;
+  padding: 10px;
+  font: inherit;
+}
+.riwaq-urgent-v43 .riwaq-popup-link {
+  display: inline-block;
+  margin-top: 10px;
+}
+@media (max-width: 560px) {
+  .riwaq-date-row {
+    grid-template-columns: 1fr;
+  }
+}
+/* Friendly first-use guide: gentle motion with reduced-motion fallback */
+.riwaq-guide {
+  animation: riwaq-float-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .riwaq-guide {
+    animation: none !important;
+  }
+}

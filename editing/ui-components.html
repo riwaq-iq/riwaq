@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>مكوّنات الواجهة | رِواق</title>
+    <link rel="icon" href="../public/icons/riwaq-book.svg" type="image/svg+xml" />
+    <script src="../public/assets/js/theme.js?v=72"></script>
+    <link rel="stylesheet" href="../public/assets/css/styles.css?v=72" />
+    <link rel="stylesheet" href="../public/assets/css/typography.css?v=72" />
+    <link rel="stylesheet" href="../public/assets/css/daylight.css?v=72" />
+    <link rel="stylesheet" href="../public/assets/css/uiverse-components.css?v=72" />
+    <link rel="stylesheet" href="../public/assets/css/riwaq-release.css?v=72" />
+    <script defer src="../public/assets/js/upload-controls.js?v=72"></script>
+  </head>
+  <body>
+    <main class="container riwaq-ui" style="max-width: 44rem; padding-block: 1.5rem">
+      <a href="../public/index.html">العودة إلى رِواق</a>
+      <h1>معاينة المكوّنات</h1>
+      <p>هذه الصفحة لتجربة المكوّنات قبل نقلها إلى صفحات الموقع.</p>
+
+      <!-- الصق HTML الخاص بمكوّنك بعد هذا التعليق داخل main. -->
+      <section class="ui-card ui-pattern">
+        <h2>بطاقة بملمس خلفية</h2>
+        <p>أزل الفئة ui-pattern من البطاقة لإخفاء الملمس.</p>
+      </section>
+
+      <form class="ui-form" action="#" style="margin-block-start: 1rem">
+        <h2>نموذج تجريبي</h2>
+        <label class="ui-field">
+          عنوان الملزمة
+          <input type="text" placeholder="مثال: مراجعة الفصل الأول" />
+        </label>
+        <label class="ui-field">
+          الملاحظات
+          <textarea rows="3"></textarea>
+        </label>
+        <label class="ui-check">
+          <input type="checkbox" />
+          إتاحة الحفظ على الجهاز
+        </label>
+        <label class="ui-field">رفع ملفات أو صور
+          <input type="file" name="preview_files" accept="application/pdf,image/*" multiple />
+        </label>
+        <div>
+          <button type="button" class="button button-primary ui-button">زر تجريبي</button>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>

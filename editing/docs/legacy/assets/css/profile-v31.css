@@ -1,0 +1,49 @@
+.profile-academic-link {
+  border:1px solid #334562;
+  background:#18263f;
+  border-radius:14px;
+  padding:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  margin:14px 0
+}
+.profile-academic-link>div {
+  flex:1;
+  min-width:220px
+}
+.profile-academic-link p {
+  color:#b3c2dd;
+  font-size:13px;
+  margin:6px 0
+}
+.profile-email-change {
+  flex:1;
+  min-width:200px;
+  display:grid;
+  gap:6px
+}
+.profile-email-change input {
+  height:43px;
+  color:inherit;
+  background:#121e32;
+  border:1px solid #364869;
+  padding:10px;
+  border-radius:10px
+}
+.profile-academic-link button {
+  font:inherit;
+  cursor:pointer
+}
+@media(max-width:600px) {
+  .profile-academic-link {
+    align-items:stretch;
+    flex-direction:column
+  }
+  .profile-academic-link a,.profile-academic-link button {
+    width:100%;
+    text-align:center
+  }
+}

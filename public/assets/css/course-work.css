@@ -1,0 +1,39 @@
+.course-shell { width: min(calc(100% - 2rem), 68rem); margin-inline: auto; padding-block: 1rem 3rem; }
+.course-top, .course-actions, .course-filters, .course-row-head { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.course-top { justify-content: space-between; min-height: 3.5rem; border-block-end: 1px solid var(--line); }
+.course-heading { margin-block: 1.4rem 1rem; }
+.course-heading h1 { margin: 0 0 .35rem; font-size: clamp(1.65rem, 4vw, 2.55rem); }
+.course-heading p, .course-small, .course-meta { color: var(--muted); }
+.course-filters { align-items: end; margin-block: .85rem 1.2rem; }
+.course-filters label { flex: 1 1 14rem; }
+.course-shell :is(label, .course-editor label) { display: grid; min-width: 0; gap: .35rem; }
+.course-shell :is(select, input:not([type="checkbox"]), textarea), .course-editor :is(select, input, textarea) { min-height: 44px; width: 100%; min-width: 0; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface-2); color: var(--text); font: inherit; }
+.course-shell textarea, .course-editor textarea { resize: vertical; min-height: 6rem; }
+.course-button { display: inline-flex; justify-content: center; align-items: center; gap: .4rem; min-height: 44px; border: 1px solid var(--line); border-radius: .65rem; padding: .45rem .85rem; background: var(--surface-2); color: var(--text); text-decoration: none; font: inherit; cursor: pointer; }
+.course-button.primary { background: var(--accent); border-color: var(--accent); color: var(--daylight-on-accent, #111323); font-weight: 700; }
+.course-button.danger { color: var(--danger); }
+.course-button[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-3); }
+.course-button:disabled { opacity: .55; cursor: wait; }
+.course-icon { display: inline-block; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.course-list { display: grid; gap: .8rem; }
+.course-card { border: 1px solid var(--line); border-radius: .9rem; padding: clamp(.85rem, 3vw, 1.3rem); background: var(--surface); min-width: 0; }
+.course-row-head { justify-content: space-between; align-items: start; }
+.course-card h2 { margin: .3rem 0; font-size: 1.22rem; overflow-wrap: anywhere; }
+.course-card h3 { margin: 1rem 0 .35rem; font-size: 1rem; }
+.course-card p { margin: .5rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.course-meta { display: flex; gap: .4rem 1rem; flex-wrap: wrap; margin-block: .4rem; font-size: .85rem; }
+.course-kind { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .5rem; border-radius: .5rem; background: var(--surface-2); color: var(--accent-2); font-size: .85rem; }
+.course-status { min-height: 1.5em; margin-block: .8rem; color: var(--muted); }
+.course-status.error { color: var(--danger); }
+.course-due.overdue { color: var(--danger); }
+.course-empty { padding: 1.3rem; border: 1px dashed var(--line); border-radius: .7rem; color: var(--muted); }
+.course-editor { display: grid; gap: .8rem; margin-block: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--surface); }
+.course-editor [hidden], .course-shell [hidden] { display: none !important; }
+.course-editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.course-admin-head { display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.course-admin-list { margin-block: 1rem; }
+.course-card:target, .course-card.course-highlight { outline: 2px solid var(--accent); outline-offset: 3px; }
+.course-mark { display: inline-flex !important; align-items: center; gap: .5rem; margin-block: .75rem; cursor: pointer; }
+.course-mark input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.course-shell :is(a, button, input, textarea, select):focus-visible, .course-editor :is(button, input, textarea, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media(max-width: 620px) { .course-editor-grid { grid-template-columns: 1fr; } .course-shell { width: min(calc(100% - 1.2rem), 68rem); } }

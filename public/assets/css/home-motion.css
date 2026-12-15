@@ -1,0 +1,70 @@
+/* حركة الكتاب. اضبط الخيارات التالية أو عطّلها من data-book-animation في index.html. */
+.book-motion {
+  --book-float-duration: 3.6s;
+  --book-float-distance: .95rem;
+  --book-float-tilt: -5deg;
+  --book-float-count: 3;
+}
+.hero-book-volume {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.riwaq-entry-scene {
+  width: min(24rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 0;
+  border-radius: 1.15rem;
+  background: transparent;
+  color: var(--text);
+  text-align: center;
+}
+.riwaq-entry-scene::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+
+/* بطاقة الدخول. غيّر rise في data-entry-animation إلى none لإيقاف حركتها. */
+.entry-box {
+  --entry-enter-duration: .42s;
+  --entry-enter-distance: .45rem;
+  display: grid;
+  justify-items: center;
+  gap: .45rem;
+  padding: clamp(1.3rem, 5vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  background: var(--surface);
+}
+.entry-box-mark { display: block; margin-block-end: .3rem; }
+.entry-box h2 { margin: 0; font-size: clamp(1.35rem, 4.5vw, 1.85rem); }
+.entry-box p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.entry-box form { margin-block-start: .35rem; }
+.entry-box button { min-height: 44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .book-motion[data-book-animation="float"].is-book-visible .hero-book-volume {
+    animation: book-float var(--book-float-duration) ease-in-out var(--book-float-count);
+  }
+  .book-motion[data-book-animation="float"].is-book-visible .hero-book-spark {
+    animation: book-spark var(--book-float-duration) ease-in-out var(--book-float-count);
+  }
+  .riwaq-entry-scene[open] .entry-box[data-entry-animation="rise"] {
+    animation: entry-box-rise var(--entry-enter-duration) cubic-bezier(.2,.65,.28,1) both;
+  }
+  .riwaq-entry-scene[data-entry-state="leaving"] {
+    animation: entry-box-out .2s ease-in both;
+  }
+}
+
+@keyframes book-float {
+  0%, 100% { transform: none; }
+  45% { transform: translateY(calc(-1 * var(--book-float-distance))) rotate(var(--book-float-tilt)); }
+}
+@keyframes book-spark {
+  0%, 100% { opacity: .45; }
+  45% { opacity: 1; }
+}
+@keyframes entry-box-rise {
+  from { opacity: .15; transform: translateY(var(--entry-enter-distance)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes entry-box-out { to { opacity: 0; } }

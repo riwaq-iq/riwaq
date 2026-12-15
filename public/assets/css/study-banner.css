@@ -1,0 +1,51 @@
+.riwaq-onboarding {
+  max-width: 1250px;
+  margin: 14px auto 0;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-radius: 14px;
+  border: 1px solid #534993;
+  background: #19213a;
+  color: #f3f2ff;
+}
+.riwaq-onboarding[hidden] {
+  display: none;
+}
+.riwaq-onboarding > div {
+  flex: 1;
+}
+.riwaq-onboarding strong {
+  font-size: 15px;
+}
+.riwaq-onboarding p {
+  margin: 4px 0 0;
+  color: #b8c4dd;
+  font-size: 12px;
+}
+.riwaq-onboarding a {
+  background: #8878f6;
+  padding: 9px 13px;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 10px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.riwaq-onboarding button {
+  border: 0;
+  background: transparent;
+  color: #c1cbe0;
+  font-size: 24px;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .riwaq-onboarding {
+    margin: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .riwaq-onboarding a {
+    font-size: 13px;
+  }
+}

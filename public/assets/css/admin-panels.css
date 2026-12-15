@@ -1,0 +1,316 @@
+/* أقسام لوحة الإدارة */
+/* Riwaq v55: native admin tools; CSS scoped to avoid polluting the old theme. */
+.riwaq-unified-v55 .riwaq-native-tool {
+  min-width: 0;
+  font: inherit;
+}
+.riwaq-unified-v55 .riwaq-native-tool[hidden],
+.riwaq-unified-v55 .admin-tab[hidden],
+.riwaq-unified-v55 .riwaq-owner-only[hidden],
+.riwaq-unified-v55 .row-actions button[hidden] {
+  display: none !important;
+}
+.riwaq-native-tool header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.riwaq-native-tool header h1 {
+  font-size: 1.5rem;
+}
+.riwaq-native-tool .rv50-mark {
+  display: grid;
+  place-items: center;
+  background: #6655dc;
+  border-radius: 12px;
+  width: 3rem;
+  height: 3rem;
+}
+.riwaq-native-tool form,
+.riwaq-native-tool .rv50-list,
+.riwaq-native-tool .rv55-form,
+.riwaq-native-tool .rv55-list article {
+  border: 1px solid #354463;
+  background: #17233b;
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 22px);
+  margin: 12px 0;
+}
+.riwaq-native-tool .grid,
+.riwaq-native-tool .rv50-grid,
+.riwaq-native-tool .rv55-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.riwaq-native-tool label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 8px 0;
+}
+.riwaq-native-tool input:not([type='checkbox']),
+.riwaq-native-tool select,
+.riwaq-native-tool textarea {
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+.riwaq-native-tool input[type='checkbox'] {
+  width: auto;
+}
+.riwaq-native-tool .check,
+.riwaq-native-tool .rv50-check,
+.riwaq-native-tool .rv55-inline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.riwaq-native-tool .actions,
+.riwaq-native-tool .rv50-actions,
+.riwaq-native-tool .rv55-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.riwaq-native-tool .rv50-item,
+.riwaq-native-tool .cards article {
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid #354463;
+  border-radius: 14px;
+  background: #17233b;
+}
+.riwaq-native-tool .rv50-item img,
+.riwaq-native-tool .cards img {
+  width: min(100%, 320px);
+  height: auto;
+  object-fit: contain;
+}
+.riwaq-native-tool .rv50-actions button,
+.riwaq-native-tool .actions button,
+.riwaq-native-tool .rv55-actions button {
+  border: 1px solid #6a72ba;
+  border-radius: 10px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+.riwaq-native-tool #rv50-status,
+.riwaq-native-tool #status,
+.riwaq-native-tool [data-post-status] {
+  color: #bacbef;
+  padding: 8px 0;
+}
+@media (max-width: 700px) {
+  .riwaq-native-tool .grid,
+  .riwaq-native-tool .rv50-grid,
+  .riwaq-native-tool .rv55-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rv55-scope-diagnostic {
+  font: inherit;
+  font-size: 0.9rem;
+  border-inline-start: 3px solid #8e80e9;
+  padding: 8px 12px;
+  color: #c4cce6;
+}
+.riwaq-unified-v55 .riwaq-native-tool,
+.riwaq-unified-v55 .riwaq-native-tool input,
+.riwaq-unified-v55 .riwaq-native-tool select,
+.riwaq-unified-v55 .riwaq-native-tool textarea,
+.riwaq-unified-v55 .riwaq-native-tool button {
+  font-family: 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif;
+}
+.riwaq-unified-v55 [hidden] {
+  display: none !important;
+}
+
+/* الهيكل الدراسي */
+.academic-shell {
+  max-width: 1100px;
+  margin: auto;
+}
+.academic-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.academic-head small {
+  color: #b7aeff;
+}
+.academic-head h1 {
+  margin: 7px 0;
+  font-size: 30px;
+}
+.academic-head p {
+  max-width: 780px;
+  color: #aec0da;
+  font-size: 14px;
+}
+.academic-link {
+  border: 1px solid #3a4766;
+  border-radius: 10px;
+  padding: 11px 15px;
+  color: #e9edff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.academic-status {
+  padding: 13px 18px;
+  border: 1px solid #46526c;
+  border-radius: 12px;
+  margin: 14px 0;
+  color: #c5d0e6;
+}
+.academic-status:empty {
+  display: none;
+}
+.academic-block {
+  padding: 22px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  border: 1px solid #2c3b58;
+  background: #111a2c;
+}
+.academic-block h2 {
+  margin-top: 0;
+  font-size: 21px;
+}
+.academic-block form {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.academic-block form label {
+  flex: 1;
+  min-width: 180px;
+  font-size: 13px;
+  display: grid;
+  gap: 7px;
+}
+.academic-block input,
+.academic-block select {
+  width: 100%;
+  height: 44px;
+  background: #182640;
+  color: #fff;
+  border-radius: 9px;
+  border: 1px solid #384866;
+  padding: 0 12px;
+  font: inherit;
+  color-scheme: dark;
+}
+.academic-block form button {
+  background: #8878f6;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 17px;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.academic-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+.academic-record {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #2a3a54;
+  border-radius: 11px;
+  background: #192740;
+}
+.academic-record span {
+  flex: 1;
+  line-height: 1.7;
+}
+.academic-record small {
+  display: block;
+  color: #adbbd0;
+}
+.academic-record button {
+  font: inherit;
+  padding: 8px 11px;
+  background: #253650;
+  border: 1px solid #49587a;
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.academic-record button:disabled {
+  opacity: 0.6;
+}
+.academic-footnote {
+  font-size: 13px;
+  color: #bccbe0;
+  line-height: 1.8;
+}
+@media (max-width: 640px) {
+  .academic-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .academic-block {
+    padding: 16px;
+  }
+  .academic-block form {
+    display: grid;
+  }
+  .academic-block form label {
+    min-width: 0;
+  }
+  .academic-record {
+    flex-wrap: wrap;
+  }
+}
+
+/* حقول النشر وحالة الحفظ */
+.riwaq-native-tool :is(input:not([type='checkbox']), textarea, select) {
+  color: var(--text);
+  caret-color: currentColor;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  padding: 0.7rem 0.8rem;
+  min-height: 44px;
+}
+.riwaq-native-tool :is(input, textarea, select):focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.riwaq-native-tool :is(.rv50-actions, .actions, .rv55-actions) button {
+  background: var(--surface-3);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+.riwaq-native-tool :is(.rv50-actions, .actions, .rv55-actions) button[type='submit'] {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+.riwaq-native-tool button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.riwaq-native-tool [data-save-status] {
+  color: var(--text);
+  padding: 0.6rem 0;
+  margin: 0;
+}
+.riwaq-native-tool [data-save-status]:empty {
+  display: none;
+}

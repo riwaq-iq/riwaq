@@ -1,0 +1,204 @@
+/* Riwaq v42 launch experience — original navy/violet palette */
+.riwaq-maintenance {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #0b1426;
+  color: #f6f3ff;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  text-align: center;
+  overflow: auto;
+  box-sizing: border-box;
+  font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+}
+.riwaq-maintenance[hidden],
+.riwaq-urgent[hidden],
+.riwaq-guide[hidden] {
+  display: none !important;
+}
+.riwaq-maintenance article {
+  width: min(100%, 550px);
+  border: 1px solid #4a477a;
+  background: #18243b;
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 12px 50px #0005;
+}
+.riwaq-maintenance h1 {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  margin: 14px 0;
+}
+.riwaq-maintenance p {
+  white-space: pre-wrap;
+  line-height: 1.9;
+}
+.riwaq-urgent {
+  margin: 12px auto;
+  padding: 15px 18px;
+  max-width: 1150px;
+  border-radius: 16px;
+  background: #2a2043;
+  color: #faf7ff;
+  border: 1px solid #a293ed;
+  font-family: inherit;
+}
+.riwaq-urgent strong {
+  display: block;
+}
+.riwaq-urgent p {
+  margin: 5px 0;
+  white-space: pre-wrap;
+}
+.riwaq-urgent button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #a293ed;
+  border-radius: 10px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.riwaq-guide {
+  position: fixed;
+  z-index: 9000;
+  bottom: 22px;
+  inset-inline-end: 18px;
+  width: min(355px, calc(100vw - 36px));
+  background: #182540;
+  color: white;
+  padding: 17px;
+  border: 1px solid #8175c9;
+  border-radius: 18px;
+  box-shadow: 0 8px 38px #0006;
+  box-sizing: border-box;
+  font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+}
+.riwaq-guide p {
+  line-height: 1.8;
+}
+.riwaq-guide button {
+  border: 1px solid #a69af1;
+  background: #6d5dd6;
+  color: white;
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.riwaq-guide button.secondary {
+  background: transparent;
+}
+.riwaq-guide .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.riwaq-guide a {
+  color: #eee6ff;
+  text-decoration: underline;
+}
+.riwaq-launch-admin {
+  margin: 0;
+  min-height: 100vh;
+  background: #101827;
+  color: #f0eef9;
+  font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  line-height: 1.7;
+}
+.riwaq-launch-shell {
+  max-width: 1100px;
+  margin: auto;
+  padding: clamp(16px, 3vw, 36px);
+}
+.riwaq-launch-shell a {
+  color: #bcb5ff;
+}
+.riwaq-launch-shell header {
+  margin: 20px 0;
+}
+.riwaq-launch-shell h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.riwaq-launch-shell h2 {
+  font-size: 1.13rem;
+}
+.riwaq-launch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.riwaq-launch-card {
+  padding: 20px;
+  background: #1b253a;
+  border: 1px solid #354364;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.riwaq-launch-card label {
+  display: block;
+  margin: 13px 0;
+}
+.riwaq-launch-card input:not([type='checkbox']),
+.riwaq-launch-card textarea {
+  width: 100%;
+  display: block;
+  box-sizing: border-box;
+  border: 1px solid #657096;
+  background: #111b30;
+  color: #fff;
+  border-radius: 9px;
+  padding: 10px;
+  font: inherit;
+}
+.riwaq-launch-check {
+  display: flex !important;
+  gap: 8px;
+  align-items: center;
+}
+.riwaq-launch-card button {
+  background: #7567da;
+  border: 0;
+  color: #fff;
+  border-radius: 9px;
+  padding: 10px 16px;
+  min-height: 42px;
+  font: inherit;
+  cursor: pointer;
+}
+.riwaq-launch-card button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.riwaq-launch-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.riwaq-launch-preview {
+  padding: 15px;
+  border: 1px solid #625a91;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  background: #261f3c;
+}
+.riwaq-launch-hint {
+  color: #bbc3dd;
+  font-size: 0.9rem;
+}
+@media (max-width: 680px) {
+  .riwaq-launch-grid {
+    grid-template-columns: 1fr;
+  }
+  .riwaq-launch-card {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riwaq-guide,
+  .riwaq-maintenance,
+  .riwaq-urgent {
+    animation: none !important;
+    transition: none !important;
+  }
+}

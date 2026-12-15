@@ -1,0 +1,394 @@
+/* Welcome only: original Riwaq navy and indigo palette. Customize here. */
+.riwaq-welcome[hidden] {
+  display: none !important;
+}
+.riwaq-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  isolation: isolate;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  place-items: center;
+  padding: 24px 18px;
+  background: radial-gradient(ellipse at 54% 34%, #20294e 0%, #111a31 41%, #0b1120 78%);
+  color: #f7f8ff;
+  text-align: center;
+  font-family: var(--riwaq-font, 'IBM Plex Sans Arabic', Tahoma, sans-serif);
+}
+.riwaq-welcome::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    transparent 24%,
+    rgba(113, 99, 229, 0.09) 62%,
+    transparent 88%
+  );
+  pointer-events: none;
+}
+.welcome-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(36px);
+  opacity: 0.32;
+  animation: welcomeGlow 7s ease-in-out infinite alternate;
+}
+.welcome-glow-one {
+  width: min(55vw, 430px);
+  height: min(55vw, 430px);
+  top: -160px;
+  right: -90px;
+  background: #5859b8;
+}
+.welcome-glow-two {
+  width: min(42vw, 290px);
+  height: min(42vw, 290px);
+  bottom: -100px;
+  left: -55px;
+  background: #247d94;
+  animation-delay: -3s;
+}
+.riwaq-welcome-inner {
+  position: relative;
+  width: min(100%, 520px);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0;
+  margin: auto;
+  padding: 12px 0 20px;
+  z-index: 1;
+}
+.welcome-illustration {
+  width: min(72vw, 320px);
+  height: 235px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  animation: welcomeAppear 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+.welcome-ring {
+  position: absolute;
+  border: 1px solid rgba(164, 159, 250, 0.24);
+  border-radius: 50%;
+  transform: rotate(-14deg);
+}
+.welcome-ring-one {
+  width: 255px;
+  height: 175px;
+  animation: welcomeRing 12s ease-in-out infinite alternate;
+}
+.welcome-ring-two {
+  width: 300px;
+  height: 200px;
+  border-color: rgba(121, 199, 214, 0.11);
+  animation: welcomeRing 16s ease-in-out infinite alternate-reverse;
+}
+.welcome-book {
+  width: 235px;
+  max-width: 75%;
+  filter: drop-shadow(0 15px 22px #070e2380);
+  transform-origin: center 70%;
+  animation:
+    welcomeBookRise 1s 0.05s both,
+    welcomeFloat 4.5s 1.05s ease-in-out infinite alternate;
+  z-index: 2;
+}
+.welcome-book-shadow {
+  position: absolute;
+  bottom: 13px;
+  width: 155px;
+  height: 18px;
+  background: #030816;
+  border-radius: 50%;
+  filter: blur(14px);
+  opacity: 0.66;
+}
+.welcome-spark {
+  position: absolute;
+  color: #afa3ff;
+  text-shadow: 0 0 20px #9786ee;
+  animation: welcomeTwinkle 3.5s ease-in-out infinite alternate;
+}
+.welcome-spark-a {
+  font-size: 27px;
+  top: 16px;
+  right: 20px;
+}
+.welcome-spark-b {
+  font-size: 23px;
+  bottom: 50px;
+  left: 15px;
+  animation-delay: -1.5s;
+}
+.welcome-copy {
+  animation: welcomeAppear 0.85s 0.3s both;
+}
+.riwaq-welcome .riwaq-welcome-eyebrow {
+  display: block;
+  color: #c0b9ff;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  font-size: 14px;
+}
+.riwaq-welcome h2 {
+  margin: 9px 0 14px;
+  font-size: clamp(31px, 6.5vw, 45px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+  color: #fff;
+}
+.riwaq-welcome h2 span {
+  background: linear-gradient(90deg, #a69bff, #69d0dc);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.riwaq-welcome p {
+  max-width: 410px;
+  margin: 0 auto;
+  line-height: 1.95;
+  color: #b8c5df;
+  font-size: clamp(13px, 3.5vw, 15px);
+}
+.riwaq-welcome .welcome-primary {
+  width: min(100%, 350px);
+  margin: 31px 0 10px;
+  padding: 14px 24px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  border: 0;
+  border-radius: 15px;
+  background: #8b7cff;
+  color: #fff;
+  box-shadow: 0 12px 28px #6158da44;
+  font: 700 16px var(--riwaq-font, 'IBM Plex Sans Arabic', sans-serif);
+  cursor: pointer;
+  animation: welcomeAppear 0.85s 0.6s both;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.riwaq-welcome .welcome-primary:hover {
+  background: #9b8cff;
+  transform: translateY(-2px);
+}
+.riwaq-welcome .welcome-primary:focus-visible {
+  outline: 3px solid #d8d4ff;
+  outline-offset: 4px;
+}
+.riwaq-welcome .welcome-footnote {
+  color: #8999bc;
+  font-size: 12px;
+  line-height: 1.7;
+  animation: welcomeAppear 0.85s 0.75s both;
+}
+.riwaq-welcome.welcome-exit {
+  animation: welcomeDismiss 0.38s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes welcomeAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes welcomeBookRise {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.83) rotate(-7deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+@keyframes welcomeFloat {
+  from {
+    transform: translateY(0) rotate(-1deg);
+  }
+  to {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+@keyframes welcomeRing {
+  from {
+    transform: rotate(-12deg) scale(0.98);
+  }
+  to {
+    transform: rotate(12deg) scale(1.04);
+  }
+}
+@keyframes welcomeTwinkle {
+  from {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+@keyframes welcomeGlow {
+  from {
+    opacity: 0.2;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0.4;
+    transform: translate3d(25px, 15px, 0);
+  }
+}
+@keyframes welcomeDismiss {
+  to {
+    opacity: 0;
+    transform: scale(1.025);
+    visibility: hidden;
+  }
+}
+@media (max-width: 480px) {
+  .riwaq-welcome {
+    padding: 15px;
+  }
+  .welcome-illustration {
+    height: 203px;
+    margin-bottom: 5px;
+  }
+  .welcome-ring-one {
+    width: 220px;
+    height: 150px;
+  }
+  .welcome-ring-two {
+    width: 250px;
+    height: 178px;
+  }
+  .welcome-book {
+    width: 210px;
+  }
+  .riwaq-welcome .welcome-primary {
+    margin-top: 25px;
+  }
+  .riwaq-welcome h2 {
+    margin-top: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riwaq-welcome *,
+  .riwaq-welcome::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .riwaq-welcome.welcome-exit {
+    display: none !important;
+  }
+}
+/* v44: keep welcome art and action centered across desktop and mobile. */
+.riwaq-welcome {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+.riwaq-welcome-inner {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-block: clamp(14px, 4vh, 36px);
+}
+.welcome-illustration {
+  max-width: 100%;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .riwaq-welcome {
+    padding: 18px 14px;
+    place-items: center;
+  }
+  .riwaq-welcome-inner {
+    width: 100%;
+    padding: 12px 0;
+  }
+  .welcome-illustration {
+    height: clamp(145px, 28dvh, 215px);
+    margin: 0 auto 8px;
+  }
+  .welcome-book {
+    width: min(55vw, 200px);
+  }
+  .welcome-ring-one {
+    width: min(63vw, 220px);
+  }
+  .welcome-ring-two {
+    width: min(75vw, 255px);
+  }
+  .riwaq-welcome h2 {
+    font-size: clamp(28px, 8vw, 40px);
+    line-height: 1.35;
+  }
+  .riwaq-welcome .welcome-primary {
+    width: min(100%, 350px);
+    margin-inline: auto;
+  }
+}
+@media (max-height: 650px) {
+  .welcome-illustration {
+    height: 125px;
+  }
+  .welcome-book {
+    width: 145px;
+  }
+  .riwaq-welcome .welcome-primary {
+    margin-top: 15px;
+  }
+}
+
+/* The document behind the welcome dialog should not create a second scrollbar. */
+.study-body.welcome-active {
+  overflow: hidden;
+  padding: 0;
+}
+
+.welcome-active .study-card {
+  display: none;
+}
+
+.riwaq-welcome {
+  min-height: 0;
+  overflow: hidden auto;
+  place-items: safe center;
+}
+
+.riwaq-welcome::before,
+.riwaq-welcome .welcome-glow {
+  position: fixed;
+}
+
+.riwaq-welcome-inner {
+  padding-block: clamp(12px, 2.5dvh, 30px);
+}
+
+@media (max-height: 530px) {
+  .riwaq-welcome .welcome-illustration {
+    height: 92px;
+  }
+  .riwaq-welcome .welcome-book {
+    width: 115px;
+  }
+  .riwaq-welcome .welcome-ring {
+    height: 78px;
+  }
+  .riwaq-welcome .welcome-primary {
+    min-height: 44px;
+  }
+}

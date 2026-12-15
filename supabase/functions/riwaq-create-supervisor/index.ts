@@ -1,0 +1,126 @@
+import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
+import { audit, originHeaders, readObject } from '../_shared/guard.ts';
+
+const action = 'create_supervisor';
+const auth = { persistSession: false, autoRefreshToken: false };
+
+Deno.serve(async (request) => {
+  const cors = originHeaders(request);
+  if (!cors) return new Response(null, { status: 403 });
+  const respond = (status: number, data: unknown) => new Response(JSON.stringify(data), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8' },
+  });
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (request.method !== 'POST') return respond(405, { error: 'استخدم طلب POST.' });
+
+  const url = Deno.env.get('SUPABASE_URL');
+  const anon = Deno.env.get('SUPABASE_ANON_KEY');
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !anon || !key) return respond(503, { error: 'إعدادات الخدمة غير مكتملة.' });
+
+  try {
+    const token = request.headers.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
+    if (!token) return respond(401, { error: 'سجّل الدخول أولًا.' });
+    const client = createClient(url, anon, {
+      auth, global: { headers: { Authorization: 'Bearer ' + token } },
+    });
+    const identity = await client.auth.getUser(token);
+    if (identity.error || !identity.data.user) {
+      audit(action, 'invalid_session');
+      return respond(401, { error: 'الجلسة غير صالحة.' });
+    }
+    const owner = await client.rpc('riwaq_is_owner');
+    if (owner.error || owner.data !== true) {
+      audit(action, 'denied');
+      return respond(403, { error: 'العملية للمالك فقط.' });
+    }
+
+    const admin = createClient(url, key, { auth });
+    const limit = await admin.rpc('riwaq_edge_rate_v80', {
+      p_actor: identity.data.user.id, p_action: action,
+    });
+    if (limit.error) throw limit.error;
+    if (!limit.data) {
+      audit(action, 'rate_limited');
+      return respond(429, { error: 'بلغت حد المحاولات. حاول بعد عشر دقائق.' });
+    }
+    const input = await readObject(request);
+    const mode = typeof input.action === 'string' ? input.action : 'create';
+    if (mode !== 'create') {
+      const targetId = typeof input.user_id === 'string' ? input.user_id : '';
+      if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(targetId) || targetId === identity.data.user.id)
+        return respond(400, { error: 'الحساب المحدد غير صالح.' });
+      const protectedOwner = await admin.from('riwaq_site_owner').select('user_id').eq('user_id', targetId).maybeSingle();
+      if (protectedOwner.error) throw protectedOwner.error;
+      if (protectedOwner.data) return respond(403, { error: 'لا يمكن تعديل حساب مالك رواق من هذه الواجهة.' });
+      if (mode === 'update') {
+        const name = typeof input.display_name === 'string' ? input.display_name.trim() : '';
+        const username = typeof input.username === 'string' ? input.username.trim().toLowerCase() : '';
+        const job = typeof input.job_title === 'string' ? input.job_title.trim() : '';
+        if (!name || name.length > 80 || job.length > 100 || (username && !/^[a-z0-9_.-]{3,30}$/.test(username)))
+          return respond(400, { error: 'تحقق من الاسم واسم المستخدم والصفة الوظيفية.' });
+        const updated = await admin.from('profiles').update({ display_name: name, username: username || null, job_title: job }).eq('id', targetId).select('id').maybeSingle();
+        if (updated.error || !updated.data) return respond(409, { error: 'تعذّر تحديث ملف الحساب.' });
+        const authUpdate = await admin.auth.admin.updateUserById(targetId, { user_metadata: { display_name: name, username, job_title: job } });
+        if (authUpdate.error) return respond(409, { error: 'تم تحديث الملف، لكن تعذّر تحديث بيانات تسجيل الدخول.' });
+        audit(action, 'profile_updated');
+        return respond(200, { updated: true, user_id: targetId });
+      }
+      if (mode === 'disable' || mode === 'enable') {
+        const changed = await admin.auth.admin.updateUserById(targetId, { ban_duration: mode === 'disable' ? '876000h' : 'none' });
+        if (changed.error) return respond(409, { error: 'تعذّر تغيير حالة الحساب.' });
+        const profileState = await admin.from('profiles').update({ account_active: mode === 'enable' }).eq('id', targetId);
+        if (profileState.error) return respond(409, { error: 'تم تحديث حالة تسجيل الدخول، لكن تعذّر حفظ حالة الحساب في الملف.' });
+        audit(action, mode === 'disable' ? 'account_disabled' : 'account_enabled');
+        return respond(200, { updated: true, active: mode === 'enable', user_id: targetId });
+      }
+      if (mode === 'delete') {
+        if (input.confirm !== 'DELETE') return respond(400, { error: 'تأكيد الحذف غير مكتمل.' });
+        const removed = await admin.auth.admin.deleteUser(targetId);
+        if (removed.error) return respond(409, { error: 'تعذّر حذف الحساب.' });
+        audit(action, 'account_deleted');
+        return respond(200, { deleted: true, user_id: targetId });
+      }
+      return respond(400, { error: 'نوع العملية غير مدعوم.' });
+    }
+    const name = typeof input.display_name === 'string' ? input.display_name.trim() : '';
+    const job = typeof input.job_title === 'string' ? input.job_title.trim() : '';
+    const username = typeof input.username === 'string' ? input.username.trim().toLowerCase() : '';
+    const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
+    const password = typeof input.password === 'string' ? input.password : '';
+    const passwordBytes = new TextEncoder().encode(password).length;
+    if (!name || name.length > 80 || job.length > 100 || password.length < 12 || passwordBytes > 72) {
+      return respond(400, { error: 'أدخل الاسم وكلمة مرور من 12 حرفًا على الأقل وبحد أقصى 72 بايت.' });
+    }
+    if (username && !/^[a-z0-9_.-]{3,30}$/.test(username)) {
+      return respond(400, { error: 'اسم المستخدم غير صالح.' });
+    }
+    if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      return respond(400, { error: 'أدخل بريدًا إلكترونيًا صالحًا.' });
+    }
+    // Keep the owner-driven provisioning contract. This creates a student, never a grant.
+    const created = await admin.auth.admin.createUser({
+      email, password, email_confirm: true, user_metadata: {display_name: name, username, job_title: job},
+    });
+    const id = created.data.user?.id;
+    if (created.error || !id) return respond(409, { error: 'تعذّر إنشاء الحساب. تحقّق من البيانات.' });
+    const updated = await admin.from('profiles')
+      .upsert({ id, display_name: name, username: username || null, job_title: job, role: 'student', account_active: true }, { onConflict: 'id' });
+    if (updated.error) {
+      const cleanup = await admin.auth.admin.deleteUser(id);
+      audit(action, cleanup.error ? 'cleanup_failed' : 'profile_rejected');
+      return respond(409, { error: 'تعذّر تهيئة ملف الحساب. تأكّد من عدم تكرار اسم المستخدم.' });
+    }
+    audit(action, 'created');
+    return respond(200, { id, display_name: name, username: username || null,
+      requires_email_login: true, created: true });
+  } catch (error) {
+    if (error instanceof Response) {
+      audit(action, 'invalid_payload');
+      return respond(error.status, { error: 'بيانات الطلب أو حجمها غير صالح.' });
+    }
+    audit(action, 'internal_error');
+    return respond(500, { error: 'تعذّر إكمال العملية.' });
+  }
+});

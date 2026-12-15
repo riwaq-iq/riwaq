@@ -1,0 +1,903 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script src="assets/js/study-banner.js?v=77"></script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
+    <meta content="no-cache, no-store, must-revalidate" http-equiv="Cache-Control" />
+    <meta content="#101827" name="theme-color" />
+    <link href="manifest.webmanifest?v=77" rel="manifest" />
+    <meta
+      content="رواق: المواد والملازم والجداول الأسبوعية والامتحانات والإعلانات الدراسية لكل قسم ومرحلة ومجموعة."
+      name="description"
+    />
+    <meta content="index,follow" name="robots" />
+    <meta content="website" property="og:type" />
+    <meta content="رواق" property="og:title" />
+    <meta content="موادك وملازمك وجداولك الجامعية في مكان واحد." property="og:description" />
+    <title>رواق</title>
+    <script src="assets/js/inline-index-1.js"></script>
+    <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+    <script defer="" src="config.js"></script>
+    <script defer src="assets/js/security.js?v=80"></script>
+    <script defer src="assets/js/supabase-client.js?v=80"></script>
+    <script defer src="assets/js/task-account.js?v=85"></script>
+    <script defer src="assets/js/private-avatar-v57.js?v=77"></script>
+    <script defer src="assets/js/academic-scope.js?v=77"></script>
+    <script defer src="assets/js/campus-data.js?v=90"></script>
+    <script defer src="assets/js/campus-home.js?v=77"></script>
+    <script defer="" src="assets/js/app.js?v=88"></script>
+    <link rel="stylesheet" href="assets/css/campus.css?v=77">
+    <script defer src="assets/js/student-welcome.js?v=86"></script>
+    <script defer src="assets/js/student-guide.js?v=77"></script>
+    <script defer="" src="assets/js/student.js?v=88"></script>
+    <script defer="" src="assets/js/study-account-sync.js?v=77"></script>
+    <script defer="" src="assets/js/home-v40.js?v=85"></script>
+    <script defer="" src="assets/js/release-public-v43.js?v=77"></script>
+    <script defer src="assets/js/preview-publications-v58.js?v=77"></script>
+    <script defer src="assets/js/polls-public-v60.js?v=77"></script>
+    <script defer src="assets/js/notice-center-v60.js?v=85"></script>
+    <script defer src="assets/js/absence-notices.js?v=85"></script>
+    <script defer src="assets/js/student-report-notices.js?v=80"></script>
+    <script defer="" src="assets/js/experience-v46.js?v=77"></script>
+    <script src="assets/js/theme.js?v=77"></script>
+    <link href="assets/css/styles.css?v=77" rel="stylesheet" />
+    <link href="assets/css/home-design.css?v=77" rel="stylesheet" />
+    <link href="assets/css/shared-components.css?v=77" rel="stylesheet" />
+    <link href="assets/css/study-banner.css?v=77" rel="stylesheet" />
+    <link href="assets/css/typography.css?v=81" rel="stylesheet" />
+    <link href="assets/css/home-responsive.css?v=77" rel="stylesheet" />
+    <link href="assets/css/launch-polish.css?v=77" rel="stylesheet" />
+    <link href="assets/css/home-status.css?v=77" rel="stylesheet" />
+    <link href="assets/css/site-launch.css?v=77" rel="stylesheet" />
+    <link href="assets/css/release-ui.css?v=77" rel="stylesheet" />
+    <link href="assets/css/home-interactions.css?v=77" rel="stylesheet" />
+    <link href="assets/css/home-and-welcome.css?v=77" rel="stylesheet" />
+    <link href="assets/css/home-cards.css?v=77" rel="stylesheet" />
+    <link href="assets/css/qr-share.css?v=77" rel="stylesheet" />
+    <link href="assets/css/home-utilities.css?v=77" rel="stylesheet" />
+    <link href="assets/css/student-announcements.css?v=77" rel="stylesheet" />
+    <link href="assets/css/student-content.css?v=77" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/notifications-and-polls.css?v=77" />
+    <link rel="stylesheet" href="assets/css/home-layout.css?v=81.2" />
+    <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
+    <link rel="stylesheet" href="assets/css/site-footer.css?v=77" />
+    <link rel="stylesheet" href="assets/css/home-book.css?v=77" />
+    <link rel="stylesheet" href="assets/css/home-motion.css?v=77" />
+    <link href="assets/css/riwaq-my-edits.css?v=77" rel="stylesheet" />
+    <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
+    <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
+    <link rel="stylesheet" href="assets/css/control-polish.css?v=77" />
+    <link rel="stylesheet" href="assets/css/journey-v70.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-release.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-motion.css?v=77" />
+    <script defer src="assets/js/riwaq-motion.js?v=77"></script>
+    <script defer src="assets/js/upload-controls.js?v=77"></script>
+    <script defer src="assets/js/storage-upload.js?v=80"></script>
+    <link rel="stylesheet" href="assets/css/layout-corrections.css?v=1" />
+    <link rel="stylesheet" href="assets/css/v80-interactions.css?v=80" />
+    <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+      <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+    <link rel="stylesheet" href="assets/css/day-home.css?v=85">
+  <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+  <body class="home-page">
+    <a class="riwaq-skip-link" href="#courses-section"> تجاوز إلى المواد الدراسية </a>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <!-- الهيدر وحساب الطالب وجرس الإشعارات -->
+    <header class="topbar">
+      <a aria-label="رواق - الرئيسية" class="brand" href="#home-hero">
+        <span class="brand-mark">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"
+            ></path>
+          </svg>
+        </span>
+        <span>
+          <strong id="site-title">رواق</strong><small class="brand-subtitle">بوابتك الجامعية</small>
+        </span>
+      </a>
+      <nav class="day-nav" aria-label="التنقل الرئيسي">
+        <a href="#home-hero" aria-current="page">الرئيسية</a><a href="#courses-section">موادي</a>
+        <button type="button" id="nav-notes" aria-haspopup="dialog">الملازم</button><a id="day-nav-schedule" href="study-campus.html#schedule">المحاضرات</a>
+      </nav>
+      <div class="top-actions">
+        <button
+          type="button"
+          id="rv60-bell"
+          class="icon-button"
+          aria-label="الإشعارات"
+          aria-controls="riwaq-notifications"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+        >
+        
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+          >
+            <path class="riwaq-original-bell" d="M18 8a6 6 0 0 0-12 0c0 7-2 7-2 9h16c0-2-2-2-2-9M10 21h4" />
+            <path class="riwaq-polished-bell" style="display:none" stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+          </svg>
+          <span id="rv60-badge" hidden></span>
+        </button>
+        <button class="account-button" id="account-open" aria-label="حسابي">
+          <span class="account-avatar" id="account-avatar"> ♙ </span>
+          <span id="account-label" class="visually-hidden">تسجيل الدخول</span><span class="day-chevron" aria-hidden="true"></span>
+        </button>
+
+        
+        <a class="admin-link" hidden="" href="riwaq-control-8f2c.html" id="admin-shortcut">
+          <svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#shield"></use></svg>
+          لوحة الإدارة
+        </a>
+        <button
+          aria-expanded="false"
+          aria-label="فتح قائمة رِواق"
+          aria-haspopup="dialog"
+          class="icon-button menu-open-button"
+          id="tools-menu-open"
+          title="الأدوات والإعدادات"
+        >
+          <svg class="menu-icon riwaq-original-icon" aria-hidden="true"><use href="icons/lucide.svg#menu"></use></svg>
+          <span class="riwaq-polished-menu" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </header>
+    <main class="container home-content">
+      <!-- مسافات كل قسم: غيّر --section-space-before أو --section-space-after على القسم نفسه. -->
+      <!-- واجهة الترحيب الرئيسية -->
+      <section class="home-section hero day-hero" id="home-hero">
+        <div class="day-panel">
+          <time id="day-date"></time>
+          <h1 id="day-greeting">أهلاً بك في رواق</h1>
+          <p id="day-wish" hidden>يوم دراسي موفّق</p>
+          <div class="day-stats">
+            <div>
+              <strong id="stat-courses"> — </strong>
+              <span> فصول </span>
+            </div>
+            <i> </i>
+            <div>
+              <strong id="stat-subjects"> — </strong>
+              <span> مواد </span>
+            </div>
+            <i> </i>
+            <div>
+              <strong id="stat-notes"> — </strong>
+              <span> ملازم </span>
+            </div>
+          </div>
+      <section class="day-search" id="home-search">
+        <div class="day-search-label">
+          <h2 id="home-search-title">البحث في المواد والملازم</h2>
+          <span class="result-count" id="search-result-count"></span>
+          <label id="search-scope" hidden>
+            <input id="search-all-courses" type="checkbox" />
+            البحث في كل الفصول
+          </label>
+        </div>
+        <form class="search-box" id="home-search-form" role="search" aria-labelledby="home-search-title">
+          <svg class="home-search-icon" aria-hidden="true"><use href="icons/lucide.svg#search"></use></svg>
+          <input
+            aria-label="اسم المادة أو عنوان الملزمة"
+            autocomplete="off"
+            id="global-search"
+            enterkeyhint="search"
+            placeholder="اكتب اسم المادة أو عنوان الملزمة"
+            type="search"
+          />
+          <button aria-label="مسح البحث" class="clear-search" hidden="" id="clear-search" type="button">×</button>
+          <button class="home-search-submit" type="submit">بحث</button>
+        </form>
+        <div id="hero-results" hidden></div>
+      </section>
+        </div>
+        <article class="v26-home-card" hidden="" id="v26-next-lecture">
+          <h3 id="v26-next-title">المحاضرة الجاية</h3>
+          <div id="v26-next-content"></div>
+          <small id="v26-next-hours"></small>
+        </article>
+        <aside class="day-tasks" id="day-tasks" aria-labelledby="day-tasks-title" hidden>
+          <h2 id="day-tasks-title">مهامي الشخصية</h2><ul></ul>
+          <a href="student-tools.html">عرض كل المهام</a>
+        </aside>
+      </section>
+      <div
+        aria-live="polite"
+        class="v40-connection-bar"
+        hidden=""
+        id="v40-connection-bar"
+        role="status"
+      ></div>
+      <section class="rv46-events" hidden="" id="rv46-old_exam">
+        <h2>أسئلة السنوات السابقة</h2>
+        <div class="rv46-grid"></div>
+      </section>
+      <section class="rv46-events" hidden="" id="rv46-resource">
+        <h2>مصادر دراسية إضافية</h2>
+        <div class="rv46-grid"></div>
+      </section>
+      <!-- اختصارات الدراسة فوق البحث -->
+      <nav class="home-study-shortcuts" aria-label="اختصارات الدراسة">
+        <a href="study-campus.html">
+          <span class="home-shortcut-tile" aria-hidden="true"><svg class="menu-icon"><use href="icons/lucide.svg#book-open"></use></svg></span>
+          <span><strong>مركز الدراسة</strong><small>المراجعة والمساهمات</small></span>
+        </a>
+        <a href="my-study.html">
+          <span class="home-shortcut-tile" aria-hidden="true"><svg class="menu-icon"><use href="icons/lucide.svg#user-round"></use></svg></span>
+          <span><strong>ملفي الأكاديمي</strong><small>الحضور والامتحانات وتقدمي الدراسي</small></span>
+        </a>
+        <a href="student-tools.html">
+          <span class="home-shortcut-tile" aria-hidden="true"><svg class="menu-icon"><use href="icons/lucide.svg#list"></use></svg></span>
+          <span><strong>مهامي الشخصية</strong><small>إضافة المهام ومتابعتها</small></span>
+        </a>
+        <a href="attendance.html"><span class="home-shortcut-tile" aria-hidden="true"><svg class="menu-icon"><use href="icons/lucide.svg#clipboard-check"></use></svg></span><span><strong>حضوري وغيابي</strong><small>سجل المحاضرات وتنبيهات الغياب</small></span></a>
+        <a href="attendance.html?view=teacher" id="home-teacher-attendance" hidden><span class="home-shortcut-tile" aria-hidden="true"><svg class="menu-icon"><use href="icons/lucide.svg#clipboard-list"></use></svg></span><span><strong>تسجيل حضور المحاضرة</strong><small>قوائم طلابي والتسجيل الإلكتروني</small></span></a>
+      </nav>
+      <!-- البحث في المواد والملازم -->
+      <!-- الفصول والمواد الدراسية -->
+      <section class="home-section courses-section" id="courses-section">
+        <p id="riwaq-study-onboarding" class="muted" hidden>
+          لعرض مواد قسمك وجدوله، <a href="study-setup.html">اختَر مسارك الدراسي</a>. يمكنك التصفح
+          بدون حساب.
+        </p>
+        <div class="section-heading section-heading-row">
+          <div>
+            <h2>الفصول الدراسية</h2>
+          </div>
+          <div aria-label="طريقة عرض المواد" class="view-switch" role="group">
+            <button
+              aria-label="عرض البطاقات"
+              class="view-btn active"
+              data-view="grid"
+              title="عرض البطاقات"
+            >
+              ▦
+            </button>
+            <button aria-label="عرض القائمة" class="view-btn" data-view="list" title="عرض القائمة">
+              ☷
+            </button>
+          </div>
+        </div>
+        <div aria-label="الفصول" class="semester-tabs" id="semester-tabs" role="tablist">
+          <button aria-selected="true" class="semester-tab active" data-semester="1" role="tab">
+            <span class="tab-number"> 01 </span>
+            <span>
+              <strong> الفصل الدراسي الأول </strong>
+              <small>المواد والملازم</small>
+            </span>
+            <span class="tab-arrow" aria-hidden="true"> ← </span>
+          </button>
+          <button aria-selected="false" class="semester-tab" data-semester="2" role="tab">
+            <span class="tab-number"> 02 </span>
+            <span>
+              <strong> الفصل الدراسي الثاني </strong>
+              <small>المواد والملازم</small>
+            </span>
+            <span class="tab-arrow" aria-hidden="true"> ← </span>
+          </button>
+        </div>
+        <div class="content-toolbar">
+          <div>
+            <h3 id="semester-title" tabindex="-1">مواد الفصل الدراسي الأول</h3>
+            <p id="semester-subtitle">اختر المادة لعرض الملازم المتوفرة</p>
+          </div>
+          <span class="pill" id="subject-count"> جارٍ التحميل... </span>
+        </div>
+        <div class="subjects-grid" id="subjects">
+          <div class="loading-card">
+            <span class="loader"> </span>
+            جارٍ تحميل المواد...
+          </div>
+        </div>
+        <div class="empty-state" hidden="" id="empty-state">
+          <div class="empty-icon">⌕</div>
+          <h3>لا توجد نتائج مطابقة</h3>
+          <p>جرّب كلمة أخرى أو اختر فصلًا دراسيًا مختلفًا.</p>
+          <button class="button button-secondary" id="reset-search">عرض كل المواد</button>
+        </div>
+      </section>
+
+      <p class="v26-sync-status" id="v26-sync-status" role="status"></p>
+      <!-- الجدول والامتحانات والواجبات -->
+      <section class="home-section schedule-public-section" hidden="" id="student-schedule-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow muted"> نظّم وقتك </span>
+            <h2>جدولك الدراسي</h2>
+            <p>المحاضرات والامتحانات القادمة التي نشرها المسؤول.</p>
+          </div>
+        </div>
+        <div class="schedule-group-picker">
+          <div class="group-picker-copy">
+            <strong> اختر مجموعتك </strong>
+            <small> حتى نعرض لك جدولك الصحيح </small>
+          </div>
+          <div
+            aria-label="اختيار المجموعة"
+            class="group-choice-list"
+            id="student-group-choices"
+            role="group"
+          >
+            <button class="group-choice active" data-student-group="A" type="button">
+              <strong> A </strong>
+              <span> المجموعة A </span>
+            </button>
+            <button class="group-choice" data-student-group="B" type="button">
+              <strong> B </strong>
+              <span> المجموعة B </span>
+            </button>
+            <button class="group-choice" data-student-group="C" type="button">
+              <strong> C </strong>
+              <span> المجموعة C </span>
+            </button>
+            <button class="group-choice" data-student-group="D" type="button">
+              <strong> D </strong>
+              <span> المجموعة D </span>
+            </button>
+          </div>
+          <select
+            aria-hidden="true"
+            class="visually-hidden"
+            id="student-group-select"
+            tabindex="-1"
+          >
+            <option value="A">المجموعة A</option>
+            <option value="B">المجموعة B</option>
+            <option value="C">المجموعة C</option>
+            <option value="D">المجموعة D</option>
+          </select>
+        </div>
+        <div class="schedule-public-card schedule-week-card">
+          <div class="schedule-card-heading">
+            <div>
+              <h3>الجدول الأسبوعي</h3>
+              <p>يعرض جدول مجموعتك تلقائيًا. ويمكنك مقارنة جميع المجموعات.</p>
+            </div>
+            <span class="schedule-live-label"> الجدول المنشور </span>
+          </div>
+          <div class="student-event-list" id="student-weekly-table"></div>
+        </div>
+        <div class="schedule-events-panels">
+          <div class="schedule-public-card event-matrix-card" hidden="" id="student-exams-card">
+            <div class="schedule-card-heading">
+              <div>
+                <h3>جدول الامتحانات</h3>
+                <p>مواعيد الامتحانات المنشورة لمجموعتك.</p>
+              </div>
+              <span class="schedule-live-label"> الامتحانات </span>
+            </div>
+            <div class="student-event-list" id="student-exam-events"></div>
+            <details id="student-exam-readiness" hidden>
+              <summary>جاهزيتي للامتحانات</summary>
+              <p class="muted">
+                علّم على الامتحان بعد ما تكمل مراجعته. العلامات محفوظة على هذا الجهاز.
+              </p>
+              <p id="student-exam-progress" aria-live="polite"></p>
+              <div id="student-exam-checks"></div>
+            </details>
+          </div>
+          <div class="schedule-public-card event-matrix-card" hidden="" id="student-lectures-card">
+            <div class="schedule-card-heading">
+              <div>
+                <h3>المحاضرات والمواعيد</h3>
+                <p>المحاضرات الإضافية والمواعيد غير الأسبوعية.</p>
+              </div>
+            </div>
+            <div class="student-event-list" id="student-lecture-events"></div>
+          </div>
+          <div
+            class="schedule-public-card event-matrix-card"
+            hidden=""
+            id="student-assignments-card"
+          >
+            <div class="schedule-card-heading">
+              <div>
+                <h3>جدول الواجبات</h3>
+                <p>مواعيد تسليم الواجبات للمجموعة المختارة.</p>
+              </div>
+            </div>
+            <div class="student-event-list" id="student-weekly-events"></div>
+          </div>
+          <details class="schedule-public-card" id="student-calendar" hidden>
+            <summary>التقويم الأكاديمي</summary>
+            <div class="student-event-list" id="student-calendar-rows"></div>
+          </details>
+        </div>
+      </section>
+      <!-- سجل المشاهدة والمكتبة السريعة بعد الجدول الدراسي -->
+      <section class="home-section recent-section" hidden="" id="recent-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow muted"> كمّل من حيث وصلت </span>
+            <h2>شوهدت مؤخراً</h2>
+          </div>
+          <button class="text-button" id="clear-recent">مسح السجل</button>
+        </div>
+        <div class="recent-list" id="recent-list"></div>
+      </section>
+      <section class="home-section v28-library-shortcuts" hidden="" id="v28-library-shortcuts">
+        <div class="v28-library-head">
+          <h3>مكتبتي السريعة</h3>
+          <small> محفوظة على هذا الجهاز </small>
+        </div>
+        <div class="v28-last-note" hidden="" id="v28-last-note"></div>
+        <div class="v28-favorites" id="v28-favorites"></div>
+      </section>
+      <!-- سجل مختصر للتحديثات المنشورة -->
+      <section class="home-section home-updates" id="v26-updates-section" aria-labelledby="updates-title" hidden>
+        <h2 id="updates-title">آخر التحديثات</h2>
+        <ul id="v26-updates"></ul>
+      </section>
+    </main>
+
+    <!-- تذييل الصفحة وروابط الدراسة والمساعدة -->
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <a class="site-footer-brand" href="./" aria-label="رواق - الرئيسية">
+          <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"></path></svg></span>
+          <span>
+            <strong>رواق</strong>
+            <small id="footer-tagline">مرجعك الدراسي، مرتب وبسيط.</small>
+          </span>
+        </a>
+        <p class="site-footer-credit">تم تطوير الموقع بواسطة جعفر</p>
+        <nav class="site-footer-primary" aria-label="روابط التذييل">
+          <a href="help.html">المساعدة</a>
+          <a href="settings.html">الإعدادات</a>
+          <a id="footer-contact-link" href="help.html#contact" aria-haspopup="dialog">تواصل معنا</a>
+        </nav>
+        <details class="site-footer-more" id="campus-footer-more" hidden>
+          <summary>روابط إضافية</summary>
+          <nav id="campus-footer-study" aria-label="روابط دراسية إضافية"></nav>
+          <nav id="campus-footer-help" aria-label="روابط مساعدة إضافية"></nav>
+        </details>
+      </div>
+    </footer>
+    <!-- نافذة الإشعارات التي يفتحها جرس الهيدر -->
+    <dialog
+      id="riwaq-notifications"
+      class="notification-panel"
+      aria-labelledby="notice-panel-title"
+    >
+      <header class="notification-panel-header">
+        <div>
+          <h2 id="notice-panel-title">الإشعارات والأحداث</h2>
+          <p>إعلانات وتنبيهات مسارك الدراسي</p>
+        </div>
+        <button
+          class="icon-button"
+          type="button"
+          data-close-notifications
+          aria-label="إغلاق الإشعارات"
+        >
+          ×
+        </button>
+      </header>
+      <div id="rv60-notice-content">
+        <p id="rv60-empty">لا توجد إشعارات أو أحداث منشورة لمسارك حاليًا.</p>
+        <section id="absence-notices" aria-label="تنبيه الغياب" hidden></section>
+        <section id="student-report-notices" hidden>
+          <h2>متابعة بلاغات الملازم</h2>
+          <div data-report-notice-list></div>
+          <a href="study-campus.html?reports=1#community">كل بلاغاتي وطلباتي</a>
+        </section>
+        <section id="rv50-notifications-section" hidden>
+          <h2>إشعارات رِواق</h2>
+          <div id="rv50-public-list"></div>
+        </section>
+        <section class="rv46-events" hidden="" id="rv46-event">
+          <h2>✦ أحداث الجامعة</h2>
+          <div class="rv46-grid"></div>
+        </section>
+        <section class="rv46-events" hidden="" id="rv46-exam_alert">
+          <h2>تنبيهات الامتحانات</h2>
+          <div class="rv46-grid"></div>
+        </section>
+        <section class="rv46-events" hidden="" id="rv46-announcement">
+          <h2>إعلانات الجامعة</h2>
+          <div class="rv46-grid"></div>
+        </section>
+        <div
+          class="schedule-public-card notification-center-card"
+          id="student-notification-center"
+          hidden
+        >
+          <div class="schedule-card-heading">
+            <div>
+              <h3>مركز الإشعارات الدراسية</h3>
+              <p>إعلانات وتنبيهات الإدارة، دون تكرار الامتحانات والواجبات.</p>
+            </div>
+            <span class="notification-count" id="student-notification-count"> 0 </span>
+          </div>
+          <div class="student-event-list" id="student-notifications">
+            <p class="schedule-empty">لا توجد إشعارات جديدة.</p>
+          </div>
+        </div>
+        <section class="legacy-announcements-after-schedule">
+          <article class="v26-home-card v27-announcements" hidden="" id="v27-announcements-section">
+            <h3>إعلانات الإدارة</h3>
+            <div id="v27-announcements"></div>
+          </article>
+        </section>
+      </div>
+    </dialog>
+    <!-- قائمة الطالب الجانبية -->
+    <dialog id="tools-drawer" class="student-menu" aria-labelledby="tools-drawer-title">
+      <header class="student-menu-header">
+        <h2 id="tools-drawer-title">قائمة رِواق</h2>
+        <button class="icon-button" id="tools-menu-close" type="button" aria-label="إغلاق القائمة">
+          ×
+        </button>
+      </header>
+
+      <nav class="student-menu-links" aria-label="اختصارات الطالب">
+        <a href="account.html" id="rq-account-link"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#user"></use></svg> حسابي</a>
+        <a href="settings.html" id="rv52-settings-link"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#settings"></use></svg> الإعدادات</a>
+        <a href="study-campus.html">
+          <svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#library"></use></svg>
+          مركز الدراسة
+        </a>
+        <a href="study-campus.html#offline" class="riwaq-download">
+          <svg class="menu-icon riwaq-original-icon" aria-hidden="true"><use href="icons/lucide.svg#download"></use></svg>
+          <svg class="menu-icon riwaq-polished-icon" aria-hidden="true" style="display:none"><use href="icons/lucide.svg#uiverse-download"></use></svg>
+          جهّز رِواق للدوام
+        </a>
+        <a href="student-tools.html" id="drawer-tasks-link">
+          <svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#list"></use></svg>
+          مهامي الشخصية
+        </a>
+        <a href="attendance.html"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#clipboard-check"></use></svg> حضوري وغيابي</a>
+        <a href="course-work.html"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#book-open"></use></svg> واجباتي وبرامج المواد</a>
+        <a href="attendance.html?view=teacher" id="day-teacher-entry" hidden><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#clipboard-list"></use></svg> تسجيل حضور المحاضرة</a>
+        <button id="drawer-theme-toggle" type="button" data-appearance="dark">
+          <span class="drawer-theme-icons" aria-hidden="true">
+            <svg class="menu-icon"><use href="icons/lucide.svg#sun"></use></svg>
+            <svg class="menu-icon"><use href="icons/lucide.svg#moon"></use></svg>
+          </span>
+          <span class="drawer-theme-label">المظهر الليلي</span>
+        </button>
+        <a href="riwaq-control-8f2c.html" id="drawer-admin-link" hidden><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#shield"></use></svg> لوحة الإدارة</a>
+      </nav>
+
+      <section class="student-menu-group" aria-labelledby="menu-help">
+        <h3 id="menu-help">التواصل والمساعدة</h3>
+        <a href="help.html"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#circle-help"></use></svg> مركز المساعدة</a>
+        <button id="drawer-guide-open" type="button"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#book-open"></use></svg> دليل رِواق</button>
+        <button id="drawer-suggestion-open" type="button"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#message-square"></use></svg> اقتراح أو تصحيح</button>
+        <a href="study-campus.html?reports=1#community">
+          <svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#list"></use></svg>
+          متابعة بلاغاتي
+        </a>
+        <button id="v26-report-open" type="button"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#flag"></use></svg> بلاغ عن خطأ</button>
+        <p id="drawer-contact-message" hidden></p>
+        <a href="#" id="drawer-contact-telegram" rel="noopener noreferrer" target="_blank" hidden
+          ><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#message-square"></use></svg> تيليجرام</a
+        >
+        <a href="#" id="drawer-contact-email" hidden
+          ><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#mail"></use></svg> البريد الإلكتروني <small id="drawer-email-label"></small
+        ></a>
+        <p id="drawer-contact-empty" class="student-menu-note">وسائل التواصل غير مضافة بعد.</p>
+      </section>
+
+      <section class="student-menu-group" aria-labelledby="menu-tools">
+        <h3 id="menu-tools">الأدوات</h3>
+        <button id="image-pdf-open" type="button"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#file-text"></use></svg> تحويل الصور إلى PDF</button>
+        <button id="drawer-install-app" type="button"><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#download"></use></svg> تثبيت رِواق كتطبيق</button>
+      </section>
+      <div id="guide-tools-slot"></div>
+    </dialog>
+
+    <!-- مشهد دخول يُعرض مرة واحدة قبل الجولة الأولى. -->
+    <dialog
+      id="riwaq-entry-scene"
+      class="riwaq-entry-scene"
+      aria-labelledby="entry-scene-title"
+      data-entry-hold="2300"
+    >
+      <!-- بدّل اسم حركة البطاقة في data-entry-animation أو حرّر home-motion.css. -->
+      <div class="entry-box" data-entry-animation="rise">
+        <img class="entry-box-mark" src="icons/riwaq-book.svg" width="64" height="64" alt="" />
+        <h2 id="entry-scene-title">مرحبًا بك في رِواق</h2>
+        <p data-entry-name hidden></p>
+        <form method="dialog">
+          <button class="button button-secondary" autofocus>متابعة</button>
+        </form>
+      </div>
+    </dialog>
+
+    <template id="student-guide-template">
+      <aside class="student-guide" aria-label="دليل رِواق">
+        <div aria-live="polite">
+          <small data-guide-step></small>
+          <h2 data-guide-title></h2>
+          <p data-guide-description></p>
+        </div>
+        <div class="student-guide-actions">
+          <button class="button button-primary" type="button" data-guide-next>التالي</button>
+          <button class="button button-secondary" type="button" data-guide-finish>إنهاء</button>
+        </div>
+      </aside>
+    </template>
+
+    <dialog class="auth-dialog utility-dialog" id="suggestion-dialog">
+      <div class="auth-head">
+        <div>
+          <span class="eyebrow muted"> ساهم في تطوير رِواق </span>
+          <h2>اقتراح أو تصحيح</h2>
+          <p>ملاحظتك تساعدنا على تحسين المحتوى وتجربة الطلاب.</p>
+        </div>
+        <button aria-label="إغلاق" class="icon-button" id="suggestion-close">×</button>
+      </div>
+      <form class="utility-body" id="student-suggestion-form">
+        <label>
+          نوع الملاحظة
+          <select id="suggestion-kind">
+            <option value="اقتراح">اقتراح تطوير</option>
+            <option value="تصحيح معلومة">تصحيح معلومة</option>
+            <option value="طلب ملزمة">طلب ملزمة</option>
+            <option value="مشكلة تقنية">الإبلاغ عن مشكلة تقنية</option>
+            <option value="بلاغ عن خطأ">بلاغ عن خطأ في المحتوى أو الجدول</option>
+          </select>
+        </label>
+        <label>
+          تفاصيل الملاحظة
+          <textarea
+            id="suggestion-text"
+            maxlength="1000"
+            placeholder="اكتب ملاحظتك بالتفصيل..."
+            required=""
+          ></textarea>
+        </label>
+        <label>
+          صورة توضح المشكلة (اختياري — للحسابات المسجلة فقط)
+          <input accept="image/png,image/jpeg,image/webp" id="suggestion-image" type="file" />
+        </label>
+        <small> تُحفظ الصورة بصورة خاصة ولا تظهر للطلاب الآخرين. الحد الأقصى 3 MB. </small>
+        <button class="button auth-submit" type="submit">إرسال الملاحظة</button>
+        <p class="auth-message" id="suggestion-message" role="status"></p>
+      </form>
+    </dialog>
+    <!-- نافذة تسجيل الدخول وإنشاء الحساب -->
+    <dialog class="auth-dialog" id="auth-dialog">
+      <div class="auth-head">
+        <div>
+          <span class="eyebrow muted"> حساب رِواق </span>
+          <h2 id="auth-title">أهلاً بعودتك</h2>
+          <p id="auth-subtitle">أدخل بريدك الإلكتروني وكلمة المرور فقط.</p>
+        </div>
+        <button aria-label="إغلاق" class="icon-button" id="auth-close">×</button>
+      </div>
+      <div id="auth-forms">
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" data-auth-mode="login" type="button">تسجيل الدخول</button>
+          <button class="auth-tab" data-auth-mode="signup" type="button">إنشاء حساب</button>
+        </div>
+        <form class="auth-form" id="auth-form">
+          <label hidden="" id="display-name-wrap">
+            الاسم الكامل
+            <input
+              autocomplete="name"
+              id="auth-name"
+              maxlength="80"
+              placeholder="اكتب اسمك الكامل"
+              type="text"
+            />
+          </label>
+          <details class="student-profile-fields" hidden id="student-profile-fields">
+            <summary>تفضيلات الدراسة (اختياري)</summary>
+            <p class="signup-study-intro">
+              إذا اخترت مسارك سابقًا، تظهر اختياراتك هنا. تقدر تختار مسارك بعد إنشاء الحساب.
+            </p>
+            <label>
+              القسم الدراسي
+              <select id="auth-department">
+                <option value="">جارٍ تحميل الأقسام…</option>
+              </select>
+            </label>
+            <div class="signup-study-grid">
+              <label>
+                المرحلة
+                <select id="auth-stage">
+                  <option value="">اختر المرحلة</option>
+                </select>
+              </label>
+              <label>
+                الدوام
+                <select id="auth-shift">
+                  <option value="morning">صباحي</option>
+                  <option value="evening">مسائي</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              المجموعة الدراسية
+              <select id="auth-group">
+                <option value="">اختر المجموعة</option>
+              </select>
+            </label>
+            <p class="signup-study-hint" id="signup-study-message" role="status"></p>
+            <div class="signup-study-grid">
+              <label>
+                اسم المستخدم (اختياري)
+                <input
+                  autocomplete="off"
+                  id="auth-username"
+                  maxlength="30"
+                  placeholder="مثلاً: jaafar_20"
+                />
+              </label>
+              <label>
+                رقم الهاتف (اختياري)
+                <input
+                  autocomplete="tel"
+                  id="auth-phone"
+                  inputmode="tel"
+                  maxlength="20"
+                  placeholder="07xxxxxxxxx"
+                  type="tel"
+                />
+              </label>
+            </div>
+          </details>
+          <label>
+            البريد الإلكتروني
+            <input
+              autocomplete="email"
+              id="auth-email"
+              placeholder="name@example.com"
+              required=""
+              type="email"
+            />
+          </label>
+          <label>
+            كلمة المرور
+            <input
+              autocomplete="current-password"
+              id="auth-password"
+              minlength="1"
+              placeholder="كلمة المرور"
+              required=""
+              type="password"
+            />
+          </label>
+          <button class="button auth-submit" id="auth-submit" type="submit">تسجيل الدخول</button>
+          <button class="auth-forgot" id="auth-forgot" type="button">نسيت كلمة المرور؟</button>
+        </form>
+        <p aria-live="polite" class="auth-message" id="auth-message" role="status"></p>
+        <p class="auth-note">
+          التصفح متاح دون حساب. إنشاء الحساب اختياري، ويساعدنا على حفظ مجموعتك وتفضيلاتك.
+        </p>
+      </div>
+      <div hidden="" id="account-panel">
+        <div class="account-welcome">
+          <span class="account-avatar large" id="account-panel-avatar"> ♙ </span>
+          <div>
+            <strong id="account-panel-name"> الطالب </strong>
+            <small id="account-panel-job-title" hidden></small>
+            <small id="account-panel-email"></small>
+          </div>
+        </div>
+        <p class="auth-note">عدّل ملفك وتفضيلاتك من صفحة الحساب والإعدادات.</p>
+        <div class="account-panel-actions">
+          <a class="button button-secondary v29-profile-link" href="account.html">
+            الحساب والإعدادات ←
+          </a>
+          <button class="button auth-submit" id="account-signout" type="button">
+            تسجيل الخروج
+          </button>
+        </div>
+        <p class="auth-message" id="account-message" role="status"></p>
+      </div>
+    </dialog>
+    <dialog class="auth-dialog utility-dialog" id="image-pdf-dialog" aria-labelledby="image-pdf-title">
+      <div class="auth-head">
+        <div>
+          <span class="eyebrow muted"> أداة مجانية داخل رِواق </span>
+          <h2 id="image-pdf-title">تحويل الصور إلى PDF</h2>
+          <p>اختر صورة واحدة أو عدة صور، رتّبها حسب اختيارك، ثم أنشئ ملف PDF على جهازك.</p>
+        </div>
+        <button aria-label="إغلاق" class="icon-button" id="image-pdf-close">×</button>
+      </div>
+      <div class="utility-body">
+        <label class="upload-zone" for="image-pdf-files">
+          ＋ اختر الصور (JPG أو PNG)
+          <input accept="image/png,image/jpeg,.png,.jpg,.jpeg" id="image-pdf-files" multiple="" type="file" />
+        </label>
+        <div class="image-pdf-preview" id="image-pdf-preview"></div>
+        <label>
+          حجم الصفحة
+          <select id="pdf-page-size">
+            <option value="a4">A4</option>
+            <option value="letter">Letter</option>
+            <option value="fit">حسب أبعاد الصورة</option>
+          </select>
+        </label>
+        <button class="button auth-submit" disabled="" id="image-pdf-create" type="button">
+          إنشاء ملف PDF
+        </button>
+        <a class="button button-primary" id="image-pdf-download" download="riwaq-images.pdf" hidden>تنزيل ملف PDF</a>
+        <p class="auth-message" id="image-pdf-message" role="status"></p>
+        <small class="utility-privacy"> تتم المعالجة داخل متصفحك؛ الصور لا تُرفع إلى رِواق. </small>
+      </div>
+    </dialog>
+    <!-- نافذة المادة والملازم والمصادر المرتبطة -->
+    <dialog class="subject-dialog" id="subject-dialog">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow muted"> مكتبة المادة </span>
+          <h2 id="dialog-title">اسم المادة</h2>
+          <p id="dialog-description"></p>
+        </div>
+        <button aria-label="إغلاق" class="icon-button" id="close-dialog">×</button>
+      </div>
+      <div class="dialog-tools">
+        <button class="button button-secondary" id="riwaq-subject-qr" type="button">
+          مشاركة المادة QR
+        </button>
+        <span class="pill" id="dialog-note-count"> 0 ملازم </span>
+        <label class="dialog-search">
+          <span> ⌕ </span>
+          <input id="note-search" placeholder="ابحث داخل ملازم المادة..." type="search" />
+        </label>
+      </div>
+      <a class="button button-secondary" id="subject-work" href="course-work.html">واجبات المادة وبرامجها</a>
+      <section id="subject-resources" class="rv57-subject-resources" hidden>
+        <h3>المصادر والأسئلة السابقة</h3>
+        <div class="rv46-grid"></div>
+      </section>
+      <div class="notes-list" id="notes-list"></div>
+      <div class="empty-inline" hidden="" id="notes-empty">لا توجد ملازم تطابق البحث.</div>
+    </dialog>
+    <dialog id="day-library" aria-labelledby="day-library-title">
+      <div class="dialog-head"><h2 id="day-library-title">ملازم مساري</h2><form method="dialog"><button class="icon-button" aria-label="إغلاق">×</button></form></div>
+      <label class="day-filter">بحث في الملازم<input type="search" id="day-note-filter" placeholder="عنوان الملزمة أو المادة"></label>
+      <div id="day-note-list"></div>
+    </dialog>
+    <!-- قوالب الاستفتاء في الإعلانات والأحداث -->
+    <template id="poll-template">
+      <details class="rv60-poll">
+        <summary></summary>
+        <form>
+          <fieldset><legend>اختر إجابة واحدة</legend></fieldset>
+          <p>يرتبط التصويت بحسابك ويمكن إرساله مرة واحدة.</p>
+          <button class="button button-primary" type="submit" disabled>إرسال التصويت</button>
+        </form>
+        <ul class="poll-results" data-poll-results hidden></ul>
+        <p role="status"></p>
+      </details>
+    </template>
+    <template id="poll-choice-template">
+      <label><input type="radio" name="choice" required /><span></span></label>
+    </template>
+    <div aria-live="polite" class="toast" id="toast" role="status"></div>
+    <script defer="" src="assets/js/site-palette.js?v=77"></script>
+    <script defer="" src="assets/js/v37-preview-lock.js?v=77"></script>
+    <script src="assets/js/qr-vendor.js"></script>
+    <script src="assets/js/qr-share-v41.js"></script>
+    <script defer="" src="assets/js/pwa-install-v41.js"></script>
+    <script defer="" src="assets/js/note-feedback-v46.js?v=77"></script>
+    <script defer="" src="assets/js/overlays-public-v48.js"></script>
+    <script defer="" src="assets/js/notifications-public-v50.js?v=85"></script>
+    <script src="assets/js/riwaq-bg.js?v=87"></script>
+  <script defer src="assets/js/appearance.js?v=86"></script>
+<script defer src="assets/js/site-hash-actions.js?v=92"></script>
+<script defer src="assets/js/password-meter.js?v=92"></script>
+</body>
+</html>

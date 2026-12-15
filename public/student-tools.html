@@ -1,0 +1,175 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>مهامي الشخصية | رِواق</title>
+    <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
+    <script src="assets/js/study-banner.js?v=77"></script>
+    <script src="assets/js/theme.js?v=77"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=77" />
+    <link rel="stylesheet" href="assets/css/typography.css?v=81" />
+    <link rel="stylesheet" href="assets/css/release-ui.css?v=77" />
+    <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
+    <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
+    <link rel="stylesheet" href="assets/css/student-tools.css?v=77" />
+    <script defer src="assets/js/academic-scope.js?v=77"></script>
+    
+    <script defer src="assets/js/student-guide.js?v=77"></script>
+    <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="assets/js/security.js?v=80"></script>
+    <script defer src="assets/js/supabase-client.js?v=80"></script>
+    <script defer src="assets/js/task-account.js?v=85"></script>
+    <script defer src="assets/js/student-tasks.js?v=77"></script>
+    <script defer src="assets/js/release-public-v43.js?v=77"></script>
+    <script defer src="assets/js/overlays-public-v48.js?v=77"></script>
+    <script defer src="assets/js/student-welcome.js?v=86"></script>
+    <link rel="stylesheet" href="assets/css/journey-v70.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-release.css?v=77" />
+    <link rel="stylesheet" href="assets/css/layout-corrections.css?v=1" />
+    <link rel="stylesheet" href="assets/css/v80-interactions.css?v=80" />
+      <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+    <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+  <body class="tasks-page">
+    
+
+    <main class="tasks-shell" data-riwaq-tasks>
+      <header class="tasks-heading">
+        <h1>مهامي الشخصية</h1>
+        <p>رتّب مراجعاتك ومهامك الدراسية وتابع إنجازك يومًا بيوم.</p>
+      </header>
+
+      <div id="guide-tasks-slot"></div>
+
+      <div class="tasks-layout">
+        <section class="tasks-summary tasks-card" aria-labelledby="tasks-today-title">
+          <div class="tasks-summary-head">
+            <div>
+              <h2 id="tasks-today-title">إنجاز اليوم</h2>
+              <p class="tasks-date" data-task-today></p>
+            </div>
+            <strong class="tasks-percent" data-task-percent aria-hidden="true">٠٪</strong>
+          </div>
+          <div class="tasks-chart" data-task-progress role="progressbar" aria-label="نسبة إنجاز مهام اليوم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span data-task-bar></span>
+          </div>
+          <dl class="tasks-totals">
+            <div><dt>أُنجزت اليوم</dt><dd data-task-finished>٠</dd></div>
+            <div><dt>متبقية اليوم</dt><dd data-task-remaining>٠</dd></div>
+            <div><dt>متأخرة</dt><dd data-task-overdue>٠</dd></div>
+          </dl>
+          <p class="tasks-chart-note" data-task-summary>ما عندك مهام مجدولة اليوم.</p>
+        </section>
+
+        <section class="tasks-board tasks-card" aria-labelledby="tasks-list-title">
+          <div class="tasks-board-head">
+            <h2 id="tasks-list-title">قائمة مهامي</h2>
+            <button class="tasks-primary" data-task-new type="button" aria-controls="task-editor" aria-expanded="false">إضافة مهمة</button>
+          </div>
+
+          <form class="tasks-editor" data-task-form id="task-editor" hidden>
+            <label class="tasks-editor-wide">
+              عنوان المهمة
+              <input name="text" maxlength="120" required placeholder="مثل: مراجعة الفصل الأول" />
+            </label>
+            <label>
+              نوع المهمة
+              <select name="kind">
+                <option value="custom">مهمة شخصية</option>
+                <option value="chapter">إكمال فصل</option>
+                <option value="subject">مرتبطة بمادة</option>
+              </select>
+            </label>
+            <label>
+              الموعد
+              <input name="due" type="date" />
+            </label>
+            <label class="tasks-editor-wide" data-task-subject-field hidden>
+              المادة
+              <select name="subject" disabled aria-describedby="task-subject-status">
+                <option value="">اختر المادة</option>
+              </select>
+              <small id="task-subject-status" data-task-subject-status role="status"></small>
+            </label>
+            <div class="tasks-editor-actions">
+              <button class="tasks-primary" type="submit" data-task-save>حفظ المهمة</button>
+              <button class="tasks-secondary" type="button" data-task-cancel>إلغاء</button>
+            </div>
+          </form>
+
+          <div class="tasks-filters" role="group" aria-label="تصفية المهام">
+            <button data-task-filter="all" type="button" aria-pressed="true">الكل</button>
+            <button data-task-filter="today" type="button" aria-pressed="false">اليوم</button>
+            <button data-task-filter="open" type="button" aria-pressed="false">قيد الإنجاز</button>
+            <button data-task-filter="overdue" type="button" aria-pressed="false">المتأخرة</button>
+            <button data-task-filter="done" type="button" aria-pressed="false">المكتملة</button>
+          </div>
+
+          <div class="tasks-list" data-task-list></div>
+          <template id="task-row-template">
+            <li class="task-card">
+              <label class="task-check">
+                <input type="checkbox" />
+                <svg class="task-checkmark" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                  <path d="m6 12 4 4 8-8" pathLength="1" />
+                </svg>
+                <span>
+                  <strong data-task-title></strong>
+                  <small data-task-detail></small>
+                </span>
+              </label>
+              <div class="task-actions">
+                <span class="task-state" data-task-state></span>
+                <button class="tasks-secondary" type="button" data-task-edit>تعديل</button>
+                <button class="tasks-secondary task-delete" type="button" data-task-delete>حذف</button>
+              </div>
+            </li>
+          </template>
+          <p class="tasks-local">تُحفظ مهامك في هذا المتصفح على هذا الجهاز.</p>
+        </section>
+      </div>
+
+      <div class="tasks-feedback" data-task-feedback>
+        <span class="task-completion-mark" data-task-completion-mark aria-hidden="true"></span>
+        <p role="status" aria-atomic="true" data-task-status></p>
+        <button class="tasks-secondary" data-task-undo type="button" hidden>تراجع</button>
+      </div>
+      <template id="task-completion-template">
+        <svg viewBox="0 0 32 32" focusable="false">
+          <circle class="task-completion-ring" cx="16" cy="16" r="10" pathLength="1" />
+          <path class="task-completion-check" d="m11.5 16 3 3 6-6" pathLength="1" />
+          <path class="task-completion-rays" d="M16 1v2m13 5-2 1M3 8l2 1" />
+        </svg>
+      </template>
+    </main>
+
+    <template id="student-guide-template">
+      <aside class="student-guide" aria-label="دليل رِواق">
+        <div aria-live="polite">
+          <small data-guide-step></small>
+          <h2 data-guide-title></h2>
+          <p data-guide-description></p>
+        </div>
+        <div class="student-guide-actions">
+          <button class="button button-primary" type="button" data-guide-next>التالي</button>
+          <button class="button button-secondary" type="button" data-guide-finish>إنهاء</button>
+        </div>
+      </aside>
+    </template>
+      <script src="assets/js/riwaq-bg.js?v=87"></script>
+  <script defer src="assets/js/appearance.js?v=86"></script>
+</body>
+</html>

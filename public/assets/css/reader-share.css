@@ -1,0 +1,55 @@
+.riwaq-share-v45 {
+  border: 1px solid #495679;
+  border-radius: 20px;
+  padding: 24px;
+  max-width: min(94vw, 430px);
+  width: 100%;
+  background: #151d33;
+  color: #f5f7ff;
+  box-shadow: 0 24px 80px #0009;
+  font-family: inherit;
+}
+.riwaq-share-v45::backdrop {
+  background: #050917b9;
+  backdrop-filter: blur(5px);
+}
+.riwaq-share-v45 .share-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.riwaq-share-v45 .share-title button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font-size: 26px;
+  cursor: pointer;
+}
+.riwaq-share-v45 .share-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+.riwaq-share-v45 .share-grid :is(a, button) {
+  border: 1px solid #485a8d;
+  border-radius: 12px;
+  background: #253459;
+  color: #fff;
+  padding: 12px 8px;
+  text-align: center;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+.riwaq-share-v45 .share-grid :is(a, button):focus-visible {
+  outline: 3px solid #b3a4ff;
+  outline-offset: 2px;
+}
+.riwaq-share-v45 .share-feedback {
+  min-height: 1.4em;
+}
+.reader-actions #reader-qr[hidden] {
+  display: none !important;
+}

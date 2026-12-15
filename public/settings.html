@@ -1,0 +1,142 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>الإعدادات | رِواق</title>
+    <script src="assets/js/study-banner.js?v=77"></script>
+    <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+    <script defer src="config.js?v=77"></script>
+    <script defer src="assets/js/supabase-client.js?v=80"></script>
+    <script defer src="assets/js/private-avatar-v57.js?v=77"></script>
+    <script defer src="assets/js/settings-v52.js?v=80"></script>
+    <script defer src="assets/js/profile.js?v=77"></script>
+    <script defer src="assets/js/release-public-v43.js?v=77"></script>
+    <script defer src="assets/js/overlays-public-v48.js?v=77"></script>
+    <script src="assets/js/theme.js?v=77"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=77" />
+    <link rel="stylesheet" href="assets/css/typography.css?v=81" />
+    <link rel="stylesheet" href="assets/css/settings.css?v=77" />
+    <link rel="stylesheet" href="assets/css/release-ui.css?v=77" />
+    <link rel="stylesheet" href="assets/css/student-announcements.css?v=77" />
+    <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-my-edits.css?v=77" />
+    <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
+    <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
+    <script defer src="assets/js/student-welcome.js?v=86"></script>
+    <link rel="stylesheet" href="assets/css/riwaq-release.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-motion.css?v=77" />
+    <script defer src="assets/js/riwaq-motion.js?v=77"></script>
+    <script defer src="assets/js/upload-controls.js?v=77"></script>
+    <script defer src="assets/js/storage-upload.js?v=80"></script>
+    <link rel="stylesheet" href="assets/css/layout-corrections.css?v=1" />
+    <link rel="stylesheet" href="assets/css/v80-interactions.css?v=80" />
+      <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+    <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+
+  <body class="settings-page">
+    <!-- مقدمة الصفحة والتنقل بين الأقسام -->
+    <main class="settings-layout" id="settings-main">
+      <header class="settings-header">
+        <a class="settings-button settings-home-link" href="index.html">← الرئيسية</a>
+        <span class="settings-kicker">مساحتك في رِواق</span>
+        <h1>الإعدادات</h1>
+        <p>بيانات حسابك ومسارك الدراسي وإشعاراتك في مكان واحد.</p>
+      </header>
+
+      <nav class="settings-nav" aria-label="أقسام الإعدادات">
+        <a href="#study">المسار الدراسي</a>
+        <a href="#notifications">الإشعارات</a>
+        <a href="#appearance">المظهر</a>
+      </nav>
+
+      <!-- المسار الدراسي -->
+      <section id="study" class="settings-card" aria-labelledby="study-title">
+        <h2 id="study-title">المسار الدراسي</h2>
+        <p id="rv52-study-summary">جارٍ تحميل مسارك الدراسي…</p>
+        <div class="settings-actions">
+          <a class="settings-button" href="study-setup.html">تغيير مساري الدراسي</a>
+        </div>
+      </section>
+
+      <!-- الإشعارات داخل الموقع والهاتف -->
+      <section id="notifications" class="settings-card" aria-labelledby="notifications-title">
+        <h2 id="notifications-title">الإشعارات</h2>
+        <div class="settings-split">
+          <div>
+            <h3>داخل رِواق</h3>
+            <p>تظهر إشعارات مسارك تلقائيًا عند فتح الجرس أعلى الرئيسية.</p>
+          </div>
+          <a class="settings-button" href="index.html#riwaq-notifications">فتح الإشعارات</a>
+        </div>
+
+        <div class="settings-security phone-settings">
+          <div class="phone-heading">
+            <div>
+              <h3>إشعارات الهاتف</h3>
+              <p>تظهر على هذا الجهاز حتى خارج رِواق.</p>
+            </div>
+            <span class="push-state" id="rv52-push-state" data-state="checking">جارٍ التحقق</span>
+          </div>
+          <p id="rv52-push-status" class="settings-status" role="status"></p>
+          <div id="rv52-push-controls" class="settings-actions" hidden>
+            <button
+              class="settings-button settings-primary"
+              id="rv52-push-enable"
+              type="button"
+              hidden
+            >
+              تفعيل إشعارات الهاتف
+            </button>
+            <button class="settings-button" id="rv52-push-disable" type="button" hidden>
+              إيقاف على هذا الجهاز
+            </button>
+          </div>
+          <details class="settings-disclosure" id="rv52-push-preferences" hidden>
+            <summary>أنواع الإشعارات التي تصلني</summary>
+            <fieldset class="rv52-kinds">
+              <legend>اختر الأنواع</legend>
+              <label><input type="checkbox" value="notice" /> الإشعارات العامة</label>
+              <label><input type="checkbox" value="announcement" /> الإعلانات</label>
+              <label><input type="checkbox" value="exam_alert" /> الامتحانات</label>
+              <label><input type="checkbox" value="assignment" /> الواجبات</label>
+              <label><input type="checkbox" value="event" /> الأحداث</label>
+              <label><input type="checkbox" value="old_exam" /> الأسئلة السابقة</label>
+              <label><input type="checkbox" value="resource" /> المصادر</label>
+            </fieldset>
+            <button class="settings-button" id="rv52-prefs-save" type="button">حفظ الأنواع</button>
+          </details>
+          <small id="rv52-ios-tip" hidden
+            >على iPhone، أضف رِواق إلى الشاشة الرئيسية وافتحه منها.</small
+          >
+        </div>
+      </section>
+
+      <!-- ألوان الوضع الفاتح والداكن -->
+      <section id="appearance" class="settings-card" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">المظهر</h2>
+        <div class="settings-actions">
+          <button class="settings-button" data-rv52-theme="dark" type="button">الوضع الداكن</button>
+          <button class="settings-button" data-rv52-theme="light" type="button">
+            الوضع الفاتح
+          </button>
+        </div>
+      </section>
+    </main>
+      <script src="assets/js/riwaq-bg.js?v=87"></script>
+  <script defer src="assets/js/appearance.js?v=86"></script>
+</body>
+</html>

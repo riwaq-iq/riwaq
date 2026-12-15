@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>دفتر التدريسي | رواق</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/styles.css?v=77">
+  <link rel="stylesheet" href="assets/css/typography.css?v=81">
+  <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+  <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/attendance-v85.css">
+  <script src="assets/js/theme.js?v=77"></script>
+  <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="assets/js/security.js?v=80"></script>
+  <script defer src="assets/js/supabase-client.js?v=80"></script>
+  <script defer src="assets/js/attendance-sheet-v85.js"></script>
+  <script type="module" src="assets/js/teacher-register.mjs"></script>
+<link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/daylight.css?v=91">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+<body class="attendance-page"><main class="attend">
+<header class="attend-heading"><div><a class="attend-brand" href="index.html">رواق</a><h1>دفتر التدريسي</h1></div><a class="attend-action" href="attendance.html?view=teacher">الحضور الأونلاين وQR</a></header>
+<p role="status" id="message">جارٍ فتح الدفتر…</p>
+<div id="desk" hidden><section class="attend-card"><h2>المادة والمجموعة</h2><select aria-label="التكليف الدراسي" id="group"></select><p id="fresh"></p>
+<div class="attend-bar"><button id="start">بدء محاضرة يدوية</button><label>استيراد كشف المجموعة المؤقت <input type="file" id="raw" accept=".xlsx,.csv"></label></div>
+<p>يُستخدم الكشف المؤقت لهذه المحاضرة فقط. رتّب الكود والاسم في أول عمودين، أو سمِّ العمودين «الكود» و«الاسم».</p>
+</section><section class="attend-card"><h2>محاضراتي على هذا الجهاز</h2><select id="past" aria-label="المحاضرة"></select>
+<div id="session" hidden><p id="status"></p><form id="mark"><label>كود الطالب <input id="code" required autocomplete="off"></label><button>تسجيل حضور</button></form>
+<button id="close">إنهاء المحاضرة</button><div id="report"><h3 id="report-title">كشف المحاضرة</h3><p id="stats"></p>
+<select id="filter" aria-label="نوع الكشف"><option value="all">الجميع</option><option value="yes">الحاضرون فقط</option><option value="no">الغائبون فقط</option></select>
+<table><thead><tr><th>الكود</th><th>اسم الطالب</th><th>الحالة</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="attend-bar"><button id="excel">تنزيل Excel</button><button id="pdf">طباعة أو حفظ PDF</button></div></div></section>
+<section class="attend-card"><h2>مزامنة ونسخ احتياطي</h2><p>النسخة الاحتياطية تحفظ قوائمك ومحاضراتك المحلية في ملف يمكنك الاحتفاظ به أو نقله إلى جهاز آخر بعد فتح حسابك نفسه.</p><div class="attend-actions"><button id="send">رفع المحاضرات المحفوظة</button><button id="backup-download" aria-label="تنزيل نسخة احتياطية من قوائم ومحاضرات دفتر التدريسي">تنزيل نسخة احتياطية للدفتر</button></div><label>استعادة نسخة احتياطية للدفتر <input type="file" id="backup-restore" accept=".json,application/json"></label><label>استعادة كشف محاضرة صادر من رواق <input type="file" id="restore" accept=".xlsx"></label><p id="backup-status" role="status"></p></section></div></main><script defer src="assets/js/appearance.js?v=91"></script>
+<script defer src="assets/js/riwaq-bg.js?v=91"></script>
+</body></html>

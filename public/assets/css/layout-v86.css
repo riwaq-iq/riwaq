@@ -1,0 +1,48 @@
+:root {--accent:var(--dark_accent,#8b7cc7);--card-accent:var(--accent)}
+:root[data-theme=light] {--accent:var(--light_accent,#375534);--surface:#d4dfc4;--surface-2:#c8d6b9;--surface-3:#bbcbaa;--glass:rgb(207 220 192 / .94);--glass-soft:rgb(189 207 173 / .8)}
+:root .home-page main.home-content {display:flex!important;flex-direction:column;gap:clamp(16px,2vw,30px)!important;padding-block-start:clamp(16px,2vw,30px)!important}
+:root .home-page main.home-content > :not([hidden]) {margin-block:0!important;min-inline-size:0}
+:root .home-content > [hidden], [hidden]#owner-appearance {display:none!important}
+:root .home-page #home-hero .day-panel {max-width:none;width:100%}
+:root .home-page #home-hero #home-search,:root #home-hero #home-search-form {width:100%!important;max-width:none!important;box-sizing:border-box;grid-template-columns:minmax(0,1fr)}
+:root #home-hero #home-search-form {display:flex!important}
+:root .home-shortcut-tile,.subject-icon,.subject-card,.recent-item .subject-icon {--card-accent:var(--accent)!important}
+:root .subject-card .subject-link {color:var(--accent)!important}
+:root #clear-recent,:root .admin-link {border:1px solid var(--glass-line);border-radius:.8rem!important;padding:.45rem .8rem;min-height:42px}
+:root[data-theme=light] body :is(.home-section:not(.hero),.subject-card,.home-study-shortcuts>a,.settings-card,.admin-panel,.tasks-board,.campus-section,.schedule-public-card,.event-matrix-card,.search-box,.study-card,.v26-home-card) {background:var(--glass)!important;color:var(--text)}
+:root .admin-body .admin-layout {align-items:start;gap:clamp(14px,2vw,26px)}
+:root .admin-body .admin-layout .admin-sidebar {display:flex!important;flex-flow:column nowrap!important;align-items:stretch;gap:.35rem;position:sticky!important;inset-block-start:1rem;max-block-size:calc(100dvh - 2rem)!important;height:auto!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable;border:1px solid var(--line);border-radius:1rem!important;padding:.75rem!important;background:var(--surface)!important;scrollbar-color:var(--muted) transparent}
+:root .admin-sidebar > * {flex:none!important;min-width:0!important;white-space:normal}
+:root .admin-sidebar .admin-tab {width:100%!important;text-align:start;border-radius:.65rem}
+:root .admin-layout .admin-workspace {min-width:0}
+:root #owner-appearance:not([hidden]) {display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-block:1rem}
+#owner-appearance h3 {flex-basis:100%;margin:0}
+#owner-appearance label {display:inline-flex;align-items:center;gap:.5rem}
+:root {scrollbar-color:var(--muted) var(--bg);scrollbar-width:thin}
+:root #rq-progress {background:var(--accent)}
+:root #rq-bg-btn {display:inline-flex!important;align-items:center;justify-content:center;border-radius:.75rem;min-height:40px;min-width:40px}
+.rq-bg-utility {display:flex;justify-content:end;padding:.3rem 1rem}
+:root #rq-background-panel {position:fixed;inset:auto;inset-inline-end:.65rem;inset-block-start:.65rem;margin:0;width:min(22rem,calc(100vw - 1.3rem));max-height:calc(100dvh - 1.3rem);z-index:10000;background:var(--surface)}
+:root #rq-background-panel::backdrop {background:transparent}
+#rq-background-panel .rq-background-list {max-height:28dvh;overflow:auto}
+@media(max-width:960px){
+ :root .admin-body .admin-layout {display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+ :root .admin-body .admin-layout .admin-sidebar {position:relative!important;inset:auto;max-block-size:min(34dvh,18rem)!important;width:100%!important}
+ .home-page .topbar .top-actions {flex-wrap:wrap}
+}
+@media(pointer:coarse),(max-width:767px){html,body,.admin-body .admin-layout .admin-sidebar {scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar,.admin-sidebar::-webkit-scrollbar {display:none}}
+@media(max-width:620px){:root .home-page .home-study-shortcuts {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:.55rem!important}}
+@media(prefers-reduced-motion:no-preference){
+ #riwaq-entry-scene[open] .entry-box {position:relative;isolation:isolate;overflow:hidden}
+ .entry-sparks {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+ .entry-sparks i {position:absolute;left:50%;top:35%;width:.42rem;height:.42rem;background:var(--accent);border-radius:25%;animation:rq-star 1.65s ease-out both;transform-origin:center}
+ @keyframes rq-star {0%{opacity:0;transform:rotate(var(--angle)) translateY(-1rem) scale(.25)}22%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-8rem) scale(.6)}}
+}
+:root .home-study-shortcuts > [hidden] {display:none!important}
+@media(min-width:621px){:root .home-study-shortcuts {display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))!important;gap:.8rem!important}}
+:root #rq-bg-btn svg {width:1.25rem;height:1.25rem;fill:none;stroke:currentColor}
+
+:root :is(#rq-aurora,#rq-aurora-alt,#rq-aurora-gl) {filter:blur(var(--rq-bg-blur)) hue-rotate(var(--rq-bg-hue,0deg))}
+:root .subject-card {--card-accent:var(--accent)!important}
+:root {--rq-primary:var(--accent)}
+:root[data-theme=light] {--rq-primary:var(--accent)}

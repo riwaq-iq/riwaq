@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>الحضور والغياب | رواق</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/styles.css?v=77">
+  <link rel="stylesheet" href="assets/css/typography.css?v=81">
+  <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+  <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/qr-share.css?v=77">
+  <link rel="stylesheet" href="assets/css/attendance-v85.css">
+  <script src="assets/js/theme.js?v=77"></script>
+  <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="assets/js/security.js?v=80"></script>
+  <script defer src="assets/js/supabase-client.js?v=80"></script>
+  <script defer src="assets/js/qr-vendor.js"></script>
+  <script defer src="assets/js/qr-share-v41.js"></script>
+  <script defer src="assets/js/attendance-sheet-v85.js"></script>
+  <script defer src="assets/js/attendance-v85.js?v=90"></script>
+  <script defer src="assets/js/absence-corrections-v90.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/daylight.css?v=91">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+<body class="attendance-page">
+  <main class="attend">
+    <header class="attend-heading">
+      <div><a href="index.html" class="attend-brand"><img src="icons/icon-192.png" alt="" width="34" height="34">رواق</a><h1 id="page-title">الحضور والغياب</h1></div>
+      <a class="attend-action" href="index.html">العودة للرئيسية</a>
+    </header>
+    <p id="status" class="attend-message" role="status" aria-live="polite">جارٍ تحميل البيانات…</p>
+    <button id="retry" type="button" hidden>إعادة المحاولة</button>
+    <a id="signin" class="attend-action" href="study-setup.html" hidden>الدخول إلى حسابي</a>
+
+    <section id="checkin" class="attend-card attend-checkin" aria-labelledby="checkin-title" hidden>
+      <h2 id="checkin-title">تسجيل حضوري</h2>
+      <p id="checkin-context"></p>
+      <button type="button" class="attend-primary" id="by-account" hidden></button>
+      <form id="checkin-form">
+        <label for="checkin-code">كود الطالب في هذه المجموعة</label>
+        <input id="checkin-code" type="text" inputmode="text" dir="auto" required maxlength="30" autocomplete="off">
+        <button class="attend-primary">تسجيل بالكود</button>
+      </form>
+      <a class="attend-link" href="study-setup.html" id="after-checkin" hidden>سجّل الدخول لتسهيل حضور المحاضرات القادمة بحسابك المرتبط بالمجموعة</a>
+    </section>
+    <section id="student-register" class="attend-card" hidden><h2>سجل المحاضرات</h2><p>تظهر نتيجة كل محاضرة بعد إغلاقها من التدريسي.</p><div id="student-lectures" class="attend-list"></div></section>
+    <section id="absence" class="attend-card" hidden>
+      <h2>غياباتي حسب المادة</h2>
+      <div id="absence-list" class="attend-list"></div>
+    </section>
+
+    <a class="attend-action" href="teacher-register.html" id="offline-register" hidden>دفتر التدريسي دون إنترنت</a>
+    <div id="teacher" hidden>
+      <div class="attend-actions"><button id="audit-open" type="button" hidden>سجل تعديلات الحضور · للمالك فقط</button></div>
+      <section id="upcoming" class="attend-card" hidden><h2>محاضرتي القادمة اليوم</h2><p id="upcoming-detail"></p></section>
+      <section class="attend-card">
+        <h2>دفتر الحضور</h2>
+        <p id="instructor"></p>
+        <label for="assignment">المادة والمجموعة والفصل الدراسي</label>
+        <select id="assignment"></select>
+        <div class="attend-bar">
+          <button type="button" id="open-session" class="attend-primary" aria-label="بدء محاضرة جديدة للمادة والمجموعة المحددتين">بدء محاضرة</button>
+          <label for="history">سجل المحاضرات<select id="history"></select></label>
+        </div>
+      </section>
+      <section class="attend-card" id="session" hidden>
+        <div class="attend-print-heading"><strong>جامعة الشيخ الطوسي</strong><span>الكلية التقنية الهندسية</span><span>كشف الحضور والغياب · رواق</span></div>
+        <h2 id="session-title">سجل المحاضرة</h2>
+        <p id="session-caption"></p>
+        <div class="attend-stats">
+          <div><span>طلاب المجموعة</span><strong id="total">٠</strong></div>
+          <div><span>حاضرون</span><strong id="present">٠</strong></div>
+          <div><span id="missing-label">لم يسجّلوا بعد</span><strong id="missing">٠</strong></div>
+        </div>
+        <div id="session-controls">
+          <div class="attend-actions">
+            <button id="toggle-online" type="button"></button>
+            <button id="show-qr" type="button" aria-label="عرض رمز QR لتسجيل الحضور للمحاضرة الحالية" hidden>عرض رمز QR</button>
+            <button id="close-session" type="button" aria-label="إنهاء المحاضرة وإغلاق تسجيل الحضور">إنهاء المحاضرة</button>
+          </div>
+          <form id="manual-form" class="attend-manual">
+            <label for="manual-code">تسجيل يدوي بكود الطالب
+              <input type="text" dir="auto" id="manual-code" required maxlength="30" autocomplete="off">
+            </label>
+            <button class="attend-primary">تسجيل الحضور</button>
+          </form>
+        </div>
+        <div class="attend-bar attend-filters">
+          <label for="roll-filter">عرض وتصدير
+            <select id="roll-filter"><option value="all">كل الطلاب</option><option value="present">الحاضرون فقط</option><option value="absent">الغائبون فقط</option></select>
+          </label>
+          <div class="attend-actions"><button type="button" id="save-sheet" aria-label="تنزيل كشف الحضور والغياب بصيغة Excel">تنزيل Excel</button><button type="button" id="save-pdf" aria-label="طباعة كشف الحضور أو حفظه بصيغة PDF">طباعة / حفظ PDF</button></div>
+        </div>
+        <p id="print-filter" class="attend-print"></p>
+        <div class="attend-table-wrap" tabindex="0" aria-label="قائمة طلاب المحاضرة">
+          <table><thead><tr><th scope="col">الكود</th><th scope="col">اسم الطالب</th><th scope="col">الحالة</th><th scope="col">التسجيل</th><th scope="col">الوقت</th></tr></thead><tbody id="roll"></tbody></table>
+        </div>
+        <p id="empty-roll" hidden>لا يوجد طلاب بهذا الاختيار.</p>
+      </section>
+    </div>
+    <dialog id="close-dialog" aria-labelledby="close-caption"><h2 id="close-caption">إنهاء المحاضرة؟</h2><p>يغلق رابط الحضور ويُعتمد الغياب للطلاب الذين لم يسجّلوا.</p><div class="attend-actions"><button id="confirm-close" type="button" class="attend-primary" aria-label="اعتماد الغياب وإنهاء المحاضرة وإبطال رمز QR">اعتماد وإنهاء</button><button id="cancel-close" type="button" autofocus>رجوع</button></div></dialog>
+  </main>
+  <dialog id="audit-dialog" class="attend-audit" aria-labelledby="audit-title"><h2 id="audit-title">سجل تعديلات الحضور · خاص بمالك رواق</h2><p id="audit-status" role="status">جارٍ تحميل السجل…</p><div class="attend-table-wrap"><table><thead><tr><th>الوقت</th><th>منفذ التعديل</th><th>الطالب</th><th>العملية</th><th>قبل</th><th>بعد</th><th>طريقة التسجيل</th></tr></thead><tbody id="audit-rows"></tbody></table></div><div class="attend-actions"><button id="audit-refresh" type="button">تحديث</button><button id="audit-close" type="button">إغلاق</button></div></dialog>
+  <script src="assets/js/riwaq-bg.js?v=87"></script>
+<script defer src="assets/js/appearance.js?v=86"></script>
+</body>
+</html>

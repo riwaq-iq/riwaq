@@ -1,0 +1,158 @@
+/* Integrated management panels use the existing Riwaq palette. */
+.rv56-panel-details,
+.riwaq-native-tool details,
+.rv55-form details {
+  margin-block: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+}
+
+.rv56-panel-details summary,
+.riwaq-native-tool summary,
+.rv55-form summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.rv56-panel-details[open] > summary,
+.riwaq-native-tool details[open] > summary {
+  margin-block-end: 0.75rem;
+}
+
+.rv56-permission-card {
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.rv56-permission-card p {
+  margin: 0.2rem 0;
+}
+.rv56-permission-card li {
+  margin-block: 0.35rem;
+}
+.rv56-permission-card .row-actions {
+  flex-wrap: wrap;
+}
+#rv56-room-form .rv55-grid,
+#rv56-promotion-form .rv55-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+#rv56-room-form label,
+#rv56-promotion-form label {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 0.25rem;
+}
+#rv56-room-form .rv55-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+#rv56-room-form input:not([type='checkbox']),
+#rv56-room-form select,
+#rv56-promotion-form select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .riwaq-unified-v55 .admin-welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .riwaq-unified-v55 .admin-workspace {
+    min-width: 0;
+  }
+  .riwaq-unified-v55 .academic-record {
+    flex-wrap: wrap;
+  }
+  .riwaq-unified-v55 .admin-layout {
+    min-width: 0;
+  }
+  #rv56-room-form .rv55-grid,
+  #rv56-promotion-form .rv55-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Keep labels intact and give form controls consistent spacing. */
+.rv55-actions,
+.rv50-actions,
+#overlay-form .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-block: 0.9rem;
+}
+#rv56-room-form,
+.rv57-audience {
+  display: grid;
+  gap: 0.8rem;
+  margin-block-end: 1rem;
+}
+.rv57-audience {
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  min-inline-size: 0;
+}
+.rv57-audience legend {
+  padding-inline: 0.35rem;
+}
+.riwaq-unified-v55 #rv56-room-form .rv55-inline {
+  display: inline-flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 2.4rem;
+  padding: 0.35rem 0.5rem;
+  margin: 0.15rem;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+#rv56-room-form input[type='checkbox'] {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin: 0;
+}
+.rv57-role-title {
+  padding: 0.5rem 0.75rem;
+}
+.riwaq-unified-v55 .small-action,
+.riwaq-unified-v55 .button {
+  line-height: 1.45;
+}
+.riwaq-unified-v55 .admin-tab {
+  line-height: 1.4;
+  padding-block: 0.7rem;
+}
+.riwaq-unified-v55 .admin-row .small-action {
+  margin-block: 0.2rem;
+}
+
+.rv58-optional {
+  border: 1px solid var(--border, #34435b);
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.7rem;
+}
+
+.rv58-optional summary {
+  cursor: pointer;
+}
+.rv58-optional[open] summary {
+  margin-bottom: 0.7rem;
+}
+
+.rv56-permission-card > summary { cursor: pointer; min-height: 44px; padding-block: .5rem; }
+.rv56-permission-summary small { color: var(--muted); margin-inline-start: .7rem; }
+.rv56-permission-body { border-block-start: 1px solid var(--line); padding-block-start: .75rem; }
+.rv56-permission-body > a { display: inline-block; margin-block-end: .6rem; }

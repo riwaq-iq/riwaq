@@ -1,0 +1,217 @@
+/* الحالات المرئية لأدوات رِواق */
+.riwaq-motion-success {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.riwaq-motion-success::before {
+  content: '';
+  flex: 0 0 .85rem;
+  width: .85rem;
+  height: .5rem;
+  border-inline-end: .13rem solid currentColor;
+  border-block-end: .13rem solid currentColor;
+  color: var(--accent-2, #48bdae);
+  transform: rotate(45deg) scaleX(-1);
+}
+
+.riwaq-file-progress {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: .65rem;
+  margin-block: .6rem;
+  accent-color: var(--accent, #7867df);
+}
+
+.riwaq-file-progress[hidden] { display: none; }
+
+.riwaq-pdf-finish {
+  display: inline-grid;
+  position: relative;
+  place-items: center;
+  width: 3.4rem;
+  height: 2.7rem;
+  margin-inline-end: .45rem;
+  vertical-align: middle;
+  color: var(--accent-2, #48bdae);
+}
+
+.riwaq-pdf-paper {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 2.35rem;
+  border: 1px solid currentColor;
+  border-radius: .3rem;
+  background: var(--surface, #111b2e);
+  font-size: .55rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.riwaq-pdf-paper[data-pdf-sheet] {
+  width: 1.45rem;
+  height: 1.75rem;
+  background: var(--surface-2, #1c2840);
+  transform: translate(-.25rem, -.12rem) rotate(-9deg);
+}
+
+.riwaq-pdf-paper[data-pdf-sheet="second"] {
+  transform: translate(.25rem, -.18rem) rotate(9deg);
+}
+
+#image-pdf-message:has(.riwaq-pdf-finish) {
+  display: flex;
+  align-items: center;
+}
+
+.poll-results li {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.poll-results .riwaq-poll-meter {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: var(--poll-share, 0%);
+  background: color-mix(in srgb, var(--accent, #7867df) 19%, transparent);
+  transform-origin: right center;
+}
+
+.poll-results .riwaq-poll-choice {
+  align-self: center;
+  margin-inline-start: auto;
+  font-size: .72rem;
+  color: var(--accent-2, #48bdae);
+}
+
+.riwaq-schedule-notice [data-schedule-time] {
+  display: inline-block;
+  padding-inline: .2em;
+  border-radius: .25em;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+.riwaq-schedule-notice [data-schedule-time="current"] {
+  background: color-mix(in srgb, var(--accent-2, #48bdae) 16%, transparent);
+  font-weight: 700;
+}
+
+/* الكتاب الأصلي يبقى مستقرًا بحجمه. ورقة SVG مستقلة تتقوس حول الكعب. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-riwaq-theme-motion] :is(body, .site-header, .hero-book-art, .schedule-public-card, .home-section, .campus-section, .reader-header, .settings-section, .admin-panel),
+  :root[data-riwaq-theme-motion] :is(.button, .campus-button, .course-tab, .group-choice, .icon-button) {
+    transition: background-color 220ms ease-out, color 220ms ease-out, border-color 220ms ease-out;
+  }
+
+  [data-riwaq-motion="theme"] svg,
+  [data-riwaq-motion="theme"].theme-icon {
+    animation: riwaq-theme-symbol 300ms ease-out both;
+  }
+
+  #rv60-bell[data-riwaq-motion="notice"] svg {
+    transform-origin: 50% 28%;
+    animation: riwaq-motion-bell 480ms ease-out both;
+  }
+
+  #rv60-bell[data-riwaq-motion="notice"] #rv60-badge {
+    animation: riwaq-motion-pop 275ms 95ms ease-out both;
+  }
+
+  [data-riwaq-motion="group"] {
+    animation: riwaq-motion-pop 320ms ease-out both;
+  }
+
+  [data-riwaq-motion="results"],
+  #subject-dialog[open],
+  .reader-main {
+    animation: riwaq-motion-rise 215ms ease-out both;
+  }
+
+  #riwaq-notifications[open] [data-schedule-time] {
+    animation: riwaq-motion-time 560ms ease-out both;
+  }
+
+  #riwaq-notifications[open] [data-schedule-time="current"] {
+    animation-delay: 210ms;
+  }
+
+  [data-riwaq-poll-voted] .riwaq-poll-meter {
+    animation: riwaq-motion-poll 520ms cubic-bezier(.16,.74,.32,1) both;
+  }
+
+  [data-riwaq-poll-voted] .riwaq-poll-choice {
+    animation: riwaq-motion-pop 250ms ease-out both;
+  }
+
+  .riwaq-motion-success::before {
+    animation: riwaq-motion-check 260ms ease-out both;
+  }
+
+  .riwaq-pdf-paper[data-pdf-sheet="first"] {
+    animation: riwaq-pdf-first 390ms ease-out both;
+  }
+
+  .riwaq-pdf-paper[data-pdf-sheet="second"] {
+    animation: riwaq-pdf-second 390ms ease-out both;
+  }
+
+  .riwaq-pdf-paper:last-child {
+    animation: riwaq-motion-pop 270ms 155ms ease-out both;
+  }
+}
+
+@keyframes riwaq-theme-symbol {
+  from { opacity: .45; transform: rotate(-32deg) scale(.7); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+
+@keyframes riwaq-motion-bell {
+  0%, 100% { transform: rotate(0); }
+  24% { transform: rotate(15deg); }
+  50% { transform: rotate(-12deg); }
+  74% { transform: rotate(6deg); }
+}
+
+@keyframes riwaq-motion-pop {
+  from { opacity: .58; transform: scale(.91); }
+  65% { opacity: 1; transform: scale(1.045); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes riwaq-motion-rise {
+  from { opacity: .55; transform: translateY(.3rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes riwaq-motion-time {
+  0%, 100% { transform: translateY(0); }
+  42% { transform: translateY(-.16rem); }
+}
+
+@keyframes riwaq-motion-poll {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes riwaq-motion-check {
+  from { opacity: 0; transform: rotate(45deg) scale(-.55,.55); }
+  to { opacity: 1; transform: rotate(45deg) scale(-1,1); }
+}
+
+@keyframes riwaq-pdf-first {
+  from { opacity: 0; transform: translate(-.85rem, -.45rem) rotate(-23deg); }
+  to { opacity: 1; transform: translate(-.25rem, -.12rem) rotate(-9deg); }
+}
+
+@keyframes riwaq-pdf-second {
+  from { opacity: 0; transform: translate(.85rem, -.55rem) rotate(24deg); }
+  to { opacity: 1; transform: translate(.25rem, -.18rem) rotate(9deg); }
+}

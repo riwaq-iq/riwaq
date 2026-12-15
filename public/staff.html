@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>التدريسيون وقوائم المجموعات | رواق</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/typography.css">
+  <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+  <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/staff-v85.css">
+  <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="assets/js/supabase-client.js"></script>
+  <script defer src="assets/js/attendance-sheet-v85.js"></script>
+  <script defer src="assets/js/attendance-template-v90.js"></script>
+  <script type="module" src="assets/js/staff-v85.mjs"></script>
+<link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/daylight.css?v=91">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+<body class="staff-page">
+  <main class="staff-shell">
+    <header class="staff-heading"><div><span class="staff-kicker">رواق · إدارة الحضور</span><h1>التدريسيون وقوائم المجموعات</h1></div><a class="staff-action" href="riwaq-control-8f2c.html#delegations">لوحة التحكم</a></header>
+    <p id="staff-gate" role="status">جارٍ التحقق من الحساب…</p>
+    <div id="owner-workspace" hidden>
+      <section class="staff-card" aria-labelledby="scope-title"><h2 id="scope-title">المجموعة والفصل</h2>
+        <div class="staff-fields">
+          <label>القسم<select id="department"></select></label>
+          <label>المرحلة<select id="stage"></select></label>
+          <label>الدوام<select id="shift"><option value="morning">صباحي</option><option value="evening">مسائي</option></select></label>
+          <label>المجموعة<select id="group"></select></label>
+          <label>بداية السنة الدراسية<input id="year" type="number" inputmode="numeric" min="2000" max="2100" required></label>
+          <label>الفصل<select id="semester"><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option><option value="3">الفصل الصيفي</option></select></label>
+        </div>
+        <p id="scope-caption" class="staff-muted"></p>
+      </section>
+      <section class="staff-card" aria-labelledby="teacher-title"><h2 id="teacher-title">إسناد مادة إلى تدريسي</h2>
+        <p>يتيح الإسناد للتدريسي تسجيل حضور هذه المجموعة في المادة والفصل المحدّدين.</p>
+        <form id="assignment-form">
+          <div class="staff-fields"><label>حساب التدريسي<select id="teacher" required></select></label><label>المادة<select id="subject" required></select></label></div>
+          <div class="staff-actions"><button class="staff-primary" type="submit">حفظ الإسناد</button><a class="staff-action" href="riwaq-control-8f2c.html#delegations">إنشاء حساب أو إدارة الصلاحيات</a></div>
+        </form>
+        <p id="assignment-notice" role="status"></p><div id="assignments"></div>
+      </section>
+      <section class="staff-card" aria-labelledby="roster-title"><h2 id="roster-title">قائمة طلبة المجموعة</h2>
+        <p>استورد كشف المجموعة مرة لكل فصل. يقبل الموقع Excel وCSV وPDF النصي. راجع الأسماء قبل اعتمادها لتبقى سجلات المحاضرات السابقة محفوظة. ملفات PDF المصورة تحتاج OCR؛ إذا لم يتوفر نص قابل للاستخراج، استخدم القالب الرسمي أو الصق الأسماء بعد مراجعتها.</p>
+        <div class="staff-fields"><label>ملف المجموعة · حتى 5 م.ب<input id="roster-file" type="file" accept=".csv,.tsv,.xlsx,.pdf"></label><label hidden id="sheet-wrap">ورقة Excel<select id="sheet"></select></label></div>
+        <div class="staff-actions"><button id="download-roster-template" type="button" aria-label="تنزيل قالب رواق الرسمي لاستيراد قائمة الطلبة بصيغة Excel">تنزيل قالب Excel الرسمي</button><span class="staff-muted">اكتب كود الطالب واسمه في العمودين، واحفظ الأصفار الأولى كنص.</span></div>
+        <details><summary>لصق قائمة من Excel أو إدخالها يدويًا</summary><label>الكود والاسم، كل طالب في سطر<textarea id="roster-paste" rows="4" placeholder="001، أحمد علي"></textarea></label><button id="read-paste" type="button">معاينة القائمة</button></details>
+        <div id="map-cols" hidden><div class="staff-fields"><label>عمود الكود<select id="code-col"></select></label><label>عمود الاسم<select id="name-col"></select></label></div><label class="staff-check"><input id="has-header" type="checkbox"> السطر الأول عناوين أعمدة</label></div>
+        <div class="staff-fields"><button id="add-row" type="button">إضافة طالب</button><button id="copy-term" type="button">نسخ أسماء الفصل الآخر إلى المعاينة</button><button id="archive-list" type="button">أرشفة قائمة الفصل</button></div><p id="roster-notice" role="status"></p>
+        <div id="review" hidden>
+          <div class="staff-review-head"><h3 id="review-title">معاينة القائمة</h3><span id="count"></span></div>
+          <div class="staff-scroll"><table><thead><tr><th>الكود</th><th>اسم الطالب</th><th>حساب رواق</th><th>إزالة</th></tr></thead><tbody id="roster-rows"></tbody></table></div>
+          <details id="link-account"><summary>ربط طالب بحساب رواق أو تصحيح ارتباطه</summary>
+            <div class="staff-fields"><label>الطالب في الكشف<select id="bind-code"></select></label><label>الحساب المؤكّد<select id="bind-user"></select></label></div>
+            <button id="bind-apply" type="button">تطبيق الربط على المعاينة</button>
+          </details>
+          <label class="staff-check"><input id="confirmed" type="checkbox"> راجعت العدد والأكواد والأسماء والمجموعة، وأعتمد هذه القائمة كاملة لهذا الفصل.</label>
+          <button id="save-roster" class="staff-primary" type="button" disabled>اعتماد قائمة الفصل</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="assets/js/riwaq-bg.js?v=87"></script>
+<script defer src="assets/js/appearance.js?v=86"></script>
+</body></html>

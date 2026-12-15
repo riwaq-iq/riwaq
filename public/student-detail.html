@@ -1,0 +1,106 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ملف الطالب | رِواق</title>
+    <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="assets/js/security.js?v=80"></script>
+    <script defer src="assets/js/supabase-client.js?v=80"></script>
+    <script defer src="assets/js/private-avatar-v57.js?v=77"></script>
+    <script defer src="assets/js/campus-data.js?v=90"></script>
+    <script defer src="assets/js/permission-editor-v59.js?v=77"></script>
+    <script defer src="assets/js/student-detail.js?v=90"></script>
+    <script src="assets/js/theme.js?v=77"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=77" />
+    <link rel="stylesheet" href="assets/css/typography.css?v=81" />
+    <link rel="stylesheet" href="assets/css/student-detail.css?v=77" />
+    <link rel="stylesheet" href="assets/css/permission-editor.css?v=77" />
+    <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-my-edits.css?v=77" />
+    <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
+    <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
+    <script defer src="assets/js/student-welcome.js?v=86"></script>
+    <link rel="stylesheet" href="assets/css/control-polish.css?v=77" />
+      <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+    <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+  <body>
+    <!-- محتوى الصفحة -->
+    <main class="user-detail-shell">
+      <!-- رأس الصفحة -->
+      <header class="user-detail-head">
+        <h1>ملف الطالب</h1>
+        <a href="riwaq-control-8f2c.html#users">العودة إلى حسابات الطلاب</a>
+      </header>
+      <p id="detail-status" role="status">جارٍ التحقق من الصلاحيات…</p>
+      <div id="detail-panel" hidden>
+        <header class="detail-hero">
+          <div id="detail-avatar" class="rv59-student-avatar">
+            <span id="detail-avatar-fallback" aria-hidden="true">ر</span>
+            <img id="detail-photo" alt="" referrerpolicy="no-referrer" hidden />
+          </div>
+          <div>
+            <h2 id="detail-name"></h2>
+            <p id="detail-email"></p>
+            <p id="detail-role"></p>
+          </div>
+        </header>
+        <section aria-labelledby="detail-information">
+          <h2 id="detail-information">معلومات الحساب</h2>
+          <div class="detail-fields" id="detail-fields"></div>
+        </section>
+        <section aria-labelledby="detail-activity-title" class="detail-section">
+          <h2 id="detail-activity-title">النشاط داخل رِواق</h2>
+          <p id="detail-activity-status" role="status"></p>
+          <div id="detail-activity"></div>
+          <button class="button button-secondary" id="detail-load-activity" type="button" hidden>
+            عرض المزيد
+          </button>
+        </section>
+        <section id="detail-account-management" class="detail-section" hidden aria-labelledby="detail-account-management-title">
+          <h2 id="detail-account-management-title">إدارة حساب الطالب</h2>
+          <form id="detail-account-form" class="v90-form">
+            <label>الاسم الكامل<input id="detail-edit-name" maxlength="80" required></label>
+            <label>اسم المستخدم<input id="detail-edit-username" maxlength="30" dir="ltr"></label>
+            <label>الصفة أو الوظيفة<input id="detail-edit-job" maxlength="100"></label>
+            <button class="button button-primary" type="submit">حفظ بيانات الحساب</button>
+          </form>
+          <div class="v90-actions">
+            <button id="detail-disable-account" class="button button-secondary" type="button">تعطيل الحساب</button>
+            <button id="detail-enable-account" class="button button-secondary" type="button">إعادة تفعيل الحساب</button>
+            <button id="detail-delete-account" class="button button-danger" type="button">حذف الحساب نهائياً</button>
+          </div>
+          <p id="detail-account-status" role="status"></p>
+          <small>الحذف نهائي ويزيل حساب تسجيل الدخول والملف المرتبط به. لا يمكن حذف حساب مالك رواق.</small>
+        </section>
+
+        <section
+          id="detail-permissions"
+          aria-labelledby="detail-permissions-title"
+          class="detail-section"
+          hidden
+        >
+          <h2 id="detail-permissions-title">الصلاحيات الإدارية</h2>
+          <p id="detail-permission-status" role="status"></p>
+          <div id="detail-permission-list"></div>
+        </section>
+      </div>
+    </main>
+      <script src="assets/js/riwaq-bg.js?v=87"></script>
+  <script defer src="assets/js/appearance.js?v=86"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+/* Riwaq 39: last visual adjustments. Original indigo / navy palette retained. */
+:root {
+  --riwaq-lecture: #267b62;
+  --riwaq-break: #c96373;
+  --riwaq-off: #b99c60;
+}
+.riwaq-week-matrix.v26-focused td.matrix-lecture,
+.riwaq-week-matrix.v26-all td.matrix-lecture {
+  background: color-mix(in srgb, var(--riwaq-lecture) 12%, var(--surface)) !important;
+  border-inline-start: 3px solid var(--riwaq-lecture);
+}
+.riwaq-week-matrix.v26-focused td.matrix-break,
+.riwaq-week-matrix.v26-all td.matrix-break {
+  background: color-mix(in srgb, var(--riwaq-break) 17%, var(--surface)) !important;
+  border-inline-start: 3px solid var(--riwaq-break) !important;
+}
+.riwaq-week-matrix.v26-focused td.matrix-off,
+.riwaq-week-matrix.v26-all td.matrix-off {
+  background: color-mix(in srgb, var(--riwaq-off) 18%, var(--surface)) !important;
+  border-inline-start: 3px solid var(--riwaq-off) !important;
+}
+/* Per-lecture color remains an override of the general palette. */
+
+@media (max-width: 700px) {
+}
+/* Light appearance: explicit contrast, inputs, modal panels, badges and hero */
+:root[data-theme='light'] {
+  --bg: #f5f7fc;
+  --surface: #fff;
+  --surface-2: #f2f5fb;
+  --surface-3: #e8edf7;
+  --text: #1d2941;
+  --muted: #53647d;
+  --line: rgba(40, 59, 93, 0.19);
+  --accent: #6554cf;
+  --accent-2: #08766f;
+  --danger: #a93448;
+  --shadow: 0 12px 36px rgba(35, 53, 84, 0.1);
+}
+:root[data-theme='light'] body {
+  background: var(--bg);
+  color: var(--text);
+}
+:root[data-theme='light'] :is(input, select, textarea) {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--line);
+  color-scheme: light;
+}
+:root[data-theme='light']
+  :is(
+    .tools-drawer,
+    .auth-dialog,
+    .subject-dialog,
+    .schedule-public-card,
+    .schedule-week-card,
+    .admin-panel,
+    .card,
+    .subject-card
+  ) {
+  color: var(--text);
+  border-color: var(--line);
+}
+:root[data-theme='light'] :is(.drawer-action, .theme-choice-btn, .drawer-action-icon) {
+  color: var(--text);
+}
+
+:root[data-theme='light'] :is(.muted, .drawer-help, .drawer-empty, .drawer-action small) {
+  color: var(--muted);
+}
+:root[data-theme='light'] .button-primary,
+:root[data-theme='light'] .auth-submit {
+  color: #fff;
+}
+:root[data-theme='light'] .riwaq-week-matrix th {
+  color: var(--text);
+}
+:root:not([data-theme]) {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f5f7fc;
+    --surface: #fff;
+    --surface-2: #f2f5fb;
+    --surface-3: #e8edf7;
+    --text: #1d2941;
+    --muted: #53647d;
+    --line: rgba(40, 59, 93, 0.19);
+    --accent: #6554cf;
+    --accent-2: #08766f;
+    --danger: #a93448;
+  }
+}
+/* Welcome animation: only on initial study setup, never on every visit. */
+.riwaq-welcome[hidden] {
+  display: none !important;
+}
+.riwaq-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(140deg, #0b1120, #181c3b 65%, #152c3b);
+  color: #f8f9ff;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+}
+.riwaq-welcome-inner {
+  max-width: 440px;
+}
+.riwaq-welcome-mark {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  width: 84px;
+  height: 84px;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #8b7cff, #4ed6c7);
+  font-weight: 800;
+  font-size: 50px;
+  box-shadow: 0 0 55px #8b7cff44;
+  animation: riwaqFloat 1.5s ease-in-out infinite alternate;
+}
+.riwaq-welcome-eyebrow {
+  font-size: 13px;
+  color: #acb9d8;
+}
+.riwaq-welcome h2 {
+  font-size: clamp(28px, 7vw, 42px);
+  margin: 8px 0;
+}
+.riwaq-welcome p {
+  color: #bdc9df;
+  line-height: 1.8;
+}
+.riwaq-welcome button {
+  font: inherit;
+  padding: 11px 22px;
+  margin: 10px 5px;
+  border-radius: 12px;
+  cursor: pointer;
+  border: 1px solid #8b7cff;
+  background: #8b7cff;
+  color: #fff;
+}
+.riwaq-welcome #riwaq-welcome-skip {
+  background: transparent;
+  border-color: #52617b;
+}
+@keyframes riwaqFloat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-9px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riwaq-welcome-mark {
+    animation: none;
+  }
+}
+/* Admin palette editor */
+.riwaq-palette-panel {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: 17px;
+  padding: 18px;
+  margin: 18px 0;
+  max-width: 950px;
+}
+.riwaq-palette-panel h3 {
+  margin: 0 0 5px;
+}
+.riwaq-palette-panel p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.riwaq-palette-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.riwaq-palette-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.riwaq-palette-fields input {
+  width: 100%;
+  min-height: 42px;
+  cursor: pointer;
+}
+.riwaq-palette-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+  align-items: center;
+}
+.riwaq-palette-actions button {
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text);
+  font: inherit;
+}
+.riwaq-palette-actions button:first-child {
+  background: var(--accent);
+  color: #fff;
+}
+.riwaq-palette-actions small {
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .riwaq-palette-fields {
+    grid-template-columns: 1fr;
+  }
+}

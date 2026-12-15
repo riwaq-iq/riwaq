@@ -1,0 +1,122 @@
+/* عرض المواد والجدول */
+#student-suggestion-form select,
+#student-suggestion-form textarea,
+#report-dialog select,
+#report-dialog textarea,
+#pdf-page-size {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 15px;
+  border: 1px solid #69669c;
+  background: #16223d;
+  color: #f4f3ff;
+  padding: 13px 16px;
+  font: inherit;
+  box-sizing: border-box;
+  outline-offset: 3px;
+}
+#student-suggestion-form textarea,
+#report-dialog textarea {
+  min-height: 150px;
+  line-height: 1.7;
+  resize: vertical;
+}
+#student-suggestion-form input[type='file'],
+#report-dialog input[type='file'] {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: #192440;
+  border: 1px dashed #7779b6;
+  border-radius: 15px;
+  color: #ecebff;
+  font: inherit;
+}
+#image-pdf-files {
+  font: inherit;
+  max-width: 100%;
+  color: #d5d4fd;
+}
+#image-pdf-dialog .upload-zone {
+  display: grid;
+  place-items: center;
+  min-height: 92px;
+  border: 2px dashed #8279cd;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #26284b, #172744);
+  cursor: pointer;
+  gap: 8px;
+}
+#image-pdf-dialog .utility-body > label {
+  margin-block: 12px;
+}
+#student-suggestion-form :focus-visible,
+#image-pdf-dialog :focus-visible {
+  outline: 3px solid #8ddcf2;
+  outline-offset: 3px;
+}
+
+/* بطاقات الإشعارات */
+.rv50-public-notifications {
+  max-width: 1160px;
+  margin: 24px auto;
+  padding: 22px;
+  background: linear-gradient(140deg, #121e3a, #1b2146);
+  border: 1px solid #455581;
+  border-radius: 22px;
+  color: #f6f7ff;
+}
+.rv50-public-notifications .rv50-head h2 {
+  font-size: clamp(21px, 3vw, 30px);
+  margin: 0;
+}
+.rv50-public-notifications .rv50-head p {
+  color: #c0c9e6;
+}
+.rv50-notice {
+  background: #0f1b33;
+  border: 1px solid #3b4c70;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.rv50-notice h3 {
+  margin: 0 0 9px;
+  font-size: 19px;
+}
+.rv50-notice p {
+  white-space: pre-wrap;
+  margin: 0 0 12px;
+}
+.rv50-notice img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+.rv50-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rv50-links a {
+  display: inline-flex;
+  color: white;
+  background: #6659ce;
+  padding: 8px 15px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+}
+@media (max-width: 650px) {
+  .rv50-public-notifications {
+    margin: 16px 10px;
+    padding: 14px;
+  }
+  .rv50-notice {
+    padding: 12px;
+  }
+}

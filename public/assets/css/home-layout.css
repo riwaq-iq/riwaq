@@ -1,0 +1,277 @@
+/* مسافات الأقسام القابلة للتعديل من وسم section في index.html */
+.home-content > .home-section[style*='--section-space-before'] {
+  padding-block-start: var(--section-space-before);
+}
+
+.home-content > .home-section[style*='--section-space-after'] {
+  padding-block-end: var(--section-space-after);
+}
+
+/* نافذة قائمة الطالب، بعرض ثابت نسبيًا على الجوال */
+.student-menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(18rem, 72vw);
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  padding: 1rem;
+  padding-block-end: max(1rem, env(safe-area-inset-bottom));
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.student-menu::-webkit-scrollbar { display: none; }
+
+.student-menu::backdrop,
+.notification-panel::backdrop {
+  background: rgba(5, 10, 22, 0.62);
+}
+
+body:has(.student-menu[open], .notification-panel[open]) {
+  overflow: hidden;
+}
+
+.student-menu-header,
+.notification-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.student-menu-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.student-menu-links,
+.student-menu-group {
+  display: grid;
+  gap: 0.3rem;
+  margin-block-start: 0.8rem;
+}
+
+.student-menu-group {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.65rem;
+}
+
+.student-menu-group h3 {
+  margin: 0 0 0.15rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.student-menu :is(.student-menu-links, .student-menu-group) > :is(a, button) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.student-menu
+  :is(.student-menu-links, .student-menu-group)
+  > :is(a, button):is(:hover, :focus-visible),
+.student-menu #rv52-settings-link {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+.student-menu-note,
+#drawer-email-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 420px) {
+  .student-menu {
+    padding-inline: 0.7rem;
+  }
+
+  .home-page .topbar {
+    gap: 0.45rem;
+  }
+
+  .home-page .top-actions {
+    flex-shrink: 0;
+    gap: 0.3rem;
+  }
+
+  .home-page .brand,
+  .home-page .account-button {
+    min-width: 0;
+  }
+
+  .home-page #account-label {
+    display: block;
+    max-width: clamp(3rem, 17vw, 5rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* اختصارات الدراسة والبحث في الصفحة الرئيسية */
+.home-study-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.home-study-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 66px;
+  min-inline-size: 0;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.home-study-shortcuts a:hover {
+  border-color: var(--accent);
+}
+
+.home-shortcut-tile {
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.home-study-shortcuts strong,
+.home-study-shortcuts small {
+  display: block;
+  line-height: 1.4;
+}
+
+.home-study-shortcuts strong { font-size: 1.1rem; }
+.home-study-shortcuts small { margin-block-start: 2px; color: var(--muted); font-size: .875rem; }
+
+#home-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 68%);
+  align-items: center;
+  gap: 13px;
+  margin-block: 30px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+#home-search .section-heading {
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
+  margin: 0;
+}
+
+#home-search-title {
+  margin: 0;
+  font-size: clamp(1.17rem, 1.65vw, 1.5rem);
+  line-height: 1.3;
+}
+
+#home-search #search-result-count:empty { display: none; }
+
+#home-search .search-box {
+  min-block-size: 60px;
+  block-size: auto;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 17px;
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+#home-search .search-box input { font-size: .875rem; }
+
+#home-search .search-box input::-webkit-search-cancel-button { display: none; }
+
+.home-search-icon {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  transform: scaleX(-1);
+}
+
+.home-search-submit {
+  flex: none;
+  min-block-size: 27px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .68rem;
+  line-height: 1.25;
+}
+
+.home-search-submit:hover { border-color: var(--accent); color: var(--text); }
+
+@media (max-width: 850px) {
+  .home-study-shortcuts a { padding-inline: 10px; gap: 8px; }
+  .home-shortcut-tile { inline-size: 34px; block-size: 34px; }
+  .home-study-shortcuts strong { font-size: 1rem; }
+  .home-study-shortcuts small { font-size: .85rem; }
+}
+
+@media (max-width: 700px) {
+  #home-search {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: 20px;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 20px;
+  }
+  #home-search .search-box {
+    min-block-size: 58px;
+    gap: 8px;
+    padding-inline: 10px;
+    border-radius: 16px;
+  }
+  .home-search-submit { min-block-size: 44px; font-size: .76rem; }
+  #home-search .search-box input { font-size: 1rem; }
+}
+
+@media (max-width: 540px) {
+  .home-study-shortcuts { gap: 7px; }
+  .home-study-shortcuts a {
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 5px;
+    gap: 5px;
+    text-align: center;
+  }
+  .home-shortcut-tile { display: none; }
+  .home-study-shortcuts strong { font-size: clamp(.72rem, 3.2vw, .85rem); white-space: nowrap; }
+  .home-study-shortcuts small { font-size: .75rem; }
+  .home-search-icon { inline-size: 19px; block-size: 19px; }
+}

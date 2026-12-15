@@ -1,0 +1,54 @@
+/* رِواق — خلفية ضبابية زجاجية + هيدر منحني (ملف واحد) */
+/* ===== الهيدر ===== */
+.topbar{background:rgba(16,19,32,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+  border:1px solid rgba(160,175,255,.14)!important;border-radius:24px!important;box-shadow:0 12px 40px -16px rgba(0,0,0,.5)}
+:root[data-theme='light'] .topbar{background:rgba(255,255,255,.65)!important;border-color:rgba(70,60,150,.14)!important}
+
+/* ===== الخلفية: طبقات (من الأسفل للأعلى) ===== */
+body{background:#06070d}
+:root[data-theme='light'] body{background:#f6f5ff}
+.ambient{display:none!important}
+#rq-aurora,#rq-aurora-gl,#rq-veil{position:fixed;inset:0;pointer-events:none}
+#rq-aurora{display:none}
+#rq-aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
+#rq-aurora i:nth-child(1){background:#7c5cff;top:-28vmax;right:-14vmax;animation:rq-a 14s ease-in-out infinite alternate}
+#rq-aurora i:nth-child(2){background:#18d4c0;bottom:-30vmax;left:-18vmax;opacity:.22;animation:rq-b 17s ease-in-out infinite alternate}
+#rq-aurora i:nth-child(3){background:#ff5fa8;top:30vh;left:30vw;width:34vmax;height:34vmax;opacity:.14;animation:rq-c 20s ease-in-out infinite alternate}
+@keyframes rq-a{to{transform:translate(-90px,70px) scale(1.15)}}
+@keyframes rq-b{to{transform:translate(90px,-70px) scale(1.15)}}
+@keyframes rq-c{to{transform:translate(-90px,-70px) scale(1.15)}}
+#rq-aurora-gl{z-index:0;opacity:.85}
+#rq-aurora-gl canvas{width:100%;height:100%;display:block}
+/* الطبقة الضبابية: تنعّم كل ما تحتها وتريح العين (عدّل blur و rgba لتغيير الدرجة) */
+#rq-veil{display:none}
+:root[data-theme='light'] #rq-aurora,:root[data-theme='light'] #rq-aurora-gl{opacity:.4}
+:root[data-theme='light'] #rq-veil{background:rgba(246,245,255,.3)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(155,140,255,.18) 1px,transparent 1.2px);background-size:28px 28px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 70%)}
+main,.topbar,footer{position:relative;z-index:1}
+
+/* ===== عناصر زجاجية بدل الصلبة ===== */
+.search-box,.semester-tab,.schedule-public-card,.event-matrix-card,.v26-home-card,.group-choice,.rv46-grid>*{
+  background:rgba(19,23,38,.5)!important;border:1px solid rgba(160,175,255,.14)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+.semester-tab.active{background:rgba(124,92,255,.22)!important;border-color:rgba(155,140,255,.45)!important}
+:root[data-theme='light'] .search-box,:root[data-theme='light'] .semester-tab,:root[data-theme='light'] .schedule-public-card,
+:root[data-theme='light'] .event-matrix-card,:root[data-theme='light'] .v26-home-card{background:rgba(255,255,255,.6)!important}
+
+/* ===== شريط التقدّم ===== */
+#rq-progress{position:fixed;top:0;right:0;left:0;height:3px;z-index:9999;pointer-events:none;
+  background:linear-gradient(110deg,#9b8cff,#35e0c8 55%,#ff7ab8);transform:scaleX(0);transform-origin:100% 50%}
+
+/* ===== الظهور التدريجي ===== */
+.rq-pre{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.rq-pre.rq-in{opacity:1;transform:none}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){#rq-aurora i{animation:none}#rq-aurora-gl{display:none}.rq-pre{opacity:1;transform:none}}
+
+/* ===== بطاقات زجاجية كبيرة (كما في الصورة) ===== */
+.hero-copy,.home-section:not(.hero){border-radius:30px;border:1px solid rgba(160,175,255,.14);background:rgba(14,17,30,.46);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.hero-copy{padding:clamp(1.4rem,3vw,2.6rem)}
+.home-section:not(.hero){padding:clamp(1.2rem,2.6vw,2.4rem)}
+:root[data-theme='light'] .hero-copy,:root[data-theme='light'] .home-section:not(.hero){background:rgba(255,255,255,.55)}

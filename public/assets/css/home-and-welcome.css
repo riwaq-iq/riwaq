@@ -1,0 +1,59 @@
+#riwaq-welcome:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  min-height: 100dvh !important;
+  height: 100dvh !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: clamp(16px, 3vh, 32px) !important;
+  box-sizing: border-box !important;
+}
+.riwaq-welcome-inner {
+  margin: auto !important;
+  max-width: min(100%, 720px) !important;
+}
+.welcome-illustration {
+  max-height: min(30dvh, 260px) !important;
+}
+.welcome-book {
+  max-height: min(24dvh, 190px) !important;
+}
+@media (max-height: 690px) {
+  #riwaq-welcome:not([hidden]) {
+    align-items: flex-start !important;
+  }
+  .riwaq-welcome-inner {
+    padding-block: 10px !important;
+  }
+  .welcome-illustration {
+    max-height: 145px !important;
+  }
+  .welcome-book {
+    max-height: 125px !important;
+  }
+}
+@media (max-width: 600px) {
+  .hero-actions,
+  .quick-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .hero-actions > a,
+  .quick-actions > a {
+    min-width: 0 !important;
+    width: 100% !important;
+    border-radius: 16px !important;
+    min-height: 54px !important;
+  }
+  .rv46-tour {
+    max-width: calc(100vw - 28px) !important;
+    inset-inline: 14px !important;
+    bottom: 14px !important;
+  }
+  .rv46-tour-actions {
+    flex-wrap: wrap !important;
+  }
+}

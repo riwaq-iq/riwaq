@@ -1,0 +1,1446 @@
+<!doctype html>
+
+<html dir="rtl" lang="ar">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta content="noindex,nofollow" name="robots" />
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
+    <meta content="no-cache, no-store, must-revalidate" http-equiv="Cache-Control" />
+    <meta content="#101827" name="theme-color" />
+    <title>لوحة الإدارة | رِواق</title>
+    <style>
+      #login-panel[hidden] {
+        display: none !important;
+      }
+    </style>
+    <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+    <script defer="" src="config.js"></script>
+    <script defer src="assets/js/security.js?v=80"></script>
+    <script defer src="assets/js/supabase-client.js?v=80"></script>
+    <script defer src="assets/js/private-avatar-v57.js?v=77"></script>
+    <script defer src="assets/js/campus-data.js?v=90"></script>
+    <script defer src="assets/js/permission-editor-v59.js?v=77"></script>
+    <script defer src="assets/js/student-accounts-v59.js?v=90"></script>
+    <script defer="" src="assets/js/admin-academic.js?v=81"></script>
+    <script defer src="assets/js/campus-admin.js?v=87"></script>
+    <script defer src="assets/js/campus-bulk.js?v=77"></script>
+    <script defer="" src="assets/js/admin.js?v=90"></script>
+    <link rel="stylesheet" href="assets/css/campus.css?v=77">
+    <script defer="" src="assets/js/review-v42.js?v=77"></script>
+    <script src="assets/js/theme.js?v=77"></script>
+    <link href="assets/css/styles.css?v=77" rel="stylesheet" />
+    <link href="assets/css/admin.css?v=77" rel="stylesheet" />
+    <link href="assets/css/shared-components.css?v=77" rel="stylesheet" />
+    <link href="assets/css/typography.css?v=81" rel="stylesheet" />
+    <link href="assets/css/admin-scope.css?v=77" rel="stylesheet" />
+    <link href="assets/css/student-pages.css?v=77" rel="stylesheet" />
+    <link href="assets/css/launch-polish.css?v=77" rel="stylesheet" />
+    <link href="assets/css/release-ui.css?v=77" rel="stylesheet" />
+    <link href="assets/css/admin-panels.css?v=77" rel="stylesheet" />
+    <link href="assets/css/permission-editor.css?v=77" rel="stylesheet" />
+    <link href="assets/css/admin-layout.css?v=77" rel="stylesheet" />
+    <script defer src="assets/js/admin-audience-v57.js?v=77"></script>
+    <link rel="stylesheet" href="assets/css/notifications-and-polls.css?v=77" />
+    <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
+    <link href="assets/css/riwaq-my-edits.css?v=77" rel="stylesheet" />
+    <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
+    <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
+    <script defer src="assets/js/student-welcome.js?v=86"></script>
+    <link rel="stylesheet" href="assets/css/control-polish.css?v=77" />
+    <link rel="stylesheet" href="assets/css/uiverse-components.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-release.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-motion.css?v=77" />
+    <script defer src="assets/js/riwaq-motion.js?v=77"></script>
+    <script defer src="assets/js/upload-controls.js?v=77"></script>
+    <script defer src="assets/js/storage-upload.js?v=80"></script>
+    <link rel="stylesheet" href="assets/css/layout-corrections.css?v=1" />
+    <link rel="stylesheet" href="assets/css/v80-interactions.css?v=80" />
+      <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+    <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+  <body class="admin-body riwaq-unified-v55">
+    <!-- هيدر الإدارة والتنقل إلى الموقع -->
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark">
+          <svg viewbox="0 0 24 24">
+            <path
+              d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"
+            ></path>
+          </svg>
+        </span>
+        <span>
+          <strong> رِواق </strong>
+          <small> إدارة المحتوى </small>
+        </span>
+      </a>
+      <div class="top-actions">
+        <a class="admin-link" href="./"> ← العودة للموقع </a>
+      </div>
+    </header>
+    <!-- واجهة إدارة رِواق -->
+    <main class="admin-container">
+      <section class="notice notice-warning" hidden="" id="setup-warning">
+        <strong> يلزم إعداد قاعدة البيانات أولاً </strong>
+        <p>
+          الموقع العام يعمل ببيانات تجريبية. لتفعيل لوحة الإدارة، اتبع خطوات إعداد Supabase في ملف
+          README.md ثم أكمل الإعداد في config.js.
+        </p>
+        <small>راجع START_HERE_AR.md داخل حزمة رِواق.</small>
+      </section>
+      <section class="login-wrap" hidden="" id="login-panel">
+        <div class="login-card">
+          <div class="login-icon">⌑</div>
+          <span class="eyebrow muted"> مساحة خاصة بالمسؤول </span>
+          <h1>أهلاً بعودتك</h1>
+          <p>سجّل الدخول بحساب الإدارة المصرّح به لإدارة الفصول والمواد والملازم.</p>
+          <form id="login-form">
+            <label>
+              البريد الإلكتروني
+              <input
+                autocomplete="username"
+                id="login-email"
+                placeholder="admin@example.com"
+                required=""
+                type="email"
+              />
+            </label>
+            <label>
+              كلمة المرور
+              <input
+                autocomplete="current-password"
+                id="login-password"
+                placeholder="كلمة مرور حسابك"
+                required=""
+                type="password"
+              />
+            </label>
+            <button class="button button-primary" id="login-submit" type="submit">
+              تسجيل الدخول
+            </button>
+            <p class="form-message" id="login-message" role="status"></p>
+          </form>
+          <a class="back-link" href="./"> ← الرجوع إلى الموقع </a>
+        </div>
+      </section>
+      <section hidden="" id="dashboard">
+        <div class="admin-welcome">
+          <div class="admin-welcome-heading">
+            <span class="eyebrow muted"> مركز التحكم </span>
+            <h1>إدارة رِواق</h1>
+            <p>لوحة موحّدة لإدارة المحتوى والطلاب والجداول الأكاديمية.</p>
+          </div>
+          <div class="admin-welcome-actions">
+            <span id="admin-job-title" class="rv57-role-title" hidden></span>
+            <a class="button button-secondary riwaq-owner-only" href="student-preview.html"
+              >معاينة كطالب</a
+            >
+            <a class="button button-secondary" href="course-work-admin.html" id="manage-course-work" hidden>واجبات المواد وبرامجها</a>
+            <button class="button button-secondary" id="logout-button">تسجيل الخروج</button>
+          </div>
+        </div>
+        <button type="button" class="button admin-section-toggle" id="admin-section-toggle" aria-expanded="false" aria-controls="admin-sidebar">أقسام الإدارة</button>
+        <div class="admin-layout">
+          <aside aria-label="قائمة الإدارة" class="admin-sidebar" id="admin-sidebar" data-lenis-prevent tabindex="0">
+            <div class="admin-sidebar-brand">
+              <span class="admin-sidebar-mark"> ر </span>
+              <div>
+                <strong> رِواق </strong>
+                <small> مركز الإدارة </small>
+              </div>
+            </div>
+            <div class="sidebar-caption">مركز الإدارة</div>
+            <button class="admin-tab" data-admin-tab="attendance-management" type="button">الحضور والغياب</button>
+            <button class="admin-tab" data-admin-tab="appearance" type="button">ألوان رواق والخلفيات</button>
+            <button class="admin-tab" data-admin-tab="health" type="button">
+              <span aria-hidden="true">♥</span> فحص النظام
+            </button>
+            <div class="sidebar-caption">المحتوى الدراسي</div>
+            <button class="admin-tab active" data-admin-tab="courses" type="button">
+              <span aria-hidden="true">▣</span> الفصول
+            </button>
+            <button class="admin-tab" data-admin-tab="subjects" type="button">
+              <span aria-hidden="true">▤</span> المواد الدراسية
+            </button>
+            <button class="admin-tab" data-admin-tab="notes" type="button">
+              <span aria-hidden="true">▧</span> الملازم والملفات
+            </button>
+            <div class="sidebar-caption">الجداول والمواعيد</div>
+            <button class="admin-tab" data-admin-tab="schedule-weekly" type="button">
+              <span aria-hidden="true">▦</span> الجدول الأسبوعي
+            </button>
+            <button class="admin-tab" data-admin-tab="schedule-exams" type="button">
+              <span aria-hidden="true">✎</span> الامتحانات
+            </button>
+            <button class="admin-tab" data-admin-tab="schedule-assignments" type="button">
+              <span aria-hidden="true">▧</span> الواجبات
+            </button>
+            <button class="admin-tab campus-admin-tab" data-admin-tab="campus-hours" type="button">
+              <span class="campus-tab-mark" aria-hidden="true"><svg class="campus-icon"><use href="icons/lucide.svg#calendar"></use></svg></span>
+              أوقات الدوام
+            </button>
+            <button class="admin-tab campus-admin-tab" data-admin-tab="campus-lecture-details" type="button">
+              <span class="campus-tab-mark" aria-hidden="true"><svg class="campus-icon"><use href="icons/lucide.svg#book-open"></use></svg></span>
+              بيانات المحاضرات والمختبرات
+            </button>
+            <div class="sidebar-caption">دعم الدراسة</div>
+            <button class="admin-tab campus-admin-tab" data-admin-tab="campus-library" type="button">
+              <span class="campus-tab-mark" aria-hidden="true"><svg class="campus-icon"><use href="icons/lucide.svg#library"></use></svg></span>
+              المراجعة والحفظ دون إنترنت
+            </button>
+            <button class="admin-tab campus-admin-tab" data-admin-tab="campus-assessments" type="button">
+              <span class="campus-tab-mark" aria-hidden="true"><svg class="campus-icon"><use href="icons/lucide.svg#graduation-cap"></use></svg></span>
+              دعم الامتحانات والواجبات
+            </button>
+            <div class="sidebar-caption">الطلاب والتواصل</div>
+            <button class="admin-tab" data-admin-tab="users" type="button">
+              <span aria-hidden="true">♙</span> حسابات الطلاب
+            </button>
+            <button class="admin-tab" data-admin-tab="reports" type="button">
+              <span aria-hidden="true">⚑</span> بلاغات الطلاب
+            </button>
+            <button class="admin-tab" data-admin-tab="suggestions" type="button">
+              <span aria-hidden="true">✎</span> اقتراحات الطلاب
+            </button>
+            <button class="admin-tab" data-admin-tab="events" type="button">
+              <span aria-hidden="true">◇</span> الأحداث
+            </button>
+            <button class="admin-tab" data-admin-tab="resources" type="button">
+              <span aria-hidden="true">▧</span> المصادر الدراسية
+            </button>
+            <button class="admin-tab" data-admin-tab="past_papers" type="button">
+              <span aria-hidden="true">▤</span> الأسئلة السابقة
+            </button>
+            <button class="admin-tab" data-admin-tab="notifications" type="button">
+              <span aria-hidden="true">♧</span> الإشعارات
+            </button>
+            <button class="admin-tab" data-admin-tab="announcements" type="button">
+              <span aria-hidden="true">⚑</span> الإعلانات العادية
+            </button>
+            <button class="admin-tab" data-admin-tab="overlays" type="button">
+              <span aria-hidden="true">◈</span> الإعلانات الطارئة والمنبثقة
+            </button>
+            <button class="admin-tab campus-admin-tab" data-admin-tab="campus-participation" type="button">
+              <span class="campus-tab-mark" aria-hidden="true"><svg class="campus-icon"><use href="icons/lucide.svg#message-square"></use></svg></span>
+              مشاركات الطلاب
+            </button>
+            <div class="sidebar-caption">إدارة الجامعة</div>
+            <button class="admin-tab" data-admin-tab="university" type="button">
+              <span aria-hidden="true">▤</span> الهيكل الدراسي
+            </button>
+            <button class="admin-tab" data-admin-tab="rooms" type="button">
+              <span aria-hidden="true">▦</span> القاعات
+            </button>
+            <button class="admin-tab campus-admin-tab" data-admin-tab="campus-services" type="button">
+              <span class="campus-tab-mark" aria-hidden="true"><svg class="campus-icon"><use href="icons/lucide.svg#door"></use></svg></span>
+              أدلة الجامعة والروابط
+            </button>
+            <button class="admin-tab" data-admin-tab="delegations" type="button">
+              <span aria-hidden="true">♙</span> المشرفون والصلاحيات
+            </button>
+          </aside>
+          <div class="admin-workspace">
+            <section class="admin-panel" id="panel-attendance-management" hidden>
+              <h2>الحضور والغياب</h2>
+              <p>راجع كشف المحاضرة أو امنح تدريسيًا صلاحية تسجيل حضور مادة ومجموعة محددتين.</p>
+              <div class="staff-links"><a class="button" href="staff.html#roster-title">إدارة أسماء الطلاب</a><a class="button" href="staff.html">التكليفات والصلاحيات وقوائم الطلاب</a><a class="button" href="attendance.html?view=teacher">فتح دفتر المحاضرات</a></div>
+              <div class="roll-fields"><label>المادة والمجموعة<select id="owner-assignment"></select></label><label>المحاضرة<select id="owner-session"></select></label></div>
+              <p id="owner-roll-status" role="status"></p><ul id="owner-roll"></ul>
+            </section>
+            <section class="admin-panel" id="panel-appearance" hidden><form id="owner-appearance" hidden><h3>ألوان رواق</h3><label>تمييز الوضع النهاري<input type="color" name="light_accent" value="#375534"></label><label>تمييز الوضع الليلي<input type="color" name="dark_accent" value="#8b7cc7"></label><button type="submit" class="button">حفظ ألوان الموقع</button><output aria-live="polite"></output></form></section>
+            <section class="admin-panel" id="panel-courses">
+              <div class="panel-heading">
+                <div>
+                  <h2>المراحل والفصل الدراسيات</h2>
+                  <p>
+                    أضف فصول جديدة، عدّل أسماءها، أو أخفِها عن الطلاب. لا يمكن حذف فصل مرتبط
+                    بمواد.
+                  </p>
+                </div>
+                <button class="button button-primary" id="add-course">＋ إضافة فصل</button>
+              </div>
+              <div class="admin-list" id="admin-courses"></div>
+            </section>
+            <section class="admin-panel" hidden="" id="panel-subjects">
+              <div class="panel-heading">
+                <div>
+                  <h2>المواد الدراسية</h2>
+                  <p>أضف مادة أو عدّل اسمها ووصفها وترتيبها.</p>
+                </div>
+                <button class="button button-primary" id="add-subject">＋ إضافة مادة</button>
+              </div>
+              <div class="filter-row">
+                <label>
+                  الفصل الدراسي
+                  <select id="filter-semester">
+                    <option value="all">كل الفصول</option>
+                    <option value="1">الفصل الدراسي الأول</option>
+                    <option value="2">الفصل الدراسي الثاني</option>
+                  </select>
+                </label>
+                <label class="grow">
+                  بحث
+                  <input id="subject-filter" placeholder="ابحث باسم المادة..." />
+                </label>
+              </div>
+              <div class="admin-list" id="admin-subjects"></div>
+            </section>
+            <section class="admin-panel" hidden="" id="panel-notes">
+              <div class="panel-heading">
+                <div>
+                  <h2>الملازم والروابط</h2>
+                  <p>أضف رابط Google Drive وحدّد المادة المرتبطة به.</p>
+                </div>
+                <button class="button button-primary" id="add-note">＋ إضافة ملزمة</button>
+              </div>
+              <div class="filter-row">
+                <label class="grow">
+                  بحث
+                  <input id="note-filter" placeholder="ابحث باسم الملزمة..." />
+                </label>
+              </div>
+              <div class="admin-list" id="admin-notes"></div>
+              <details class="campus-section" hidden>
+                <summary>رفع دفعة ملفات PDF</summary>
+                <form class="campus-form" id="campus-bulk-form">
+                  <label>المادة <select name="subject" required></select></label>
+                  <label>ملفات PDF <input type="file" name="pdfs" accept="application/pdf,.pdf" multiple></label>
+                  <div id="campus-bulk-rows" class="campus-fields"></div>
+                  <label class="campus-check">نشر الدفعة بعد مراجعة العناوين <input type="checkbox" name="publish" disabled></label>
+                  <label class="campus-check">إتاحة الحفظ دون إنترنت بعد النشر <input type="checkbox" name="offline"></label>
+                  <button type="submit" class="campus-button primary">رفع الملفات</button>
+                  <p id="campus-bulk-status" role="status"></p>
+                </form>
+              </details>
+            </section>
+            <section class="admin-panel" hidden id="panel-campus">
+              <header class="panel-heading">
+                <div>
+                  <h2 id="campus-area-title">مركز الدراسة</h2>
+                  <p>اختر الأداة اللي تحتاجها. تظهر حقولها والطلبات المتعلقة بها هنا.</p>
+                </div>
+              </header>
+              <p class="campus-status" id="campus-admin-status" role="status"></p>
+              <nav id="campus-kind-picker" class="campus-picker" aria-label="أدوات مركز الدراسة"></nav>
+              <section class="campus-section" id="campus-review" hidden>
+                <h3 id="campus-review-title">طلبات الطلاب</h3>
+                <p id="campus-review-count"></p>
+                <div class="campus-admin-list" id="campus-review-list"></div>
+              </section>
+              <section class="campus-section" id="campus-form-panel" hidden>
+                <h3 id="campus-form-title">إضافة محتوى</h3>
+                <p id="campus-form-help"></p>
+                <form id="campus-editor" class="campus-form">
+                  <div class="campus-fields">
+                    <label>النطاق <select name="audience">
+                      <option value="track">المرحلة والدوام المحددان</option>
+                      <option value="department">القسم كاملًا</option>
+                      <option value="campus">كل الجامعة</option>
+                    </select></label>
+                    <label>المجموعة <select name="group"></select></label>
+                  </div>
+                  <div class="campus-fields" id="campus-references"></div>
+                  <label id="campus-title-field">العنوان <input name="title" maxlength="160" required></label>
+                  <label id="campus-body-field">التفاصيل
+                    <textarea name="body" rows="3" maxlength="5000"></textarea>
+                  </label>
+                  <label id="campus-url-field">رابط مرفق (اختياري) <input name="url" type="url" maxlength="2048"></label>
+                  <label id="campus-date-field" hidden><span id="campus-date-label">الموعد</span>
+                    <input name="date" type="datetime-local">
+                  </label>
+                  <div class="campus-fields" id="campus-admin-extra"></div>
+                  <div class="campus-actions">
+                    <button type="submit" class="campus-button primary" id="campus-save">حفظ مسودة</button>
+                    <button type="button" class="campus-button" id="campus-cancel">إضافة جديدة</button>
+                  </div>
+                </form>
+              </section>
+              <section class="campus-section" id="campus-list-panel" hidden>
+                <h3 id="campus-list-title">المحتوى المحفوظ</h3>
+                <div class="campus-admin-list" id="campus-admin-list"></div>
+              </section>
+            </section>
+            <section class="admin-panel" hidden="" id="panel-reports">
+              <div class="panel-heading">
+                <div>
+                  <h2>بلاغات الروابط</h2>
+                  <p>البلاغات التي يرسلها الطلاب عن روابط غير عاملة.</p>
+                </div>
+              </div>
+              <div class="admin-list" id="admin-reports"></div>
+            </section>
+            <section class="admin-panel" hidden="" id="panel-users">
+              <div class="panel-heading">
+                <div>
+                  <h2>المستخدمون المسجلون</h2>
+                  <p>اضغط على اسم الطالب لفتح ملفه الكامل، ويمكنك إنشاء حساب جديد من هنا.</p>
+                </div>
+                <button class="button button-primary" id="users-create-account" type="button">＋ إنشاء حساب طالب</button>
+              </div>
+              <div class="filter-row">
+                <label class="grow"
+                  >الاسم أو البريد الإلكتروني
+                  <input id="user-filter" type="search" placeholder="البحث في حسابات الطلاب" />
+                </label>
+                <label
+                  >المرحلة الدراسية
+                  <select id="user-stage-filter"></select
+                ></label>
+                <label
+                  >المجموعة
+                  <select id="user-group-filter"></select
+                ></label>
+              </div>
+              <p id="user-match-count" role="status"></p>
+              <div class="admin-list" id="admin-users"></div>
+              <div id="user-pagination" class="rv59-permission-actions" hidden>
+                <button id="user-prev" class="button button-secondary" type="button">السابق</button>
+                <button id="user-next" class="button button-secondary" type="button">التالي</button>
+              </div>
+            </section>
+            <section class="admin-panel" hidden="" id="panel-schedule">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="rv72-schedule-title">الجدول الأسبوعي</h2>
+                  <p id="rv72-schedule-hint">حرّر جدول المجموعة، ثم انشره عندما يكون جاهزًا.</p>
+                </div>
+              </div>
+              <section class="schedule-mode" id="schedule-weekly-mode">
+                <div class="v24-editor-heading">
+                  <div>
+                    <strong>
+                      تحرير جدول المجموعة
+                      <span id="editing-weekly-group-name"> A </span>
+                    </strong>
+                    <p>المجموعة الدراسية غير القاعة. اختر المجموعة ثم أضف فترات اليوم.</p>
+                  </div>
+                  <label class="v24-group-field">
+                    المجموعة الدراسية
+                    <select id="weekly-group">
+                      <option value="">جارٍ تحميل مجموعات المسار...</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="v25-week-workspace">
+                  <nav
+                    aria-label="اختر اليوم"
+                    class="v25-day-chooser"
+                    id="weekly-day-chooser"
+                  ></nav>
+                  <div class="v25-week-help">
+                    اختر يومًا لإضافة محاضراته. تختار المجموعة الدراسية من الأعلى، والقاعة من داخل
+                    كل محاضرة. لا تُنشئ فترة إذا لم يكن لديك شيء لذلك اليوم.
+                  </div>
+                  <div class="v25-days-editor" id="weekly-editor-rows"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="button button-primary" id="save-weekly-table" type="button">
+                    نشر جدول المجموعة
+                  </button>
+                  <button class="button button-secondary" id="weekly-visibility" type="button" hidden>
+                    إخفاء جدول المجموعة
+                  </button>
+                  <button
+                    class="button button-secondary"
+                    id="rv58-save-draft"
+                    type="button"
+                  >
+                    حفظ مسودة
+                  </button>
+                  <button
+                    class="button button-secondary"
+                    id="rv58-load-draft"
+                    type="button"
+                  >
+                    فتح المسودة
+                  </button>
+                  <p class="rv55-scope-diagnostic" id="weekly-scope-diagnostics" role="status"></p>
+                  <button
+                    class="button button-secondary riwaq-owner-only"
+                    id="link-weekly-track"
+                    type="button"
+                    hidden
+                  >
+                    ربط الفترات القديمة المطابقة
+                  </button>
+                  <span class="form-message" id="weekly-save-message" role="status"> </span>
+                  <div class="weekly-room-conflicts" id="weekly-room-conflicts" hidden tabindex="-1">
+                    <strong>تعارض حجز القاعة</strong>
+                    <ul></ul>
+                  </div>
+                </div>
+                <details class="rv58-optional" id="rv58-weekly-history">
+                  <summary>نسخ الجدول السابقة</summary>
+                  <div id="rv58-weekly-versions"></div>
+                </details>
+              </section>
+              <section class="schedule-mode" hidden="" id="schedule-exams-mode">
+                <div class="filter-row">
+                  <label>
+                    اسم جدول الامتحانات
+                    <input
+                      id="exam-plan-title"
+                      maxlength="100"
+                      placeholder="مثال: امتحانات الفصل الدراسي الأول"
+                    />
+                  </label>
+                  <label>
+                    الفصل الدراسي
+                    <select id="exam-plan-course">
+                      <option value="all">كل الفصول</option>
+                    </select>
+                  </label>
+                  <label>
+                    المجموعة المستهدفة
+                    <select id="exam-plan-group">
+                      <option value="">كل المجموعات</option>
+                      <option value="A">المجموعة A</option>
+                      <option value="B">المجموعة B</option>
+                      <option value="C">المجموعة C</option>
+                      <option value="D">المجموعة D</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="muted">
+                  أضف فقط الامتحانات الفعلية. لا حاجة لإضافة أيام OFF أو أيام خالية.
+                </p>
+                <div class="table-scroll">
+                  <table class="week-editor">
+                    <thead>
+                      <tr>
+                        <th>التاريخ</th>
+                        <th>الحالة</th>
+                        <th>المادة</th>
+                        <th>الوقت</th>
+                        <th>ملاحظة</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="exam-plan-rows"></tbody>
+                  </table>
+                </div>
+                <div class="form-actions">
+                  <button class="button button-secondary" id="add-exam-row" type="button">
+                    ＋ إضافة يوم
+                  </button>
+                  <button class="button button-primary" id="save-exam-plan" type="button">
+                    حفظ جدول الامتحانات
+                  </button>
+                </div>
+                <p class="form-message" id="exam-plan-message" role="status"></p>
+              </section>
+              <section class="schedule-mode" hidden="" id="schedule-events-mode">
+                <div class="panel-heading">
+                  <div>
+                    <h3 id="rv72-schedule-list-title">المواعيد المسجّلة</h3>
+                  </div>
+                  <button class="button button-primary" id="add-schedule-event" type="button">
+                    ＋ إضافة واجب / موعد
+                  </button>
+                </div>
+                <div class="schedule-admin-tools">
+                  <button class="button button-secondary" id="delete-selected-events" type="button">
+                    حذف العناصر المحددة
+                  </button>
+                </div>
+                <button class="button button-secondary riwaq-attachments-open" type="button">
+                  روابط وصور الامتحانات والواجبات
+                </button>
+                <div class="admin-list" id="admin-schedule">
+                  <div class="admin-empty">جارٍ تحميل المواعيد...</div>
+                </div>
+              </section>
+            </section>
+            <section class="admin-panel" hidden="" id="panel-legacy-announcements">
+              <div class="panel-heading">
+                <div>
+                  <h2>الإعلانات القديمة</h2>
+                  <p>
+                    اكتب عنوان الإعلان ونصه، اختر المجموعة المستهدفة، وأرفق صورة اختيارية. لا تخلط
+                    الإعلانات مع الواجبات.
+                  </p>
+                </div>
+                <button class="button button-primary" id="v27-add-announcement" type="button">
+                  ＋ إعلان جديد
+                </button>
+              </div>
+              <button class="button button-secondary riwaq-attachments-open" type="button">
+                روابط وصور الإعلان
+              </button>
+              <p id="legacy-archive-status" class="publication-status" role="status"></p>
+              <div class="admin-list" id="v27-admin-announcements">
+                <div class="admin-empty">جارٍ تحميل الإعلانات...</div>
+              </div>
+              <nav class="publication-pagination" data-pages-for="v27-admin-announcements" aria-label="صفحات الإعلانات القديمة" hidden>
+                <label>الترتيب
+                  <select data-page-order>
+                    <option value="newest">الأحدث أولًا</option>
+                    <option value="oldest">الأقدم أولًا</option>
+                  </select>
+                </label>
+                <div class="publication-page-buttons">
+                  <button type="button" data-page-prev>السابق</button>
+                  <span data-page-current role="status"></span>
+                  <button type="button" data-page-next>التالي</button>
+                </div>
+              </nav>
+              <p class="muted">
+                رفع الصور يتطلب إعداد حاوية التخزين الخاصة بالإعلانات مرة واحدة، وفق الدليل المرفق.
+              </p>
+            </section>
+            <section class="admin-panel" hidden="" id="panel-suggestions">
+              <div class="panel-heading">
+                <div>
+                  <h2>اقتراحات الطلاب</h2>
+                  <p>ملاحظات وتصحيحات وطلبات الطلاب.</p>
+                </div>
+              </div>
+              <div class="admin-list" id="admin-suggestions"></div>
+            </section>
+            <section class="admin-panel" hidden="" id="panel-health">
+              <div class="panel-heading">
+                <div>
+                  <h2>مراقبة صحة الموقع</h2>
+                  <p>اختبار الاتصال والجداول الأساسية. لا تُجرى أي تغييرات على البيانات.</p>
+                </div>
+                <button class="button button-primary" id="run-health-check" type="button">
+                  فحص الآن
+                </button>
+              </div>
+              <div class="health-results" id="health-results">
+                <p>اضغط «فحص الآن» لبدء الاختبار.</p>
+              </div>
+              <details class="rv58-optional riwaq-owner-only" id="rv58-audit">
+                <summary>سجل تغييرات الإدارة</summary>
+                <p>آخر 50 عملية سجّلتها قاعدة البيانات.</p>
+                <div id="rv58-audit-rows" role="status"></div>
+              </details>
+            </section>
+            <section class="admin-panel riwaq-native-tool" hidden="" id="panel-notifications">
+              <header>
+                <div>
+                  <h1 id="rv72-publication-title">الإشعارات</h1>
+                  <p>
+                    أنشئ إشعارات الطلاب بالنص والصورة والملف والرابط. النشر داخل رِواق منفصل عن
+                    إرسال إشعارات الهاتف.
+                  </p>
+                </div>
+              </header>
+              <p id="rv50-status" role="status">جارٍ التحقق من صلاحياتك…</p>
+              <div hidden="" id="rv50-private">
+                <form id="rv50-form" class="rv55-form">
+                  <h2 id="rv72-publication-form-title">إضافة إشعار للطلاب</h2>
+                  <input name="id" type="hidden" />
+                  <label>العنوان <input name="title" maxlength="150" required /></label>
+                  <label
+                    >نص الإشعار <textarea name="body" maxlength="5000" rows="3"></textarea>
+                  </label>
+                  <label
+                    >النوع
+                    <select name="kind">
+                      <option value="notice">إشعار عام</option>
+                      <option value="custom">تسمية مخصصة</option>
+                      <option value="announcement">إعلان</option>
+                      <option value="exam_alert">امتحان</option>
+                      <option value="assignment">واجب</option>
+                      <option value="event">حدث</option>
+                      <option value="old_exam">أسئلة سابقة</option>
+                      <option value="resource">مصدر دراسي</option>
+                    </select>
+                  </label>
+                  <label data-notice-label hidden>
+                    تسمية نوع الإشعار
+                    <input
+                      name="kind_label"
+                      minlength="2"
+                      maxlength="40"
+                      placeholder="مثل إعلان نتيجة أو تغيير قاعة"
+                    />
+                  </label>
+                  <div data-audience></div>
+                  <details>
+                    <summary>موعد النشر (اختياري)</summary>
+                    <div class="rv50-grid">
+                      <label>تاريخ النشر <input name="publish_date" type="date" /></label>
+                      <label>وقت النشر <input name="publish_time" type="time" /></label>
+                      <label>تاريخ الانتهاء <input name="expires_date" type="date" /></label>
+                      <label>وقت الانتهاء <input name="expires_time" type="time" /></label>
+                    </div>
+                  </details>
+                  <details>
+                    <summary>إضافة رابط أو مرفق (اختياري)</summary>
+                    <div class="rv50-grid">
+                      <label>رابط التفاصيل <input name="link_url" type="url" /></label>
+                      <label
+                        >اسم الرابط
+                        <input name="link_label" maxlength="70" placeholder="عرض التفاصيل"
+                      /></label>
+                      <label>رابط الصورة <input name="image_url" type="url" /></label>
+                      <label>رابط ملف PDF <input name="file_url" type="url" /></label>
+                      <label
+                        >رفع صورة أو PDF من الجهاز
+                        <input
+                          name="asset"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,application/pdf"
+                      /></label>
+                    </div>
+                  </details>
+                  <label class="rv50-check"
+                    ><input name="published" type="checkbox" checked /> إظهار الإشعار للطلاب</label
+                  >
+                  <div class="rv60-publication-option" data-poll-editor></div>
+                  <div class="rv60-publication-option" data-phone-editor hidden>
+                    <label class="rv60-inline"
+                      ><input type="checkbox" /> إرسال إلى الهاتف عند الحفظ</label
+                    >
+                    <small></small>
+                  </div>
+                  <p class="publication-audience-preview" data-audience-preview aria-live="polite"></p>
+                  <div class="rv50-actions">
+                    <button class="button button-primary" type="submit">نشر الإشعار</button>
+                    <button class="rv50-light" type="reset">إشعار جديد</button>
+                  </div>
+                  <p data-save-status class="publication-status" role="status"></p>
+                </form>
+                <div id="rv72-legacy-link" class="riwaq-owner-only" hidden>
+                  <button
+                    class="button button-secondary"
+                    data-admin-tab="legacy-announcements"
+                    type="button"
+                  >
+                    الإعلانات القديمة
+                  </button>
+                </div>
+                <section class="rv50-list">
+                  <h2 id="rv72-publication-list-title">الإشعارات المحفوظة</h2>
+                  <p>يظهر المنشور في رِواق. ويصل إلى الهاتف عند تفعيل الإرسال واشتراك الجهاز.</p>
+                  <p id="rv50-archive-status" class="publication-status" role="status"></p>
+                  <div id="rv50-list"></div>
+                  <nav class="publication-pagination" data-pages-for="rv50-list" aria-label="صفحات الإشعارات والإعلانات" hidden>
+                  <label>الترتيب
+                    <select data-page-order>
+                      <option value="newest">الأحدث أولًا</option>
+                      <option value="oldest">الأقدم أولًا</option>
+                    </select>
+                  </label>
+                  <div class="publication-page-buttons">
+                    <button type="button" data-page-prev>السابق</button>
+                    <span data-page-current role="status"></span>
+                    <button type="button" data-page-next>التالي</button>
+                  </div>
+                </nav>
+                </section>
+              </div>
+            </section>
+            <section class="admin-panel riwaq-native-tool" hidden="" id="panel-overlays">
+              <header>
+                <h1>الإعلانات الطارئة والمنبثقة</h1>
+                <p>
+                  اختر جمهور الإعلان وصفحة ظهوره. تتاح عمليات النشر والإخفاء والتعديل حسب التفويض.
+                </p>
+              </header>
+              <p id="status" role="status">جارٍ التحقق من الصلاحيات…</p>
+              <section hidden="" id="editor">
+                <form id="overlay-form">
+                  <input name="id" type="hidden" />
+                  <div class="grid">
+                    <label>
+                      نوع الإعلان
+                      <select name="kind">
+                        <option value="urgent">تنبيه طارئ</option>
+                        <option value="popup">نافذة منبثقة</option>
+                      </select>
+                    </label>
+                    <label>
+                      صفحة الظهور
+                      <select name="page_key">
+                        <option value="all">كل صفحات الطالب</option>
+                        <option value="home">الرئيسية</option>
+                        <option value="reader">معاينة الملزمة</option>
+                        <option value="my-study">ملخص دراستي</option>
+                        <option value="profile">الملف الشخصي</option>
+                        <option value="student-tools">أدوات الطالب</option>
+                        <option value="help">المساعدة</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div data-audience></div>
+                  <label>
+                    عنوان الإعلان
+                    <input maxlength="180" minlength="2" name="title" required="" />
+                  </label>
+                  <label>
+                    النص
+                    <textarea maxlength="3000" name="body" rows="4"></textarea>
+                  </label>
+                  <div class="grid">
+                    <label>
+                      تاريخ البدء (اختياري)
+                      <input name="starts_on" type="date" />
+                      <button data-clear="starts_on" type="button">إزالة التاريخ</button>
+                    </label>
+                    <label>
+                      تاريخ الانتهاء (اختياري)
+                      <input name="ends_on" type="date" />
+                      <button data-clear="ends_on" type="button">إزالة التاريخ</button>
+                    </label>
+                  </div>
+                  <details class="rv58-optional">
+                    <summary>إضافة رابط أو صورة (اختياري)</summary>
+                    <div class="grid">
+                      <label>
+                        رابط التفاصيل (اختياري)
+                        <input name="link_url" placeholder="https://..." type="url" />
+                      </label>
+                      <label>
+                        نص زر الرابط
+                        <input maxlength="100" name="link_label" placeholder="عرض التفاصيل" />
+                      </label>
+                      <label>
+                        رابط صورة اختياري
+                        <input name="image_url" placeholder="https://..." type="url" />
+                      </label>
+                      <label>
+                        أو ارفع صورة من جهازك
+                        <input
+                          accept="image/png,image/jpeg,image/webp"
+                          name="image_file"
+                          type="file"
+                        />
+                      </label>
+                    </div>
+                  </details>
+                  <div class="grid">
+                    <label class="check">
+                      <input name="active" type="checkbox" />
+                      نشر الإعلان داخل رِواق
+                    </label>
+                  </div>
+                  <div class="rv60-publication-option" data-phone-editor hidden>
+                    <label class="rv60-inline"
+                      ><input type="checkbox" /> إرسال إلى الهاتف عند الحفظ</label
+                    >
+                    <small></small>
+                  </div>
+                  <p class="publication-audience-preview" data-audience-preview aria-live="polite"></p>
+                  <div class="actions">
+                    <button class="button button-primary" type="submit">حفظ الإعلان</button>
+                    <button type="reset">إعلان جديد</button>
+                  </div>
+                  <p data-save-status class="publication-status" role="status"></p>
+                </form>
+                <h2>الإعلانات المحفوظة</h2>
+                <p id="overlay-archive-status" class="publication-status" role="status"></p>
+                <div class="cards" id="overlay-list"></div>
+                <nav class="publication-pagination" data-pages-for="overlay-list" aria-label="صفحات الإعلانات الطارئة والمنبثقة" hidden>
+                  <label>الترتيب
+                    <select data-page-order>
+                      <option value="newest">الأحدث أولًا</option>
+                      <option value="oldest">الأقدم أولًا</option>
+                    </select>
+                  </label>
+                  <div class="publication-page-buttons">
+                    <button type="button" data-page-prev>السابق</button>
+                    <span data-page-current role="status"></span>
+                    <button type="button" data-page-next>التالي</button>
+                  </div>
+                </nav>
+              </section>
+            </section>
+            <!-- إدارة الأحداث -->
+            <section class="admin-panel riwaq-native-tool" hidden id="panel-events">
+              <div class="panel-heading">
+                <div>
+                  <h2>الأحداث</h2>
+                  <p>أضف حدثًا للطلاب مع رابط أو مرفق عند الحاجة.</p>
+                </div>
+              </div>
+              <div data-post-panel="events"></div>
+            </section>
+            <!-- إدارة المصادر والأسئلة السابقة -->
+            <section class="admin-panel riwaq-native-tool" hidden id="panel-resources">
+              <div class="panel-heading">
+                <div>
+                  <h2>المصادر الدراسية</h2>
+                  <p>اربط المصدر بالمادة الدراسية التي يخصّها.</p>
+                </div>
+              </div>
+              <div data-post-panel="resources"></div>
+            </section>
+            <section class="admin-panel riwaq-native-tool" hidden id="panel-past_papers">
+              <div class="panel-heading">
+                <div>
+                  <h2>الأسئلة السابقة</h2>
+                  <p>اربط الأسئلة السابقة بالمادة الدراسية التي تخصّها.</p>
+                </div>
+              </div>
+              <div data-post-panel="past_papers"></div>
+            </section>
+            <!-- الهيكل الدراسي -->
+            <section class="admin-panel" hidden id="panel-university">
+              <div class="panel-heading">
+                <div>
+                  <h2>الهيكل الدراسي</h2>
+                  <p>أقسام ومراحل ومجموعات جامعة الشيخ الطوسي.</p>
+                </div>
+              </div>
+              <details open class="rv56-panel-details">
+                <summary>الأقسام والمراحل والمجموعات</summary>
+                <section class="academic-status" id="academic-status" role="status">
+                  جارٍ التحقق من الصلاحيات والاتصال...
+                </section>
+                <div hidden="" id="academic-content">
+                  <section class="academic-block">
+                    <h2>الأقسام الدراسية</h2>
+                    <form id="department-form">
+                      <label>
+                        اسم القسم
+                        <input
+                          maxlength="110"
+                          name="name"
+                          placeholder="مثل: هندسة الذكاء الاصطناعي"
+                          required=""
+                        />
+                      </label>
+                      <button type="submit">إضافة قسم</button>
+                    </form>
+                    <div class="academic-list" id="department-list"></div>
+                  </section>
+                  <section class="academic-block">
+                    <h2>المراحل الدراسية</h2>
+                    <form id="stage-form">
+                      <label>
+                        القسم
+                        <select id="academic-stage-dep" name="department_id" required=""></select>
+                      </label>
+                      <label>
+                        اسم المرحلة
+                        <input
+                          maxlength="60"
+                          name="name"
+                          placeholder="الأولى، الثانية..."
+                          required=""
+                        />
+                      </label>
+                      <button type="submit">إضافة مرحلة</button>
+                    </form>
+                    <div class="academic-list" id="stage-list"></div>
+                  </section>
+                  <section class="academic-block">
+                    <h2>المجموعات والدوام</h2>
+                    <form id="group-form">
+                      <label>
+                        المرحلة
+                        <select id="academic-group-stage" name="stage_id" required=""></select>
+                      </label>
+                      <label>
+                        رمز المجموعة
+                        <input
+                          maxlength="15"
+                          name="code"
+                          pattern="[A-Za-z0-9_-]{1,15}"
+                          placeholder="A أو E أو G1"
+                          required=""
+                        />
+                      </label>
+                      <label>
+                        الدوام
+                        <select name="shift">
+                          <option value="morning">صباحي</option>
+                          <option value="evening">مسائي</option>
+                        </select>
+                      </label>
+                      <button type="submit">إضافة مجموعة</button>
+                    </form>
+                    <div class="academic-list" id="group-list"></div>
+                  </section>
+                  <p class="academic-footnote">
+                    إضافة خيارات الهيكل الجامعي لا تنقل المواد والجداول القديمة تلقائيًا. ربط
+                    المحتوى القديم بالأقسام الجديدة يحتاج ترحيلًا منفصلًا ومراجعة بياناتك قبل النشر.
+                  </p>
+                </div>
+              </details>
+              <details class="rv56-panel-details" id="rv56-promotion">
+                <summary>ترقية مرحلة دراسية</summary>
+                <p>تُرقّى الحسابات التي لها مجموعة مقابلة في المرحلة الجديدة.</p>
+                <form class="rv55-form" id="rv56-promotion-form">
+                  <div class="rv55-grid">
+                    <label
+                      >المرحلة الحالية
+                      <select name="from" required></select
+                    ></label>
+                    <label
+                      >المرحلة الجديدة
+                      <select name="to" required></select
+                    ></label>
+                  </div>
+                  <button class="button button-primary">ترقية الحسابات المطابقة</button>
+                </form>
+                <p id="rv56-promotion-status" role="status"></p>
+                <div id="rv56-promotion-history"></div>
+              </details>
+            </section>
+            <section class="admin-panel" hidden id="panel-rooms">
+              <div class="panel-heading">
+                <div>
+                  <h2>القاعات</h2>
+                  <p>أضف القاعة أو عدّل بياناتها هنا. القاعة النشطة تظهر في محرر الجدول.</p>
+                </div>
+              </div>
+              <p id="rv56-room-status" role="status"></p>
+              <form class="rv55-form" id="rv56-room-form" hidden>
+                <input name="id" type="hidden" />
+                <div class="rv55-grid">
+                  <label>اسم القاعة <input name="name" maxlength="100" required /></label>
+                  <label
+                    >القسم
+                    <select name="department_id"></select
+                  ></label>
+                  <label
+                    >السعة (اختياري) <input name="capacity" type="number" min="1" max="100000"
+                  /></label>
+                  <label>ملاحظات (اختياري) <input name="notes" maxlength="350" /></label>
+                </div>
+                <label class="rv55-inline"
+                  ><input name="active" type="checkbox" checked /> القاعة نشطة</label
+                >
+                <div class="rv55-actions">
+                  <button class="button button-primary" type="submit">حفظ القاعة</button>
+                  <button class="button button-secondary" type="reset">قاعة جديدة</button>
+                </div>
+              </form>
+              <div class="admin-list" id="rv56-room-list"></div>
+            </section>
+            <section class="admin-panel" hidden id="panel-delegations">
+              <div class="panel-heading">
+                <div>
+                  <h2>المشرفون والصلاحيات</h2>
+                  <p>افتح اسم المشرف لعرض صلاحياته، أو اختر طالبًا من زر «إضافة مشرف».</p>
+                </div>
+              </div>
+              <p id="rv56-grant-status" role="status"></p>
+              <div class="filter-row riwaq-ui">
+                <label class="grow ui-field">ابحث عن مشرف
+                  <input id="rv56-grant-search" type="search" />
+                </label>
+                <a class="button button-secondary" href="staff.html">التدريسيون وقوائم المجموعات</a>
+                <button class="button button-primary" id="rv72-add-supervisor" type="button">إضافة مشرف</button>
+              </div>
+              <dialog class="rv72-account-picker" id="rv72-account-picker" aria-labelledby="rv72-account-picker-title">
+                <form id="rv72-pick-form" class="riwaq-ui ui-form">
+                  <h3 id="rv72-account-picker-title">اختر طالبًا لإضافة صلاحيات</h3>
+                  <label class="ui-field">ابحث بالاسم أو البريد
+                    <input id="rv72-pick-search" type="search" />
+                  </label>
+                  <label class="ui-field">حساب الطالب
+                    <select id="rv56-grant-account" required></select>
+                  </label>
+                  <div class="form-actions">
+                    <button class="button button-primary" id="rv72-pick-submit" type="submit">تحديد الصلاحيات</button>
+                    <button class="button button-secondary" id="rv72-pick-close" type="button">إلغاء</button>
+                  </div>
+                </form>
+              </dialog>
+              <div class="admin-list" id="rv56-grant-list"></div>
+              <details class="rv56-panel-details" open>
+                <summary>إنشاء حساب جديد بالبريد (طالب، ويمكن منحه صلاحيات إشرافية)</summary>
+                <p class="muted">أنشئ الحساب أولاً، ثم اختره من نافذة الصلاحيات لتحديد ما يستطيع إدارته.</p>
+                <form id="owner-create-user">
+                  <div class="studio-grid">
+                    <label>
+                      الاسم الكامل
+                      <input autocomplete="off" maxlength="80" name="display_name" required="" />
+                    </label>
+                    <label>
+                      الصفة أو الوظيفة
+                      <input
+                        maxlength="100"
+                        name="job_title"
+                        placeholder="مسؤول قسم الأمن السيبراني"
+                      />
+                    </label>
+                    <label>
+                      اسم المستخدم
+                      <input
+                        maxlength="30"
+                        minlength="3"
+                        name="username"
+                        pattern="[A-Za-z0-9_.-]{3,30}"
+                        placeholder="مثال: supervisor_a"
+                      />
+                    </label>
+                    <label>
+                      البريد الإلكتروني (إلزامي لحساب المشرف)
+                      <input name="email" placeholder="name@example.com" required="" type="email" />
+                    </label>
+                    <label>
+                      كلمة مرور مؤقتة
+                      <input
+                        autocomplete="new-password"
+                        minlength="8"
+                        name="password"
+                        required=""
+                        type="password"
+                      />
+                    </label>
+                  </div>
+                  <button type="submit">إنشاء الحساب</button>
+                  <p id="owner-create-result" role="status"></p>
+                </form>
+              </details>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <template id="weekly-slot-template">
+      <article class="weekly-slot-card">
+        <div class="weekly-slot-head">
+          <strong class="slot-order-badge">الفترة</strong>
+          <div class="slot-top-actions">
+            <select class="weekly-slot-kind" aria-label="نوع الفترة">
+              <option value="lecture">محاضرة</option>
+              <option value="break">استراحة</option>
+              <option value="off">OFF</option>
+            </select>
+            <button type="button" class="small-action weekly-up" aria-label="رفع الفترة">↑</button>
+            <button type="button" class="small-action weekly-down" aria-label="إنزال الفترة">
+              ↓
+            </button>
+            <button type="button" class="small-action danger weekly-remove">حذف</button>
+          </div>
+        </div>
+        <div class="weekly-slot-fields">
+          <label
+            >المادة
+            <select class="weekly-subject">
+              <option value="">اختر المادة</option>
+            </select></label
+          >
+          <label
+            >عنوان المحاضرة
+            <input class="weekly-title" maxlength="120" placeholder="اختياري عند اختيار المادة"
+          /></label>
+          <label>الدكتور <input class="weekly-doctor" maxlength="100" /></label>
+          <label
+            >لون المحاضرة
+            <select class="weekly-color-preset">
+              <option value="">الافتراضي</option>
+              <option value="#267B62">أخضر</option>
+              <option value="#356DB2">أزرق</option>
+              <option value="#B84F63">أحمر</option>
+              <option value="#946BAA">بنفسجي</option>
+              <option value="custom">لون مخصص</option>
+            </select>
+            <input
+              type="color"
+              class="weekly-color-custom"
+              value="#356DB2"
+              hidden
+              aria-label="اللون المخصص"
+            />
+          </label>
+          <label
+            >القاعة
+            <select class="weekly-room">
+              <option value="">غير محددة</option>
+              <option value="other">قاعة أخرى</option>
+            </select>
+            <input class="weekly-room-other" maxlength="100" placeholder="اسم القاعة" hidden />
+          </label>
+          <label>البداية <input class="weekly-start" type="time" /></label>
+          <label>النهاية <input class="weekly-end" type="time" /></label>
+        </div>
+      </article>
+    </template>
+    <template id="schedule-form-template">
+      <label>العنوان <input name="title" required maxlength="180" /></label>
+      <div class="field-grid">
+        <label
+          >نوع الموعد
+          <select name="event_type"></select
+        ></label>
+        <label
+          >المادة
+          <select name="subject_id">
+            <option value="">بدون مادة</option>
+          </select></label
+        >
+        <label
+          >المجموعة
+          <select name="group_code"></select
+        ></label>
+        <label
+          >التاريخ والوقت بتوقيت العراق <input name="event_at" type="datetime-local" required
+        /></label>
+        <label>المكان أو القاعة <input name="location" maxlength="120" /></label>
+      </div>
+      <label>ملاحظات <textarea name="description" maxlength="500"></textarea></label>
+      <details>
+        <summary>إضافة مرفق (اختياري)</summary>
+        <label
+          >اسم المرفق <input name="attach_label" maxlength="100" placeholder="فتح المرفق"
+        /></label>
+        <label>رابط المرفق <input name="attach_url" type="url" /></label>
+        <label
+          >رفع صورة أو PDF
+          <input
+            name="attach_file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,application/pdf"
+        /></label>
+      </details>
+      <label class="check-field"
+        ><input name="is_visible" type="checkbox" /> إظهار الموعد للطلاب</label
+      >
+    </template>
+    <template id="subject-form-template">
+      <label>اسم المادة <input name="name" required maxlength="120" /></label>
+      <label>وصف مختصر <textarea name="description" maxlength="400"></textarea></label>
+      <div class="field-grid">
+        <label
+          >الفصل الدراسي
+          <select name="semester" required></select
+        ></label>
+        <label>ترتيب الظهور <input name="sort_order" type="number" min="0" /></label>
+        <label>اسم الدكتور (اختياري) <input name="doctor_name" maxlength="100" /></label>
+        <label>القاعة (اختياري) <input name="room" maxlength="100" /></label>
+      </div>
+      <div class="field-grid">
+        <label
+          >رمز المادة <input name="icon" maxlength="5" list="riwaq-subject-icon-choices"
+        /></label>
+        <label>لون البطاقة <input name="accent" type="color" /></label>
+      </div>
+      <datalist id="riwaq-subject-icon-choices">
+        <option value="📘"></option>
+        <option value="📐"></option>
+        <option value="💻"></option>
+        <option value="🧪"></option>
+        <option value="🧠"></option>
+        <option value="🔬"></option>
+        <option value="📊"></option>
+        <option value="⚙️"></option>
+        <option value="📝"></option>
+      </datalist>
+      <label
+        >المجموعة المستهدفة
+        <select name="group_code"></select
+      ></label>
+      <details>
+        <summary>إضافة غلاف (اختياري)</summary>
+        <label>رابط الصورة <input name="cover_url" type="url" /></label>
+        <label
+          >رفع صورة <input name="cover_file" type="file" accept="image/png,image/jpeg,image/webp"
+        /></label>
+      </details>
+      <label class="check-field"
+        ><input name="is_visible" type="checkbox" /> إظهار المادة للطلاب</label
+      >
+    </template>
+    <dialog class="edit-dialog" id="edit-dialog">
+      <form id="edit-form">
+        <div class="dialog-head">
+          <div>
+            <span class="eyebrow muted" id="edit-eyebrow"> تعديل المحتوى </span>
+            <h2 id="edit-title">إضافة مادة</h2>
+          </div>
+          <button aria-label="إغلاق" class="icon-button" id="edit-close" type="button">×</button>
+        </div>
+        <div class="edit-fields" id="edit-fields"></div>
+        <p class="form-message" id="edit-message" role="status"></p>
+        <div class="form-actions">
+          <button class="button button-secondary" id="edit-cancel" type="button">إلغاء</button>
+          <button class="button button-primary" id="edit-save" type="submit">حفظ التغييرات</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="edit-dialog riwaq-attachments-dialog" id="riwaq-attachments-dialog">
+      <div class="riwaq-attachments-head">
+        <h2>إضافة روابط وصور ومرفقات</h2>
+        <button class="button button-secondary" id="close-attachments-dialog" type="button">
+          إغلاق
+        </button>
+      </div>
+      <section class="panel" id="auth-warning" role="status">
+        جارٍ التحقق من صلاحية المسؤول...
+      </section>
+      <section hidden="" id="attachment-manager">
+        <div class="panel">
+          <label>
+            اختر الإعلان أو الموعد
+            <select id="event-select"></select>
+          </label>
+          <label>
+            عنوان المرفق
+            <input id="attach-label" maxlength="150" placeholder="مثال: صورة جدول الامتحانات" />
+          </label>
+          <label>
+            رابط HTTPS اختياري
+            <input id="attach-url" placeholder="https://..." type="url" />
+          </label>
+          <label>
+            أو ملف PDF/صورة (حتى 10MB)
+            <input
+              accept="image/png,image/jpeg,image/webp,application/pdf"
+              id="attach-file"
+              type="file"
+            />
+          </label>
+          <button id="attach-save" type="button">إضافة المرفق</button>
+          <p id="attach-status" role="status"></p>
+        </div>
+        <div class="panel">
+          <h2>مرفقات الموعد المختار</h2>
+          <div id="attach-list"></div>
+        </div>
+      </section>
+    </dialog>
+    <div aria-live="polite" class="toast" id="admin-toast" role="status"></div>
+    <script defer="" src="assets/js/admin-quality.js?v=77"></script>
+    <script defer="" src="assets/js/attachments-admin-v41.js?v=77"></script>
+    <script defer="" src="assets/js/attachments-inline-v43.js?v=77"></script>
+    <script defer="" src="assets/js/site-palette.js?v=77"></script>
+    <script defer src="assets/js/publication-tools-v60.js?v=77"></script>
+    <script defer="" src="assets/js/notifications-admin-v50.js?v=77"></script>
+    <script defer="" src="assets/js/overlays-admin-v48.js?v=77"></script>
+    <script defer="" src="assets/js/admin-posts-v55.js?v=77"></script>
+    <script defer src="assets/js/academic-admin.js?v=87"></script>
+    <script defer src="assets/js/admin-university-v56.js?v=77"></script>
+    <template id="riwaq-audience-template">
+      <fieldset class="rv57-audience">
+        <legend>من يمكنه رؤية هذا المحتوى؟</legend>
+        <div class="rv55-grid">
+          <label
+            >الجمهور
+            <select name="audience_mode">
+              <option value="all">كل الجامعة</option>
+              <option value="department">قسم معيّن</option>
+              <option value="shift">حسب الدوام</option>
+              <option value="room">قاعة معيّنة</option>
+              <option value="advanced">تخصيص أدق</option>
+            </select>
+          </label>
+          <label hidden
+            >القسم
+            <select name="department_id"></select
+          ></label>
+          <label hidden
+            >المرحلة
+            <select name="stage_id"></select
+          ></label>
+          <label hidden
+            >الدوام
+            <select name="shift">
+              <option value="">الصباحي والمسائي</option>
+              <option value="morning">الصباحي فقط</option>
+              <option value="evening">المسائي فقط</option>
+            </select></label
+          >
+          <label hidden>المجموعة <input name="group_code" maxlength="15" /></label>
+          <label hidden
+            >القاعة
+            <select name="room_id"></select
+          ></label>
+        </div>
+      </fieldset>
+    </template>
+    <!-- قوالب النشر. لكل قسم نسخة مستقلة من النموذج. -->
+    <template id="rv60-post-template">
+      <p data-post-status role="status"></p>
+      <form class="rv55-form" data-post-form hidden>
+        <input name="id" type="hidden" />
+        <div data-subject-scope hidden>
+          <div class="rv55-grid">
+            <label
+              >القسم
+              <select name="subject_department"></select
+            ></label>
+            <label
+              >المرحلة
+              <select name="subject_stage"></select
+            ></label>
+            <label
+              >المادة
+              <select name="subject_id"></select
+            ></label>
+            <p data-subject-hint class="muted" role="status"></p>
+          </div>
+        </div>
+        <div data-audience></div>
+        <label>العنوان <input name="title" maxlength="180" required /></label>
+        <label>التفاصيل <textarea name="body" maxlength="5000" rows="3"></textarea></label>
+        <details>
+          <summary>إضافة رابط أو مرفق (اختياري)</summary>
+          <div class="rv55-grid">
+            <label>رابط التفاصيل <input name="link_url" type="url" /></label>
+            <label
+              >اسم الرابط <input name="link_label" maxlength="60" placeholder="عرض التفاصيل"
+            /></label>
+            <label>رابط الصورة <input name="image_url" type="url" /></label>
+            <label>رابط ملف PDF <input name="file_url" type="url" /></label>
+            <label
+              >رفع صورة أو PDF من الجهاز
+              <input
+                name="upload_file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,application/pdf"
+              />
+            </label>
+          </div>
+        </details>
+        <details>
+          <summary>موعد النشر (اختياري)</summary>
+          <div class="rv55-grid">
+            <label>تاريخ النشر <input name="publish_date" type="date" /></label>
+            <label>تاريخ الانتهاء <input name="expires_date" type="date" /></label>
+          </div>
+        </details>
+        <label class="rv55-inline"
+          ><input name="published" type="checkbox" checked /> إظهار للطلاب</label
+        >
+        <label class="rv55-inline"><input name="pinned" type="checkbox" /> تثبيت</label>
+        <div class="rv60-publication-option" data-poll-editor></div>
+        <div class="rv60-publication-option" data-phone-editor hidden>
+          <label class="rv60-inline"><input type="checkbox" /> إرسال إلى الهاتف عند الحفظ</label>
+          <small></small>
+        </div>
+        <div class="rv55-actions">
+          <button class="button button-primary" type="submit">حفظ</button>
+          <button class="button button-secondary" type="button" data-new-post>جديد</button>
+        </div>
+      </form>
+      <div class="rv55-list" data-post-list></div>
+    </template>
+    <template id="rv60-poll-editor">
+      <label class="rv60-inline"><input type="checkbox" data-poll-enabled /> إضافة استفتاء</label>
+      <fieldset hidden disabled>
+        <legend>سؤال الاستفتاء وخياراته</legend>
+        <label>السؤال <input data-poll-question maxlength="220" required /></label>
+        <div class="poll-options" data-poll-choices></div>
+        <button class="button button-secondary" type="button" data-add-choice>إضافة خيار</button>
+        <small>من خيارين إلى ستة. يظهر للطلاب توزيع الأصوات بالنسبة المئوية بعد التصويت.</small>
+        <template>
+          <div class="poll-option-row" data-poll-option>
+            <label><span></span><input maxlength="80" required /></label>
+            <button class="button button-secondary" type="button">إزالة الخيار</button>
+          </div>
+        </template>
+      </fieldset>
+    </template>
+      <script src="assets/js/riwaq-bg.js?v=87"></script>
+  <script defer src="assets/js/course-access.js?v=85"></script>
+  <script defer src="assets/js/appearance.js?v=86"></script>
+</body>
+</html>

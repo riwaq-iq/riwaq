@@ -1,0 +1,694 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport" />
+    <meta content="noindex,nofollow" name="robots" />
+    <title>لوحة المشرف — رِواق</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer="" src="config.js"></script>
+    <script defer="" src="assets/js/studio-v46.js"></script>
+    <script defer="" src="assets/js/studio-ui-v47.js"></script>
+    <script defer="" src="assets/js/studio-v49-ui.js"></script>
+    <link href="assets/css/theme-font.css" rel="stylesheet" />
+    <link href="assets/css/studio-v46.css" rel="stylesheet" />
+    <link href="assets/css/refine-v47.css" rel="stylesheet" />
+    <link href="assets/css/v49.css" rel="stylesheet" />
+    <link href="assets/css/riwaq-my-edits.css" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- محتوى الصفحة -->
+    <main class="studio">
+      <!-- رأس الصفحة -->
+      <header class="studio-head">
+        <a href="riwaq-control-8f2c.html"> ↩ لوحة التحكم </a>
+        <div class="studio-brand">ر</div>
+        <h1>لوحة المشرف</h1>
+        <p>مساحة الأحداث والإعلانات والتفويضات. تجد المواد والجداول والقاعات داخل لوحة التحكم.</p>
+      </header>
+      <p id="studio-status" role="status">جارٍ التحقق من الهوية والصلاحيات...</p>
+      <section hidden="" id="studio-body">
+        <nav aria-label="أقسام الاستوديو" class="studio-tabs">
+          <button class="active" data-tab="posts">الأحداث والإعلانات</button>
+          <button class="studio-legacy-tab" data-tab="learning" hidden="">المواد والملازم</button>
+          <button class="studio-legacy-tab" data-tab="schedule" hidden="">الجداول والواجبات</button>
+          <button class="studio-legacy-tab" data-tab="media" hidden="">الأغلفة</button>
+          <button class="studio-legacy-tab" data-tab="rooms" hidden="">القاعات</button>
+          <button
+            class="studio-legacy-tab"
+            data-tab="promotion"
+            hidden=""
+            id="studio-promotion-tab"
+          >
+            ترقية المراحل
+          </button>
+          <button data-tab="roles" hidden="" id="studio-owner-tab">صلاحيات المشرفين</button>
+        </nav>
+        <section id="studio-posts">
+          <h2>إضافة محتوى</h2>
+          <p>الإعلان أو الحدث يظهر للطلاب فقط عند نشره وفي نطاق التخصيص الدراسي المختار.</p>
+          <form id="post-form">
+            <input name="id" type="hidden" />
+            <div class="studio-grid">
+              <label>
+                نوع المنشور
+                <select name="kind">
+                  <option value="event">حدث جامعي</option>
+                  <option value="announcement">إعلان</option>
+                  <option value="exam_alert">تنبيه امتحان</option>
+                  <option value="old_exam">أسئلة امتحان قديم</option>
+                  <option value="resource">مصدر دراسي</option>
+                </select>
+              </label>
+              <label>
+                العنوان
+                <input maxlength="180" name="title" required="" />
+              </label>
+            </div>
+            <label>
+              الشرح
+              <textarea maxlength="5000" name="body" rows="3"></textarea>
+            </label>
+            <div class="studio-grid">
+              <label>
+                عنوان الزر
+                <input maxlength="60" name="link_label" placeholder="عرض التفاصيل" />
+              </label>
+              <label>
+                أيقونة الزر (مثال: 📎 أو ↗ أو 📅)
+                <input maxlength="8" name="link_icon" placeholder="↗" />
+              </label>
+              <label>
+                مظهر الزر
+                <select id="button-style" name="button_style">
+                  <option value="primary">ممتلئ بنفسجي</option>
+                  <option value="secondary">هادئ</option>
+                  <option value="outline">شفاف بإطار</option>
+                </select>
+              </label>
+              <label>
+                هيئة الزر
+                <select id="button-shape" name="button_shape">
+                  <option value="rounded">مستطيل بزوايا دائرية</option>
+                  <option value="rectangle">مستطيل</option>
+                  <option value="square">مربع</option>
+                  <option value="circle">دائري</option>
+                  <option value="small">صغير</option>
+                  <option value="pill">كبسولة</option>
+                </select>
+              </label>
+              <div class="studio-button-preview">
+                <span> معاينة شكل الزر </span>
+                <span class="rv46-link primary rounded" id="button-preview"> ↗ عرض التفاصيل </span>
+              </div>
+              <label>
+                رابط الزر (اختياري)
+                <input name="link_url" placeholder="https://" type="url" />
+              </label>
+              <label>
+                رابط الصورة (اختياري)
+                <input name="image_url" placeholder="https://" type="url" />
+              </label>
+              <label>
+                رابط الملف (اختياري)
+                <input name="file_url" placeholder="https://" type="url" />
+              </label>
+              <label>
+                رفع صورة أو PDF (للمالك فقط)
+                <input
+                  accept="image/png,image/jpeg,image/webp,application/pdf"
+                  name="upload_file"
+                  type="file"
+                />
+              </label>
+              <label>
+                تاريخ بداية النشر (اختياري؛ يمكن اختيار اليوم فقط)
+                <input name="publish_date" type="date" />
+                <small> الساعة اختيارية </small>
+                <input name="publish_time" type="time" />
+              </label>
+              <label>
+                تاريخ نهاية النشر (اختياري)
+                <input name="expires_date" type="date" />
+                <small> الساعة اختيارية </small>
+                <input name="expires_time" type="time" />
+              </label>
+            </div>
+            <fieldset>
+              <legend>الجهة المستهدفة (اترك الحقل فارغًا للنشر لجميع الفئات المصرح لك بها)</legend>
+              <div class="studio-grid">
+                <label>
+                  الجامعة
+                  <select id="post-university" name="university_id">
+                    <option value="">جميع الجامعات</option>
+                  </select>
+                </label>
+                <label>
+                  القسم
+                  <select id="post-department" name="department_id">
+                    <option value="">كل الأقسام</option>
+                  </select>
+                </label>
+                <label>
+                  المرحلة
+                  <select id="post-stage" name="stage_id">
+                    <option value="">كل المراحل</option>
+                  </select>
+                </label>
+                <label>
+                  الدوام
+                  <select name="shift">
+                    <option value="">الكل</option>
+                    <option value="morning">صباحي</option>
+                    <option value="evening">مسائي</option>
+                  </select>
+                </label>
+                <label>
+                  المجموعة
+                  <input maxlength="15" name="group_code" placeholder="A أو B، اختياري" />
+                </label>
+              </div>
+            </fieldset>
+            <div class="studio-flags">
+              <label>
+                <input name="published" type="checkbox" />
+                نشر للطلاب
+              </label>
+              <label>
+                <input name="pinned" type="checkbox" />
+                تثبيت كحدث مهم
+              </label>
+            </div>
+            <div class="studio-actions">
+              <button type="submit">حفظ المنشور</button>
+              <button class="light" type="reset">جديد</button>
+            </div>
+          </form>
+          <h2>المنشورات</h2>
+          <div id="post-list"></div>
+        </section>
+        <section hidden="" id="studio-learning">
+          <h2>إدارة المواد والملازم</h2>
+          <p>
+            تُنفذ جميع التعديلات بنطاق الجامعة والقسم والمرحلة والدوام. يمنع Supabase أي عملية خارج
+            صلاحية المشرف.
+          </p>
+          <form id="learning-form">
+            <input name="id" type="hidden" />
+            <div class="studio-grid">
+              <label>
+                نوع المحتوى
+                <select name="kind">
+                  <option value="subjects">مادة دراسية</option>
+                  <option value="notes">ملزمة</option>
+                </select>
+              </label>
+              <label>
+                العنوان
+                <input maxlength="180" name="title" required="" />
+              </label>
+              <label>
+                المادة التابعة (للملازم)
+                <select id="learning-subject" name="subject_id">
+                  <option value="">اختر المادة</option>
+                </select>
+              </label>
+              <label>
+                الكورس (للمادة)
+                <select id="learning-course" name="semester">
+                  <option value="1">الأول</option>
+                  <option value="2">الثاني</option>
+                </select>
+              </label>
+              <label>
+                رابط Google Drive (للملازم)
+                <input name="drive_url" placeholder="https://drive.google.com/..." type="url" />
+              </label>
+              <label>
+                رابط غلاف الصورة (اختياري)
+                <input name="cover_url" placeholder="https://..." type="url" />
+              </label>
+              <label>
+                أو اختر صورة الغلاف من جهازك (للمالك)
+                <input accept="image/png,image/jpeg,image/webp" name="cover_file" type="file" />
+              </label>
+              <label>
+                الجامعة
+                <select id="learning-university" name="university_id">
+                  <option value="">كل الجامعات</option>
+                </select>
+              </label>
+              <label>
+                القسم
+                <select id="learning-department" name="department_id">
+                  <option value="">كل الأقسام</option>
+                </select>
+              </label>
+              <label>
+                المرحلة
+                <select id="learning-stage" name="stage_id">
+                  <option value="">كل المراحل</option>
+                </select>
+              </label>
+              <label>
+                الدوام
+                <select name="shift">
+                  <option value="">الكل</option>
+                  <option value="morning">صباحي</option>
+                  <option value="evening">مسائي</option>
+                </select>
+              </label>
+              <label>
+                المجموعة المستهدفة (اختياري)
+                <input maxlength="15" name="group_code" placeholder="A أو B" />
+              </label>
+            </div>
+            <label>
+              الشرح
+              <textarea maxlength="600" name="description" rows="3"></textarea>
+            </label>
+            <label>
+              <input checked="" name="is_visible" type="checkbox" />
+              ظاهر للطلاب
+            </label>
+            <div class="studio-actions">
+              <button type="submit">حفظ</button>
+              <button class="light" type="reset">جديد</button>
+            </div>
+          </form>
+          <h2>المواد والملازم الحالية</h2>
+          <div id="learning-list"></div>
+        </section>
+        <section hidden="" id="studio-schedule">
+          <h2>إدارة المواعيد والواجبات</h2>
+          <p>
+            يمكن للمشرف المعتمد إضافة واجبات وامتحانات ومواعيد لمحاضرات مجموعته، والتحقق من التضارب
+            قبل الحفظ.
+          </p>
+          <form id="schedule-form">
+            <input name="id" type="hidden" />
+            <div class="studio-grid">
+              <label>
+                العنوان
+                <input maxlength="180" name="title" required="" />
+              </label>
+              <label>
+                نوع الموعد
+                <select name="event_type">
+                  <option value="assignment">واجب</option>
+                  <option value="exam">امتحان</option>
+                  <option value="lecture">محاضرة</option>
+                </select>
+              </label>
+              <label>
+                التاريخ والوقت
+                <input name="event_at" required="" type="datetime-local" />
+              </label>
+              <label>
+                المكان
+                <input maxlength="120" name="location" />
+              </label>
+              <label>
+                الجامعة
+                <select id="schedule-university" name="university_id">
+                  <option value="">جميع الجامعات</option>
+                </select>
+              </label>
+              <label>
+                القسم
+                <select id="schedule-department" name="department_id">
+                  <option value="">جميع الأقسام</option>
+                </select>
+              </label>
+              <label>
+                المرحلة
+                <select id="schedule-stage" name="stage_id">
+                  <option value="">جميع المراحل</option>
+                </select>
+              </label>
+              <label>
+                الدوام
+                <select name="shift">
+                  <option value="">الكل</option>
+                  <option value="morning">صباحي</option>
+                  <option value="evening">مسائي</option>
+                </select>
+              </label>
+              <label>
+                المجموعة
+                <input maxlength="15" name="group_code" placeholder="A" />
+              </label>
+              <label>
+                المادة
+                <select id="schedule-subject" name="subject_id">
+                  <option value="">بلا مادة</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              التفاصيل
+              <textarea maxlength="1200" name="description" rows="3"></textarea>
+            </label>
+            <label>
+              <input checked="" name="is_visible" type="checkbox" />
+              منشور للطلاب
+            </label>
+            <div class="studio-actions">
+              <button type="submit">حفظ الموعد</button>
+              <button class="light" type="reset">جديد</button>
+            </div>
+          </form>
+          <h2>المواعيد الحالية</h2>
+          <div id="schedule-list"></div>
+          <h2>الجدول الأسبوعي للمجموعات</h2>
+          <form id="weekly-form">
+            <input name="id" type="hidden" />
+            <div class="studio-grid">
+              <label>
+                الجامعة
+                <select id="weekly-university" name="university_id">
+                  <option value="">كل الجامعات</option>
+                </select>
+              </label>
+              <label>
+                القسم
+                <select id="weekly-department" name="department_id">
+                  <option value="">كل الأقسام</option>
+                </select>
+              </label>
+              <label>
+                المرحلة
+                <select id="weekly-stage" name="stage_id">
+                  <option value="">كل المراحل</option>
+                </select>
+              </label>
+              <label>
+                الدوام
+                <select name="shift">
+                  <option value="">كل الدوامات</option>
+                  <option value="morning">صباحي</option>
+                  <option value="evening">مسائي</option>
+                </select>
+              </label>
+              <label>
+                المجموعة
+                <input maxlength="15" name="group_code" placeholder="A" required="" />
+              </label>
+              <label>
+                اليوم
+                <select name="day_of_week">
+                  <option value="0">الأحد</option>
+                  <option value="1">الاثنين</option>
+                  <option value="2">الثلاثاء</option>
+                  <option value="3">الأربعاء</option>
+                  <option value="4">الخميس</option>
+                  <option value="5">الجمعة</option>
+                  <option value="6">السبت</option>
+                </select>
+              </label>
+              <label>
+                الفترة
+                <input max="12" min="1" name="slot_order" type="number" value="1" />
+              </label>
+              <label>
+                نوع الفترة
+                <select name="slot_type">
+                  <option value="lecture">محاضرة</option>
+                  <option value="break">استراحة</option>
+                  <option value="off">OFF</option>
+                </select>
+              </label>
+              <label>
+                بداية المحاضرة
+                <input name="start_time" type="time" />
+              </label>
+              <label>
+                نهايتها
+                <input name="end_time" type="time" />
+              </label>
+              <label>
+                المادة
+                <select id="weekly-subject" name="subject_id">
+                  <option value="">بدون مادة</option>
+                </select>
+              </label>
+              <label>
+                القاعة
+                <select aria-label="القاعة" id="weekly-room-choice">
+                  <option value="">غير محددة</option>
+                  <option value="__custom">كتابة قاعة أخرى</option>
+                </select>
+                <input
+                  hidden=""
+                  id="weekly-room-text"
+                  maxlength="120"
+                  name="location"
+                  placeholder="اختر من القائمة أو اكتب اسم القاعة"
+                />
+              </label>
+            </div>
+            <label>
+              عنوان أو ملاحظات
+              <input maxlength="150" name="title" />
+            </label>
+            <div class="studio-actions">
+              <button type="submit">حفظ الفترة</button>
+              <button class="light" type="reset">جديد</button>
+            </div>
+          </form>
+          <h2>فترات الجدول الأسبوعي</h2>
+          <div id="weekly-list"></div>
+        </section>
+        <section hidden="" id="studio-media">
+          <h2>صور المواد والملازم</h2>
+          <p>
+            استعمل روابط صور HTTPS. الرفع المباشر يحتاج إعداد حاوية Storage وصلاحيات منفصلة؛ لا
+            نستخدم تخزينًا عامًا لصور الطلاب الخاصة.
+          </p>
+          <form id="cover-form">
+            <label>
+              النوع
+              <select name="kind">
+                <option value="subjects">مادة</option>
+                <option value="notes">ملزمة</option>
+              </select>
+            </label>
+            <label>
+              العنصر
+              <select id="cover-item" name="id"></select>
+            </label>
+            <label>
+              رابط الصورة (اختياري عند اختيار ملف)
+              <input name="cover_url" placeholder="https://" type="url" />
+            </label>
+            <label>
+              أو ارفع صورة الغلاف من الجهاز
+              <input accept="image/png,image/jpeg,image/webp" name="cover_file" type="file" />
+            </label>
+            <button type="submit">حفظ صورة الغلاف</button>
+          </form>
+          <p id="cover-status" role="status"></p>
+        </section>
+        <section hidden="" id="studio-rooms">
+          <h2>قاعات الجامعة</h2>
+          <form id="room-form">
+            <input name="id" type="hidden" />
+            <div class="studio-grid">
+              <label>
+                الاسم
+                <input maxlength="120" name="name" placeholder="قاعة 101" required="" />
+              </label>
+              <label>
+                السعة (اختيارية)
+                <input min="1" name="capacity" type="number" />
+              </label>
+              <label>
+                الجامعة
+                <select id="room-university" name="university_id">
+                  <option value="">جميع الجامعات</option>
+                </select>
+              </label>
+              <label>
+                القسم
+                <select id="room-department" name="department_id">
+                  <option value="">جميع الأقسام</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              وصف القاعة
+              <input maxlength="400" name="notes" />
+            </label>
+            <button type="submit">حفظ القاعة</button>
+          </form>
+          <div id="room-list"></div>
+        </section>
+        <section hidden="" id="studio-promotion">
+          <h2>ترقية الطلاب بين المراحل</h2>
+          <p>
+            تعمل فقط على الطلاب الذين توجد لهم المجموعة نفسها والدوام نفسه في المرحلة التالية، مع
+            حفظ سجل للعودة. جرّبها في نسخة قاعدة بيانات اختبارية قبل الحقيقية.
+          </p>
+          <form id="promotion-form">
+            <div class="studio-grid">
+              <label>
+                المرحلة الحالية
+                <select id="promotion-from" name="from_stage" required="">
+                  <option value="">اختر المرحلة</option>
+                </select>
+              </label>
+              <label>
+                المرحلة الجديدة
+                <select id="promotion-to" name="to_stage" required="">
+                  <option value="">اختر المرحلة</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit">ترقية الطلاب المطابقين</button>
+          </form>
+          <h2>عمليات الترقية السابقة</h2>
+          <div id="promotion-list"></div>
+        </section>
+        <section hidden="" id="studio-roles">
+          <h2>تفويض صلاحيات المشرفين</h2>
+          <p>
+            هذه الصفحة للمالك فقط. اختر مجموعة الوظائف التي تظهر للمشرف، وحدّد لكل وظيفة الإضافة
+            والتعديل والحذف بصورة مستقلة. لا تمنح المشرف دور admin العام.
+          </p>
+          <form id="role-form">
+            <label>
+              ابحث عن المشرف بالاسم أو البريد
+              <input id="role-search" placeholder="اكتب الاسم أو البريد للبحث" type="search" />
+            </label>
+            <label>
+              المستخدم المسجل
+              <select id="role-user" name="user_id" required=""></select>
+            </label>
+            <div class="studio-grid">
+              <div class="permission-matrix">
+                <strong> صلاحيات كل قسم (اختر العمليات المطلوبة) </strong>
+                <div
+                  aria-label="جدول تفويض صلاحيات المشرفين"
+                  class="permission-grid"
+                  id="permission-matrix"
+                  role="group"
+                ></div>
+                <select hidden="" id="role-permission" multiple="" name="permission">
+                  <option value="events">الأحداث</option>
+                  <option value="announcements">الإعلانات</option>
+                  <option value="assignments">الواجبات</option>
+                  <option value="exams">الامتحانات</option>
+                  <option value="timetable">الجدول</option>
+                  <option value="rooms">القاعات</option>
+                  <option value="materials">المواد</option>
+                  <option value="notes">الملازم</option>
+                  <option value="review">المراجعة</option>
+                  <option value="reports">البلاغات</option>
+                </select>
+              </div>
+              <label>
+                الجامعة
+                <select id="role-university" name="university_id">
+                  <option value="">كل الجامعات</option>
+                </select>
+              </label>
+              <label>
+                القسم
+                <select id="role-department" name="department_id">
+                  <option value="">كل الأقسام</option>
+                </select>
+              </label>
+              <label>
+                المرحلة
+                <select id="role-stage" name="stage_id">
+                  <option value="">كل المراحل</option>
+                </select>
+              </label>
+              <label>
+                الدوام
+                <select name="shift">
+                  <option value="">الكل</option>
+                  <option value="morning">صباحي</option>
+                  <option value="evening">مسائي</option>
+                </select>
+              </label>
+              <label>
+                المجموعة
+                <input maxlength="15" name="group_code" placeholder="A" />
+              </label>
+            </div>
+            <div class="studio-flags" hidden="">
+              <label>
+                <input checked="" name="can_create" type="checkbox" />
+                إضافة
+              </label>
+              <label>
+                <input checked="" name="can_update" type="checkbox" />
+                تعديل
+              </label>
+              <label>
+                <input name="can_delete" type="checkbox" />
+                حذف
+              </label>
+            </div>
+            <button type="submit">حفظ الصلاحيات المحددة</button>
+          </form>
+          <h2>إنشاء حساب مشرف جديد</h2>
+          <p class="permission-note">
+            هذه العملية تجري في خدمة Supabase خادمية خاصة بالمالك، ولا تُرسل كلمة المرور إلى مستخدم
+            آخر. يمكن تعيين اسم مستخدم وصفي، لكن تسجيل الدخول حاليًا بالبريد وكلمة المرور؛ لن نفعّل
+            أسماء مستخدمين دون بريد قبل بناء مصادقة آمنة قابلة للاسترجاع.
+          </p>
+          <form id="owner-create-user">
+            <div class="studio-grid">
+              <label>
+                الاسم الكامل
+                <input autocomplete="off" maxlength="80" name="display_name" required="" />
+              </label>
+              <label>
+                الصفة أو الوظيفة
+                <input maxlength="100" name="job_title" placeholder="مسؤول قسم الأمن السيبراني" />
+              </label>
+              <label>
+                اسم المستخدم
+                <input
+                  maxlength="30"
+                  minlength="3"
+                  name="username"
+                  pattern="[A-Za-z0-9_.-]{3,30}"
+                  placeholder="مثال: supervisor_a"
+                />
+              </label>
+              <label>
+                البريد الإلكتروني (إلزامي لحساب المشرف)
+                <input name="email" placeholder="name@example.com" required="" type="email" />
+              </label>
+              <label>
+                كلمة مرور مؤقتة
+                <input
+                  autocomplete="new-password"
+                  minlength="12"
+                  name="password"
+                  required=""
+                  type="password"
+                />
+              </label>
+            </div>
+            <button type="submit">إنشاء حساب المشرف</button>
+            <p id="owner-create-result" role="status"></p>
+          </form>
+          <h2>التفويضات الحالية</h2>
+          <div id="roles-list"></div>
+          <p class="studio-warning">
+            إنشاء حسابات المستخدمين بكلمات مرور من لوحة المتصفح غير آمن؛ يتطلب خادمًا موثوقًا
+            وSupabase Auth Admin API. الحسابات الموجودة فقط يمكن تفويضها من هنا.
+          </p>
+          <p class="studio-warning">
+            تنبيه: تفويضات الجداول القديمة تتطلب مراجعة جميع سياسات RLS الموجودة قبل الاعتماد عليها.
+            واجهة المشرف لا تمنح صلاحية بذاتها.
+          </p>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+/* أول زيارة — موضع المظهر، الخيارات، وخطوات التخصيص. */
+.riwaq-welcome > .welcome-theme-picker {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: max(.8rem, env(safe-area-inset-top));
+  inset-inline: 0;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  margin-inline: auto;
+  padding: .22rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.riwaq-welcome > .welcome-theme-picker legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.riwaq-welcome > .welcome-theme-picker label span {
+  min-height: 44px;
+  font-size: .83rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+}
+.riwaq-welcome > .welcome-theme-picker input:checked + span {
+  border-color: var(--line);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.riwaq-welcome { padding-block-start: max(4.4rem, calc(3.5rem + env(safe-area-inset-top))); }
+.study-access { padding-block: 1.35rem 0; }
+.study-access h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2rem); }
+.study-access-intro { display: grid; justify-items: center; gap: .65rem; text-align: center; margin-block-end: 1.35rem; }
+.study-access-intro p { margin: 0; color: var(--muted); }
+.study-access-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+#study-guest { grid-column: 1 / -1; }
+#study-setup-card #study-signup-tab { background: var(--surface-2); color: var(--text); }
+#study-setup-card :is(h1,h2)[tabindex="-1"]:focus { outline: none; }
+#study-message:empty { display: none; }
+.study-arrival { min-block-size: 17rem; display: grid; align-content: center; justify-items: center; gap: 1rem; text-align: center; }
+.study-arrival[hidden] { display: none; }
+.study-arrival h1 { margin: 0; font-size: clamp(1.45rem, 5vw, 2.25rem); }
+.study-arrival .study-complete-icon { animation: riwaq-arrival-mark .82s cubic-bezier(.18,.75,.24,1) both; }
+.study-arrival h1 { animation: riwaq-step-in .4s ease-out .18s both; }
+@keyframes riwaq-arrival-mark {
+  0% { opacity: 0; transform: translateY(.7rem) scale(.72) rotate(-12deg); }
+  55% { opacity: 1; transform: translateY(-.2rem) scale(1.1) rotate(3deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+@media (max-width: 460px) { .study-access-actions { grid-template-columns: 1fr; } }
+.study-access-actions .study-save + .study-save {
+  background: var(--surface-2, #182640);
+  color: var(--text, #f4f6ff);
+  border: 1px solid var(--line, #354866);
+}
+.study-access-actions[hidden],
+.study-step-pane[hidden],
+#study-wizard[hidden],
+.study-access[hidden],
+#study-back[hidden] { display: none; }
+.study-step-pane h2 { margin: 0 0 .75rem; font-size: 1.12rem; }
+.study-step-pane:not([hidden]) { animation: riwaq-step-in .26s ease-out both; }
+.study-step-actions { display: flex; gap: .65rem; }
+.study-step-actions .study-save { flex: 1; }
+.study-step-actions .study-link { min-height: 44px; white-space: nowrap; }
+.study-auth-form.ui-form { margin-block-start: 0; }
+@keyframes riwaq-step-in {
+  from { opacity: 0; transform: translateX(-.5rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* الدليل — بطاقة ثابتة أسفل اليمين، وحركة قصيرة على العنصر المشار إليه. */
+.student-guide { animation: riwaq-step-in .25s ease-out both; }
+#riwaq-notifications[open] .notification-panel { animation: riwaq-step-in .24s ease-out both; }
+body > .student-guide { z-index: 60; }
+#guide-tools-slot:not(:empty) { inset-block-end: 0; }
+#guide-tools-slot .student-guide { width: 100%; }
+#tools-drawer .guide-highlight { scroll-margin: 1rem; }
+.riwaq-guide-notifications .student-guide-actions { justify-content: center; }
+.riwaq-guide-notifications .entry-welcome-mark { animation: riwaq-bell .55s ease-out .2s both; }
+@keyframes riwaq-bell {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(9deg); }
+  55% { transform: rotate(-8deg); }
+  75% { transform: rotate(4deg); }
+}
+
+#v26-next-lecture:not([hidden]) { animation: riwaq-step-in .38s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .study-step-pane:not([hidden]),
+  .student-guide, .riwaq-guide-notifications .entry-welcome-mark,
+  .study-arrival :is(h1,.study-complete-icon),
+  #v26-next-lecture:not([hidden]),
+  #riwaq-notifications[open] .notification-panel { animation: none; }
+}

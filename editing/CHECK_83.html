@@ -1,0 +1,142 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>قائمة فحص رِواق — 83 اختبارًا</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: Tahoma, Arial, sans-serif;
+        background: #0c1225;
+        color: #f1f4ff;
+        margin: 0;
+        line-height: 1.6;
+      }
+      .wrap {
+        max-width: 950px;
+        margin: auto;
+        padding: 24px 15px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        color: #dcc6ff;
+      }
+      .head {
+        padding: 20px;
+        border: 1px solid #5b4aa3;
+        border-radius: 16px;
+        background: #151e38;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      .head a {
+        color: #e3c4ff;
+      }
+      .head > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .head button,
+      .head input {
+        background: #242d4a;
+        color: white;
+        border: 1px solid #6068a0;
+        border-radius: 10px;
+        padding: 8px;
+      }
+      .head input {
+        min-width: 230px;
+        flex: 1;
+      }
+      button {
+        cursor: pointer;
+      }
+      section {
+        border: 1px solid #384568;
+        margin: 18px 0;
+        border-radius: 14px;
+        padding: 14px;
+        background: #141c33;
+      }
+      .item {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 6px;
+        margin: 12px 0;
+        padding: 12px;
+        background: #1c2845;
+        border-radius: 10px;
+      }
+      .item input {
+        width: 20px;
+        height: 20px;
+        accent-color: #b099fc;
+      }
+      .item small {
+        display: block;
+        color: #c7d3fb;
+      }
+      .item textarea {
+        width: 100%;
+        min-height: 44px;
+        resize: vertical;
+        margin-top: 7px;
+        background: #0e1731;
+        border: 1px solid #56628d;
+        border-radius: 8px;
+        color: white;
+        padding: 8px;
+      }
+      .item.done {
+        opacity: 0.8;
+        border: 1px solid #43686a;
+      }
+      #progress {
+        font-weight: bold;
+        color: #e6d4ff;
+      }
+      .tip {
+        font-size: 0.9rem;
+        color: #d6d9ed;
+      }
+      @media (max-width: 600px) {
+        .wrap {
+          padding: 8px;
+        }
+        .head {
+          padding: 13px;
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- محتوى الصفحة -->
+    <main class="wrap">
+      <div class="head">
+        <h1>قائمة اختبار رِواق — 83 بندًا</h1>
+        <p class="tip">
+          علامة الإنجاز من اختيارك أنت. لا توجد علامات مسبقة. الملاحظات ونتائج الاختبار تُحفظ في
+          متصفحك فقط، ولا تُرفع إلى قاعدة البيانات.
+        </p>
+        <strong id="progress"> 0 من 83 </strong>
+        <div>
+          <input aria-label="بحث" id="search" placeholder="ابحث عن اختبار..." />
+          <button id="export">تصدير نتيجة الاختبارات JSON</button>
+          <a href="../public/index.html"> العودة لرِواق </a>
+        </div>
+      </div>
+      <div id="list"></div>
+    </main>
+    <script src="local-js/inline-CHECK_83-1.js"></script>
+  </body>
+</html>

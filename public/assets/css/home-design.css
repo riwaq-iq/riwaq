@@ -1,0 +1,1081 @@
+/*
+  ملف التخصيص السهل لرِواق الجامعي — الإصدار السادس
+  غيّر القيم هنا لتعديل الألوان والزوايا والمسافات دون البحث داخل styles.css.
+  أمثلة: --accent للون الأساسي، --accent-2 للون الثانوي، --card-radius لزوايا البطاقات.
+*/
+:root {
+  --accent: #8b7cff;
+  --accent-2: #4ed6c7;
+  --card-radius: 18px;
+  --control-radius: 13px;
+  --content-width: 1180px;
+}
+:root[data-theme='light'] {
+  --accent: #000000;
+  --accent-2: #087f79;
+}
+.subject-card,
+.semester-tab,
+.search-box {
+  border-radius: var(--card-radius);
+}
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+html {
+  width: 100%;
+  overflow-x: clip;
+}
+body {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+.topbar,
+.container {
+  width: 100%;
+  max-width: var(--content-width);
+  min-width: 0;
+}
+.topbar {
+  gap: 12px;
+}
+.top-actions {
+  min-width: 0;
+  gap: 10px;
+}
+.brand {
+  min-width: 0;
+}
+.brand > span:last-child {
+  min-width: 0;
+}
+.brand strong,
+.brand small {
+  overflow-wrap: anywhere;
+}
+.hero,
+.hero-copy,
+.hero-art,
+.courses-section,
+.search-section,
+.recent-section {
+  min-width: 0;
+}
+.section-heading,
+.content-toolbar {
+  min-width: 0;
+}
+.section-heading > *,
+.content-toolbar > * {
+  min-width: 0;
+}
+
+.subject-card,
+.subject-card-top,
+.subject-card-bottom {
+  min-width: 0;
+}
+.semester-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.semester-tab {
+  min-width: 0;
+}
+.semester-tab > span:nth-child(2) {
+  min-width: 0;
+}
+.semester-tab strong,
+.semester-tab small {
+  overflow-wrap: anywhere;
+}
+.search-box input {
+  min-width: 0;
+  width: 100%;
+}
+.footer {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.footer-note {
+  margin-inline-start: auto;
+}
+/* القائمة الجانبية للأدوات */
+.menu-open-button {
+  flex: 0 0 42px;
+  font-size: 19px;
+}
+
+.theme-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.theme-choice-btn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 19px;
+}
+.theme-choice-btn span {
+  font-size: 11px;
+}
+.theme-choice-btn.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* مظهر تلقائي يتبع إعداد الجهاز عندما يختار المستخدم «تلقائي» */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --surface: #fff;
+    --surface-2: #f0f3f9;
+    --surface-3: #e6ebf5;
+    --text: #182238;
+    --muted: #66738b;
+    --line: rgba(35, 52, 82, 0.12);
+    --accent: #6758df;
+    --accent-2: #087f79;
+    --shadow: 0 22px 70px rgba(30, 47, 80, 0.09);
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    padding-inline: 14px;
+    height: 68px;
+  }
+  .container {
+    padding-inline: 14px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand-mark {
+    width: 37px;
+    height: 37px;
+    flex: 0 0 37px;
+  }
+  .brand strong {
+    font-size: 17px;
+  }
+  .brand small {
+    font-size: 10px;
+  }
+  .top-actions {
+    gap: 7px;
+  }
+  .account-button {
+    max-width: 43vw;
+    overflow: hidden;
+  }
+  #account-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .admin-link {
+    max-width: 28vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .hero-copy {
+    overflow-wrap: anywhere;
+  }
+  .subjects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .subject-card {
+    padding: 13px;
+  }
+  .subject-card-top {
+    gap: 9px;
+  }
+  .subject-name {
+    overflow-wrap: anywhere;
+  }
+  .search-box {
+    gap: 8px;
+    padding-inline: 11px;
+  }
+  .search-box kbd {
+    display: none;
+  }
+  .semester-tab {
+    padding: 10px 8px;
+    gap: 7px;
+  }
+  .tab-number {
+    flex: 0 0 auto;
+  }
+  .tab-arrow {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .topbar {
+    padding-inline: 10px;
+  }
+  .container {
+    padding-inline: 12px;
+  }
+  .brand small {
+    max-width: 145px;
+  }
+  .account-button {
+    max-width: 38vw;
+    padding: 5px 7px;
+  }
+  .admin-link {
+    max-width: 23vw;
+    font-size: 10px;
+  }
+  .subjects-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .semester-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .semester-tab {
+    justify-content: start;
+  }
+  .semester-tab .tab-arrow {
+    display: block;
+    margin-inline-start: auto;
+  }
+  .hero-art {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .hero-stats {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .hero-stats strong {
+    font-size: 19px;
+  }
+  .section-heading {
+    align-items: start;
+  }
+  .view-switch {
+    flex: 0 0 auto;
+  }
+  .content-toolbar {
+    align-items: start;
+    gap: 8px;
+  }
+  .pill {
+    white-space: normal;
+    text-align: center;
+  }
+
+  .auth-dialog,
+  .subject-dialog {
+    max-width: calc(100vw - 20px);
+    padding: 17px;
+  }
+  .note-actions {
+    padding-inline-start: 0;
+  }
+}
+@media (max-width: 350px) {
+  .brand small {
+    display: none;
+  }
+  .account-button {
+    max-width: 34vw;
+  }
+  .account-avatar {
+    display: none;
+  }
+  .admin-link {
+    display: none;
+  }
+  h1 {
+    font-size: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+}
+/* v8: إصلاحات توافق أخيرة. هذه القواعد في نهاية الملف لتتغلب على القواعد السابقة. */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+}
+body {
+  overflow-x: hidden;
+}
+.container,
+.topbar,
+.admin-container,
+.admin-layout,
+.admin-workspace,
+.admin-panel,
+.subject-card,
+.semester-tab,
+.note-row,
+.admin-row,
+.drawer-action,
+.panel-heading {
+  min-width: 0;
+}
+.topbar {
+  width: 100%;
+  padding-inline: clamp(10px, 3vw, 28px);
+  gap: 10px;
+}
+.container {
+  padding-inline: clamp(10px, 3vw, 28px);
+}
+img,
+iframe,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+input,
+textarea,
+select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.note-row,
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+.note-info,
+.admin-row-main {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.note-actions,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: 14px;
+  }
+  .subjects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-sidebar {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    position: static;
+  }
+  .admin-sidebar .sidebar-caption,
+  .admin-sidebar .sidebar-help {
+    display: none;
+  }
+  .admin-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .topbar {
+    min-height: 64px;
+    height: auto;
+    padding-block: 9px;
+  }
+  .brand {
+    gap: 7px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+  .brand strong {
+    font-size: 16px;
+  }
+  .brand small {
+    font-size: 10px;
+  }
+  .top-actions {
+    gap: 6px;
+  }
+  .account-button {
+    max-width: 44vw;
+  }
+  .admin-link {
+    display: none !important;
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 22px;
+    gap: 5px;
+  }
+  .hero-art {
+    height: 180px;
+    width: 100%;
+  }
+  h1 {
+    font-size: clamp(30px, 8vw, 42px);
+    letter-spacing: -0.6px;
+  }
+  .hero-stats {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .section-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .semester-tabs,
+  .subjects-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .content-toolbar {
+    flex-wrap: wrap;
+  }
+  .search-box {
+    gap: 7px;
+  }
+  .search-box input {
+    width: 100%;
+    min-width: 0;
+  }
+  .search-box kbd {
+    display: none;
+  }
+
+  .note-actions,
+  .row-actions {
+    width: 100%;
+  }
+  .note-action,
+  .row-actions button {
+    flex: 1 1 auto;
+  }
+  .admin-container {
+    padding-inline: 12px;
+  }
+  .admin-welcome,
+  .panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .filter-row,
+  .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .login-card {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .brand small,
+  .account-avatar {
+    display: none;
+  }
+  .account-button {
+    max-width: 40vw;
+  }
+  .icon-button {
+    width: 38px;
+    height: 38px;
+  }
+  .admin-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* الإصدار 9: قواعد تجاوب موحدة للشاشات اللمسية، توضع في نهاية الملف. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-width: 0;
+  overflow-x: clip;
+}
+button,
+a,
+input,
+select,
+textarea,
+summary {
+  touch-action: manipulation;
+}
+button,
+.button,
+.icon-button,
+.account-button,
+.semester-tab,
+.subject-card,
+.drawer-action {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  max-width: 100%;
+}
+main,
+section,
+article,
+header,
+footer,
+nav,
+aside,
+form,
+label {
+  min-width: 0;
+}
+pre,
+code,
+p,
+h1,
+h2,
+h3,
+small,
+strong,
+label {
+  overflow-wrap: anywhere;
+}
+.dialog-head,
+.auth-head,
+.section-heading,
+.panel-heading {
+  gap: 12px;
+}
+dialog {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgba(5, 9, 20, 0.68);
+}
+#tools-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  touch-action: manipulation;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .hero-art {
+    grid-row: auto;
+    margin-inline: auto;
+    max-width: 100%;
+  }
+  .subjects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-sidebar {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .admin-workspace,
+  .admin-panel,
+  .admin-row-main {
+    min-width: 0;
+  }
+}
+@media (max-width: 680px) {
+  .topbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .top-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .account-button {
+    min-width: 0;
+    padding-inline: 9px;
+  }
+  .container {
+    width: 100%;
+    padding-inline: 14px;
+  }
+  .subjects-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .section-heading,
+  .content-toolbar,
+  .hero-stats {
+    align-items: stretch;
+  }
+  .search-box {
+    width: 100%;
+  }
+  .search-box input {
+    flex: 1 1 auto;
+    width: 1%;
+  }
+
+  .dialog-head,
+  .auth-head {
+    align-items: flex-start;
+  }
+  .file-preview-frame-wrap {
+    min-height: 45dvh;
+  }
+  #file-preview-frame {
+    width: 100%;
+    min-height: 45dvh;
+  }
+  .admin-layout {
+    display: block;
+  }
+  .admin-sidebar {
+    margin-bottom: 12px;
+  }
+  .admin-row {
+    align-items: stretch;
+  }
+  .row-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row-actions button {
+    min-width: 0;
+    white-space: normal;
+  }
+}
+@media (max-width: 390px) {
+  .topbar {
+    padding-inline: 9px !important;
+  }
+  .container {
+    padding-inline: 10px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .brand strong {
+    font-size: 14px;
+  }
+  .account-button {
+    max-width: 38vw;
+    font-size: 12px;
+  }
+  .menu-open-button {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  dialog {
+    max-height: 94dvh;
+  }
+}
+/* الإصدار 10: قواعد نهائية متجاوبة — تُحمّل أخيراً لتتغلب على القواعد الأقدم */
+html,
+body {
+  max-width: 100%;
+  width: 100%;
+  overflow-x: hidden;
+}
+body {
+  position: relative;
+}
+.topbar,
+.container,
+.admin-container {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+.container {
+  padding-inline: clamp(14px, 3vw, 28px);
+}
+.hero {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+.hero-copy,
+.hero-art,
+.hero-copy * {
+  min-width: 0;
+  max-width: 100%;
+}
+.hero-copy h1 {
+  overflow-wrap: anywhere;
+}
+.subjects-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-sidebar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .admin-workspace {
+    min-width: 0;
+    width: 100%;
+  }
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    min-height: 66px;
+    height: auto;
+    padding: 10px 14px;
+    flex-wrap: nowrap;
+  }
+  .top-actions {
+    gap: 7px;
+  }
+  .admin-link {
+    display: none;
+  }
+  .container {
+    padding-inline: 14px;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    gap: 4px;
+    padding-top: 20px;
+  }
+  .hero-art {
+    order: 0;
+    width: 100%;
+    height: 155px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .hero-copy {
+    order: 1;
+    width: 100%;
+    padding: 8px 0 18px;
+    text-align: right;
+  }
+  .hero-copy h1 {
+    font-size: clamp(27px, 7vw, 36px);
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+  .hero-copy > p {
+    max-width: none;
+    font-size: 13px;
+  }
+  .hero-stats {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .subjects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .semester-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .section-heading-row {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .content-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .subject-card,
+  .semester-tab {
+    overflow-wrap: anywhere;
+  }
+  .admin-container {
+    padding-inline: 12px;
+  }
+  .admin-welcome,
+  .panel-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .filter-row,
+  .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-row {
+    align-items: flex-start;
+  }
+  .row-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .edit-dialog,
+  .auth-dialog,
+  .subject-dialog,
+  .file-preview-dialog {
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
+    max-height: calc(100dvh - 20px);
+    margin: auto;
+  }
+}
+@media (max-width: 420px) {
+  .brand strong {
+    font-size: 16px;
+  }
+  .brand small {
+    font-size: 9px;
+  }
+  .account-button {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+  .subjects-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .semester-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-art {
+    height: 135px;
+  }
+  .hero-stats {
+    gap: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 900px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+  .hero-art {
+    order: initial;
+    height: 160px;
+  }
+  .hero-copy {
+    order: initial;
+  }
+}
+.schedule-public-section {
+  padding: 26px 0;
+}
+.student-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.schedule-public-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+.schedule-public-card h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.student-event-list {
+  display: grid;
+  gap: 10px;
+}
+.student-event {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+.student-event strong,
+.student-event small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.student-event small,
+.student-event p,
+.schedule-empty {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.student-event p {
+  margin: 6px 0 0;
+}
+.schedule-admin-tools {
+  margin: 12px 0;
+}
+.schedule-admin-tools select {
+  min-width: 180px;
+}
+@media (max-width: 760px) {
+  .student-schedule-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* رِواق v17 — جدول أسبوعي شبكي مطابق لفكرة الجدول المرسل */
+.riwaq-matrix-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  -webkit-overflow-scrolling: touch;
+}
+.riwaq-week-matrix {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: center;
+}
+.riwaq-week-matrix th,
+.riwaq-week-matrix td {
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 9px;
+  vertical-align: middle;
+}
+.riwaq-week-matrix thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-3);
+  font-weight: 700;
+  color: var(--text);
+}
+.riwaq-week-matrix .matrix-day {
+  width: 84px;
+  background: var(--surface-2);
+  font-weight: 700;
+}
+.riwaq-week-matrix .matrix-time {
+  width: 82px;
+  direction: ltr;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+}
+.riwaq-week-matrix .matrix-lecture {
+  background: rgba(139, 124, 255, 0.1);
+  min-height: 82px;
+}
+.riwaq-week-matrix .matrix-lecture strong,
+.riwaq-week-matrix .matrix-lecture small {
+  display: block;
+}
+.riwaq-week-matrix .matrix-lecture small {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.riwaq-week-matrix .matrix-break {
+  background: rgba(78, 214, 199, 0.1);
+  color: var(--muted);
+  font-weight: 600;
+}
+.riwaq-week-matrix .matrix-off,
+.riwaq-week-matrix .matrix-empty {
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+}
+.riwaq-week-matrix .matrix-off-all {
+  color: #d97777;
+  letter-spacing: 0.08em;
+}
+.matrix-caption {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin: 10px 2px;
+}
+#student-tools-section {
+  display: none !important;
+}
+@media (max-width: 700px) {
+  .riwaq-week-matrix {
+    min-width: 700px;
+  }
+  .riwaq-week-matrix th,
+  .riwaq-week-matrix td {
+    padding: 9px 6px;
+    font-size: 0.82rem;
+  }
+  .riwaq-week-matrix .matrix-day,
+  .riwaq-week-matrix .matrix-time {
+    width: 65px;
+  }
+}
+/* v26 responsive header and compact mobile utility drawer */
+@media (min-width: 900px) {
+  .topbar {
+    max-width: none !important;
+    width: calc(100% - 42px) !important;
+    margin-inline: auto !important;
+    padding-inline: clamp(12px, 2.5vw, 40px) !important;
+    justify-content: space-between;
+  }
+  .topbar .brand {
+    margin-inline: 0;
+  }
+  .topbar .top-actions {
+    margin-inline: 0;
+  }
+}
+@media (max-width: 700px) {
+}

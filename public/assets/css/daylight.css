@@ -1,0 +1,304 @@
+/* ألوان النهاري من مرجع رِواق Studio */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f5f0;
+  --surface: #fffefa;
+  --surface-2: #eeeee6;
+  --surface-3: #e3e8df;
+  --text: #183b38;
+  --muted: #5b6c65;
+  --line: #d8dfd5;
+  --accent: #24594e;
+  --accent-2: #875225;
+  --default-card-accent: var(--accent);
+  --daylight-copper: #a46b38;
+  --daylight-on-accent: #fffef7;
+  --danger: #9b333d;
+  --shadow: 0 12px 36px #183b3814;
+}
+
+:root[data-theme='light'],
+:root[data-theme='light'] body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* الواجهة الأصلية: نفس الرسم والأقسام بألوان النهاري */
+:root[data-theme='light'] .gradient-text,
+:root[data-theme='light'] .riwaq-welcome h2 span {
+  background: none;
+  color: var(--daylight-copper);
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-theme='light'] .ambient-one {
+  background: #b5c9bd;
+}
+
+:root[data-theme='light'] .ambient-two {
+  background: #dbc4a7;
+}
+
+:root[data-theme='light'] :is(.brand-mark, .account-avatar, .admin-sidebar-mark, .login-icon) {
+  background-color: var(--accent);
+  background-image: none;
+  color: var(--daylight-on-accent);
+  box-shadow: none;
+}
+
+:root[data-theme='light'] .page-left {
+  background: linear-gradient(140deg, #e5ede3, #a6bfae);
+}
+
+:root[data-theme='light'] .page-right {
+  background: linear-gradient(140deg, #fffefa, #ece7dc);
+}
+
+:root[data-theme='light'] .book-page span {
+  background: #718e7e;
+}
+
+:root[data-theme='light'] :is(.book-page b, .book-spine) {
+  background: var(--accent);
+}
+
+:root[data-theme='light'] .subject-link {
+  color: var(--accent);
+}
+
+:root[data-theme='light'] #rv60-badge {
+  color: var(--daylight-on-accent);
+}
+
+/* الإجراءات والحقول */
+:root[data-theme='light']
+  :is(
+    .button-primary,
+    .auth-submit,
+    .study-save,
+    .settings-primary,
+    .settings-button[aria-pressed='true'],
+    .v18-group-tabs button.active,
+    .v18-view-switch button.active,
+    .weekly-group-tabs button.active
+  ) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--daylight-on-accent);
+}
+
+:root[data-theme='light']
+  :is(.button-primary, .auth-submit, .study-save, .settings-primary):hover:not(:disabled) {
+  background: #183b38;
+}
+
+:root[data-theme='light'] :is(.account-button, .icon-button, .search-box, .dialog-search) {
+  border-color: var(--line);
+}
+
+:root[data-theme='light'] :is(input, select, textarea) {
+  accent-color: var(--accent);
+}
+
+:root[data-theme='light']
+  :is(.study-card, .academic-block)
+  :is(input:not([type='checkbox'], [type='radio']), select, textarea, option) {
+  color-scheme: light;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+:root[data-theme='light'] :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+
+:root[data-theme='light'] :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* الترحيب والتخصيص */
+:root[data-theme='light'] .riwaq-welcome {
+  background: var(--bg);
+  color: var(--text);
+}
+
+:root[data-theme='light'] .riwaq-welcome::before {
+  background: radial-gradient(ellipse at 50% 35%, #e4e9dd, transparent 63%);
+}
+
+:root[data-theme='light'] .welcome-glow {
+  background: #d8d7bb;
+}
+
+:root[data-theme='light'] .welcome-ring {
+  border-color: #a5b7a8;
+}
+
+:root[data-theme='light'] .welcome-spark {
+  color: var(--daylight-copper);
+  text-shadow: none;
+}
+
+:root[data-theme='light'] #welcomePage stop:last-child {
+  stop-color: #ece7dc;
+}
+
+:root[data-theme='light'] #welcomeSecond stop:first-child {
+  stop-color: #e5ede3;
+}
+
+:root[data-theme='light'] #welcomeSecond stop:last-child {
+  stop-color: #a6bfae;
+}
+
+:root[data-theme='light'] .welcome-book [stroke='#8179D9'] {
+  stroke: var(--accent);
+}
+
+:root[data-theme='light'] .welcome-book [stroke='#A5ABDA'],
+:root[data-theme='light'] .welcome-book [stroke='#EAE6FF'] {
+  stroke: #718e7e;
+}
+
+:root[data-theme='light']
+  :is(.riwaq-welcome-eyebrow, .riwaq-welcome p, .riwaq-welcome .welcome-footnote) {
+  color: var(--muted);
+}
+
+:root[data-theme='light'] .riwaq-welcome .welcome-primary {
+  background: var(--accent);
+  color: var(--daylight-on-accent);
+  box-shadow: var(--shadow);
+}
+
+:root[data-theme='light'] .riwaq-welcome .welcome-primary:hover {
+  background: #183b38;
+}
+
+:root[data-theme='light'] .study-card {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+:root[data-theme='light']
+  :is(.study-head, .study-heading p, .study-footer, #study-auth-explain, .study-divider) {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+:root[data-theme='light'] .study-heading > span {
+  color: var(--accent-2);
+}
+
+:root[data-theme='light'] :is(.study-steps li, .study-extra) {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+:root[data-theme='light'] .study-steps li[aria-current='step'] {
+  border-color: var(--accent);
+}
+
+:root[data-theme='light'] .study-steps li::before {
+  background: var(--surface-3);
+  color: var(--accent);
+}
+
+:root[data-theme='light'] #study-message {
+  color: var(--accent-2);
+}
+
+:root[data-theme='light'] :is(.study-auth-form, .study-auth-actions button, .study-link, .study-complete) {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+:root[data-theme='light'] .study-auth-actions button.active {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+
+:root[data-theme='light'] :is(.study-complete p, .riwaq-university-note) {
+  color: var(--muted);
+}
+
+:root[data-theme='light'] .study-install-link {
+  color: var(--accent);
+  border-color: var(--line);
+}
+
+:root[data-theme='light'] :is(.study-complete-icon, .riwaq-lettermark) {
+  background: var(--accent);
+  color: var(--daylight-on-accent);
+}
+
+/* الأسطح ذات الألوان الثابتة في النسخة الأصلية */
+:root[data-theme='light']
+  :is(
+    .reader-header,
+    .reader-main,
+    .reader-empty,
+    .detail-hero,
+    .detail-fields article,
+    .activity-record,
+    .academic-block,
+    .academic-record,
+    .riwaq-native-tool form,
+    .riwaq-native-tool .rv50-list,
+    .riwaq-native-tool .rv50-item,
+    .riwaq-native-tool .rv55-form,
+    .riwaq-native-tool .rv55-list article,
+    .riwaq-native-tool .cards article,
+    .rv48-notice,
+    .riwaq-guide,
+    .rv46-tour
+  ) {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+:root[data-theme='light']
+  :is(
+    .reader-title small,
+    .reader-alert,
+    .detail-fields small,
+    .activity-record small,
+    .academic-head p,
+    .academic-record small,
+    .academic-footnote,
+    .rv48-notice p,
+    .rv46-tour-count,
+    .riwaq-native-tool #rv50-status,
+    .riwaq-native-tool [data-post-status]
+  ) {
+  color: var(--muted);
+}
+
+:root[data-theme='light']
+  :is(.reader-back, .reader-actions a, .reader-actions button, .academic-record button, .academic-link, .academic-status) {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+:root[data-theme='light'] :is(.academic-head small, .rv48-notice small) {
+  color: var(--accent-2);
+}
+
+:root[data-theme='light']
+  :is(.academic-block form button, .rv48-notice a, .rv46-tour button, .riwaq-guide button, .riwaq-native-tool .rv50-mark, .rv46-link) {
+  background: var(--accent);
+  color: var(--daylight-on-accent);
+  border-color: var(--accent);
+}
+
+:root[data-theme='light'] :is(.rv46-tour [data-skip], .riwaq-guide button.secondary, .rv46-link.secondary, .rv48-close) {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line);
+}

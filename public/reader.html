@@ -1,0 +1,99 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script src="assets/js/study-banner.js?v=77"></script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport" />
+    <meta content="#101827" name="theme-color" />
+    <title>قارئ الملازم | رِواق</title>
+    <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+    <script defer="" src="config.js"></script>
+    <script defer src="assets/js/security.js?v=80"></script>
+    <script defer src="assets/js/supabase-client.js?v=80"></script>
+    <script defer="" src="assets/js/academic-scope.js?v=77"></script>
+    <script defer src="assets/js/campus-data.js?v=90"></script>
+    <script defer src="assets/js/campus-offline.js?v=77"></script>
+    <script defer src="assets/js/reader-note.js?v=90"></script>
+    <script defer src="assets/js/campus-reader.js?v=90"></script>
+    <script defer="" src="assets/js/reader.js?v=87"></script>
+    <link rel="stylesheet" href="assets/css/campus.css?v=77">
+    <script defer="" src="assets/js/release-public-v43.js?v=77"></script>
+    <script src="assets/js/theme.js?v=77"></script>
+    <link href="assets/css/styles.css?v=77" rel="stylesheet" />
+    <link href="assets/css/reader.css?v=77" rel="stylesheet" />
+    <link href="assets/css/typography.css?v=81" rel="stylesheet" />
+    <link href="assets/css/qr-share.css?v=77" rel="stylesheet" />
+    <link href="assets/css/site-launch.css?v=77" rel="stylesheet" />
+    <link href="assets/css/release-ui.css?v=77" rel="stylesheet" />
+    <link href="assets/css/reader-share.css?v=77" rel="stylesheet" />
+    <link href="assets/css/student-announcements.css?v=77" rel="stylesheet" />
+    <link href="assets/css/reader-compact.css?v=77" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
+    <link href="assets/css/riwaq-my-edits.css?v=77" rel="stylesheet" />
+    <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
+    <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
+    <script defer src="assets/js/student-welcome.js?v=86"></script>
+    <link rel="stylesheet" href="assets/css/riwaq-release.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-motion.css?v=77" />
+    <script defer src="assets/js/riwaq-motion.js?v=77"></script>
+    <link rel="stylesheet" href="assets/css/layout-corrections.css?v=1" />
+    <link rel="stylesheet" href="assets/css/v80-interactions.css?v=80" />
+      <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+    <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+</head>
+  <body class="reader-body">
+    <!-- رأس الصفحة -->
+    <header class="reader-header">
+      <div class="reader-leading">
+        <a class="reader-back" href="index.html"> → رجوع لرِواق </a>
+      </div>
+      <div class="reader-title">
+        <small> ملف دراسي </small>
+        <strong id="reader-title"> جارٍ تحميل الملف... </strong>
+        <small id="reader-contributor" hidden></small>
+      </div>
+      <div class="reader-actions">
+        <button title="مشاركة الملزمة" aria-label="مشاركة الملزمة" id="reader-share" type="button" hidden>مشاركة الملزمة</button>
+        <button title="ملء الشاشة" aria-label="ملء الشاشة" id="reader-fullscreen" type="button">ملء الشاشة</button>
+      </div>
+    </header>
+    <div class="reader-alert" id="reader-alert" role="status"></div>
+    <!-- محتوى الصفحة -->
+    <main class="reader-main">
+      <p id="campus-reader-status" class="campus-status" role="status"></p>
+      <div id="campus-pdf-controls" class="campus-actions" hidden>
+        <button id="campus-pdf-prev" type="button" class="campus-button">السابقة</button>
+        <button id="campus-pdf-next" type="button" class="campus-button">التالية</button>
+        <span id="campus-reader-page-count"></span>
+        <button id="campus-pdf-zoom" type="button" class="campus-button">تكبير</button>
+        <button id="campus-pdf-fit" type="button" class="campus-button">ملاءمة العرض</button>
+        <button id="campus-pdf-rotate" type="button" class="campus-button">تدوير</button>
+      </div>
+      <div id="campus-pdf-viewport" hidden><canvas id="campus-pdf-canvas" aria-label="صورة صفحة الملزمة"></canvas></div>
+      <iframe
+        allowfullscreen=""
+        id="reader-frame"
+        referrerpolicy="no-referrer"
+        title="معاينة الملزمة"
+      >
+      </iframe>
+      <div class="reader-empty" hidden="" id="reader-empty">
+        لم نستطع تحميل رابط المعاينة. تأكد من توفر الإنترنت، ثم أعد فتح الملزمة.
+      </div>
+    </main>
+    <script defer src="assets/js/qr-vendor.js"></script>
+    <script defer src="assets/js/qr-share-v41.js"></script>
+    <script defer src="assets/js/reader-share-unified-v45.js?v=77"></script>
+    <script defer src="assets/js/overlays-public-v48.js?v=77"></script>
+  <script defer src="assets/js/riwaq-bg.js?v=87"></script>
+<script defer src="assets/js/appearance.js?v=86"></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+/* إنشاء الحساب */
+/* Signup: original Riwaq palette; responsive and independent of legacy inputs. */
+#auth-dialog {
+  width: min(94vw, 640px);
+  max-height: min(90dvh, 900px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#auth-dialog .student-profile-fields[hidden],
+#auth-dialog #display-name-wrap[hidden] {
+  display: none !important;
+}
+#auth-dialog .student-profile-fields {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+#auth-dialog .signup-study-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#auth-dialog .student-profile-fields label {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+#auth-dialog .student-profile-fields select,
+#auth-dialog .student-profile-fields input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+#auth-dialog .signup-study-intro,
+#auth-dialog .signup-study-hint {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 13px;
+}
+#auth-dialog .auth-form {
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  #auth-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 18px 14px;
+  }
+  #auth-dialog .signup-study-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #auth-dialog .student-profile-fields {
+    padding: 12px;
+  }
+}
+
+/* الأحداث والجولة التعريفية */
+.rv46-events {
+  margin: 35px 0;
+  padding: 22px;
+  border: 1px solid rgba(150, 128, 255, 0.3);
+  border-radius: 24px;
+  background: linear-gradient(130deg, rgba(127, 106, 238, 0.08), transparent);
+}
+.rv46-events > h2 {
+  font-size: clamp(20px, 3vw, 26px);
+  margin: 0 0 15px;
+}
+.rv46-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.rv46-event-card {
+  overflow: hidden;
+  border-radius: 17px;
+  background: var(--card-bg, rgba(30, 42, 73, 0.9));
+  border: 1px solid rgba(147, 127, 230, 0.32);
+  box-shadow: 0 9px 23px #0a0d2133;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.rv46-event-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 33px #0a0d2144;
+}
+.rv46-event-card > img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+}
+.rv46-event-body {
+  padding: 17px;
+}
+.rv46-event-body h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+.rv46-event-body p {
+  white-space: pre-line;
+  line-height: 1.8;
+  opacity: 0.88;
+  overflow-wrap: anywhere;
+}
+.rv46-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rv46-link {
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: #7863d9;
+  color: white !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+.rv46-link.outline {
+  background: transparent;
+  border: 1px solid #9c8aea;
+}
+.rv46-link.secondary {
+  background: #384768;
+}
+.rv46-tour {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  z-index: 100010;
+  max-width: min(400px, calc(100vw - 32px));
+  width: 400px;
+  border-radius: 22px;
+  padding: 22px;
+  background: linear-gradient(145deg, #27214a, #142340);
+  border: 1px solid #8c7ff5;
+  color: #fff;
+  box-shadow: 0 22px 60px #0505128a;
+  animation: rv46enter 0.45s ease both;
+}
+.rv46-tour h2 {
+  font-size: 23px;
+  margin: 8px 0;
+}
+.rv46-tour p {
+  line-height: 1.8;
+}
+.rv46-tour-count {
+  color: #c9baff;
+}
+.rv46-tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rv46-tour button {
+  border: 1px solid #9f90fa;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #6556bd;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.rv46-tour [data-skip] {
+  background: transparent;
+}
+@keyframes rv46enter {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 600px) {
+  .rv46-events {
+    padding: 12px;
+    margin: 20px 0;
+  }
+  .rv46-tour {
+    inset: auto 10px 10px 10px;
+    max-width: none;
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv46-event-card {
+    transition: none;
+  }
+  .rv46-tour {
+    animation: none;
+  }
+}
+.rv46-cover {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.rv46-note-cover {
+  width: 68px;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}

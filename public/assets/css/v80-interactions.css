@@ -1,0 +1,40 @@
+/* عمليات الحساب: ثبات العرض وفصل الإعدادات عن الخروج. */
+#account-panel .account-panel-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  margin-block: 1rem .65rem;
+}
+#account-panel .account-panel-actions > :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin: 0;
+  text-align: center;
+  line-height: 1.4;
+}
+#account-panel .account-welcome { margin-block-end: .6rem; }
+
+/* صفوف الإجراءات التي تحتوي عدة أزرار. */
+:is(.panel-heading, .campus-actions, .form-actions, .settings-actions, .study-step-actions,
+    .tasks-editor-actions, .rv55-actions, .rv50-actions, .reader-actions, .row-actions,
+    .admin-welcome-actions, .rv59-permission-actions, .campus-tool-buttons) {
+  flex-wrap: wrap;
+  gap: .6rem .75rem;
+}
+:is(.campus-actions, .form-actions, .settings-actions, .study-step-actions, .tasks-editor-actions,
+    .rv55-actions, .rv50-actions, .admin-welcome-actions) > :is(a, button) {
+  min-block-size: 44px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+}
+.campus-page .campus-tab { min-block-size: 44px; }
+
+@media (max-width: 520px) {
+  :is(.settings-actions, .tasks-editor-actions, .admin-welcome-actions) > :is(a, button) {
+    flex: 1 1 8rem;
+  }
+}

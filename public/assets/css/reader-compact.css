@@ -1,0 +1,64 @@
+/* Riwaq v54 — compact and touch-friendly reading toolbar. */
+.reader-header {
+  min-height: 54px;
+  padding: 7px clamp(10px, 2vw, 22px);
+  gap: 10px;
+}
+.reader-title {
+  gap: 0;
+}
+.reader-title small {
+  font-size: 10px;
+}
+.reader-title strong {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.reader-actions,
+.reader-header {
+  align-items: center;
+}
+.reader-actions a,
+.reader-actions button,
+.reader-back {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  min-height: 34px;
+}
+.reader-alert {
+  padding: 5px 12px;
+  font-size: 11px;
+}
+@media (max-width: 650px) {
+  .reader-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 5px 9px;
+    padding: 6px 9px;
+  }
+  .reader-title {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .reader-back {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .reader-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .reader-actions a,
+  .reader-actions button {
+    padding: 5px 8px;
+    min-height: 32px;
+  }
+  .reader-alert {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+}

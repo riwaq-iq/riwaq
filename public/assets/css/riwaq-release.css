@@ -1,0 +1,118 @@
+/* شاشة المسار والترحيب */
+body.study-body { display: flex; flex-direction: column; }
+body.study-body > .study-card { width: min(100%, 690px); margin: auto; flex: none; }
+#study-form [data-study-restored][hidden], #study-retry[hidden], #image-pdf-download[hidden] { display: none; }
+#study-retry { min-height: 44px; }
+.study-access:not([hidden]), .study-card #study-complete:not([hidden]) {
+  animation: riwaq-card-in .34s ease-out both;
+}
+.study-card #study-complete:not([hidden]) .study-complete-icon {
+  animation: riwaq-arrival-mark .65s cubic-bezier(.18,.75,.24,1) both;
+}
+
+@keyframes riwaq-card-in { from { opacity: .25; transform: translateY(.55rem); } to { opacity: 1; transform: none; } }
+
+/* حركة فتح القائمة ودليل الصفحات */
+#tools-drawer[open] { animation: riwaq-drawer-in .35s cubic-bezier(.22,.72,.25,1) both; }
+#tools-drawer[open]::backdrop { animation: riwaq-backdrop-in .28s ease both; }
+[data-guide-arrival] main { animation: riwaq-card-in .28s ease-out both; }
+@keyframes riwaq-drawer-in { from { transform: translateX(-100%); opacity: .7; } to { transform: none; opacity: 1; } }
+@keyframes riwaq-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* شريط قارئ الملازم */
+.reader-header { position: relative; z-index: 2; }
+.reader-leading { display: flex; align-items: center; gap: .35rem; }
+.reader-leading .reader-back { display: inline-flex; align-items: center; min-height: 44px; }
+#campus-reader-status:empty { display: none; }
+@media (max-width: 700px) {
+  .reader-leading { grid-column: 2; grid-row: 1; }
+}
+
+/* منطقة رفع مشتركة تبقي منتقي الملفات الأصلي قابلًا للاستخدام */
+.riwaq-upload {
+  display: grid;
+  gap: .3rem;
+  padding: .55rem .7rem;
+  border: 1px dashed var(--line);
+  border-radius: .7rem;
+  max-width: 100%;
+  min-width: 0;
+}
+.riwaq-upload input[type=file] { max-width: 100%; min-width: 0; }
+.riwaq-upload [role=status] { color: var(--muted); overflow-wrap: anywhere; }
+.riwaq-upload[data-drop-active] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  animation: riwaq-card-in .18s ease-out both;
+}
+.riwaq-upload [role=status][data-invalid] { color: var(--danger, #ff777d); }
+
+@media (prefers-reduced-motion: reduce) {
+  .study-access:not([hidden]), .study-card #study-complete:not([hidden]),
+  .study-card #study-complete:not([hidden]) .study-complete-icon,
+  #tools-drawer[open], #tools-drawer[open]::backdrop,
+  [data-guide-arrival] main,
+  .riwaq-upload[data-drop-active] { animation: none; }
+}
+
+/* اختيار الطالب يتم خارج قائمة المشرفين. */
+.rv72-account-picker {
+  width: min(32rem, calc(100% - 1.4rem));
+  max-height: calc(100dvh - 1.4rem);
+  padding: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.rv72-account-picker h3 { margin: 0; }
+.rv72-account-picker::backdrop { background: #090e19a6; }
+.rv72-account-picker .form-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+.riwaq-upload-progress {
+  display: grid;
+  gap: .3rem;
+  min-inline-size: 0;
+  color: var(--muted);
+}
+.riwaq-upload-progress[hidden] { display: none; }
+.riwaq-upload-progress progress {
+  inline-size: 100%;
+  block-size: .55rem;
+  accent-color: var(--accent, #8b7cff);
+}
+
+.publication-audience-preview {
+  padding: .65rem .85rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: .65rem;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.weekly-room-conflicts {
+  flex-basis: 100%;
+  min-inline-size: 0;
+  padding: .75rem 1rem;
+  border: 1px solid var(--danger);
+  border-radius: .65rem;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+.weekly-room-conflicts strong { color: var(--danger); }
+.weekly-room-conflicts ul { margin-block: .4rem 0; padding-inline-start: 1.25rem; }
+
+.riwaq-upload-progress {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: .5rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--surface-2);
+}
+.riwaq-upload-progress progress { grid-column: 1 / -1; }
+.riwaq-upload-progress small { overflow-wrap: anywhere; }
+.riwaq-upload-percent { color: var(--text); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.riwaq-upload-progress[data-phase="done"] .riwaq-upload-percent { color: var(--accent-2); }
+.riwaq-upload-progress[data-phase="error"] { color: var(--danger); }

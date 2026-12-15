@@ -1,0 +1,31 @@
+/* رِواق | الخط الرسمي الموحد | غيّر القيمة التالية مستقبلًا لكل الصفحات */
+@import url('ibm-plex-local.css');
+:root {
+  --riwaq-font: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, sans-serif;
+}
+html,
+body,
+body.study-body,
+body.study-body *,
+.academic-shell,
+button,
+select,
+input,
+textarea {
+  font-family: var(--riwaq-font) !important;
+}
+/* حافظ على عرض سليم في الهواتف */
+.study-card,
+.academic-shell,
+.academic-block,
+.academic-record {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .study-card {
+    width: 100%;
+  }
+  .academic-record button {
+    flex: 0 1 auto;
+  }
+}

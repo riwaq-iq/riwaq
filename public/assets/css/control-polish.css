@@ -1,0 +1,52 @@
+/* Optional styling. Existing controls and icon fallbacks work without this file. */
+#rv60-bell .riwaq-original-bell,
+#tools-menu-open .riwaq-original-icon,
+.riwaq-download .riwaq-original-icon { display:none; }
+
+#rv60-bell .riwaq-polished-bell,
+.riwaq-download .riwaq-polished-icon { display:inline !important; }
+
+#tools-menu-open .riwaq-polished-menu {
+  display:grid !important;
+  grid-template-rows:repeat(3,2px);
+  gap:4px;
+  width:18px;
+}
+.riwaq-polished-menu i {
+  border-radius:2px;
+  background:currentColor;
+  transition:transform .18s ease,opacity .18s ease;
+}
+[aria-expanded="true"] .riwaq-polished-menu i:first-child { transform:translateY(6px) rotate(45deg); }
+[aria-expanded="true"] .riwaq-polished-menu i:nth-child(2) { opacity:0; }
+[aria-expanded="true"] .riwaq-polished-menu i:last-child { transform:translateY(-6px) rotate(-45deg); }
+
+#panel-campus .campus-button,
+#campus-bulk-form .campus-button,
+.rv59-permission-dialog .button,
+.campus-offline-prepare { min-height:44px; }
+
+:is(#campus-save,.rv59-editor-footer .button-primary,.campus-offline-prepare,.riwaq-download) {
+  transition:box-shadow .16s ease,transform .16s ease,border-color .16s ease;
+}
+:is(#campus-save,.rv59-editor-footer .button-primary,.campus-offline-prepare):enabled {
+  box-shadow:0 1px 0 #ffffff24 inset,0 3px 8px #00000018;
+}
+:is(#campus-save,.rv59-editor-footer .button-primary,.campus-offline-prepare,.riwaq-download):not(:disabled):active {
+  transform:translateY(1px) scale(.985);
+  box-shadow:0 2px 5px #00000025 inset;
+}
+
+:is(#rv60-bell,#tools-menu-open,.riwaq-download,#panel-campus button,.rv59-permission-dialog button):focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .riwaq-polished-menu i,
+  :is(#campus-save,.rv59-editor-footer .button-primary,.campus-offline-prepare,.riwaq-download) {
+    transition:none;
+  }
+  :is(#campus-save,.rv59-editor-footer .button-primary,.campus-offline-prepare,.riwaq-download):active {
+    transform:none;
+  }
+}

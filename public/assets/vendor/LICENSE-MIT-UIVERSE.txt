@@ -1,0 +1,43 @@
+MIT License
+
+Uiverse.io community components, with upstream authorship:
+
+Download button (plastic-parrot-32) and New Jelly Button (curvy-moose-86)
+Copyright (c) 2026 adamgiebl (Adam Giebl)
+https://uiverse.io/adamgiebl/plastic-parrot-32
+https://uiverse.io/adamgiebl/curvy-moose-86
+
+Hamburger (good-wolverine-51)
+Copyright (c) 2026 Cevorob
+https://uiverse.io/Cevorob/good-wolverine-51
+
+Notification bell (good-lizard-83)
+Copyright (c) 2026 dexter-st
+https://uiverse.io/dexter-st/good-lizard-83
+
+Form (chatty-firefox-25)
+Copyright (c) 2026 ammarsaa (Syed Ammar Ahmed)
+https://uiverse.io/ammarsaa/chatty-firefox-25/
+Upstream: https://uiverse.io/Yaya12085/short-turtle-53 and https://uiverse.io/micaelgomestavares/purple-cow-92
+
+Minimal input (breezy-wolverine-23)
+Copyright (c) 2026 Galahhad (Galahad)
+https://uiverse.io/Galahhad/breezy-wolverine-23/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

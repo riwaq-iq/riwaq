@@ -1,0 +1,54 @@
+/* رسم الكتاب في الواجهة الرئيسية */
+#home-hero .hero-book-art {
+  --book-paper-top: #fff;
+  --book-paper-end: #dfdefa;
+  --book-cover-top: #dcd2ff;
+  --book-cover-end: #9d91ee;
+  --book-binding: #7867df;
+  --book-edge: #cecaea;
+  --book-ink: #483e76;
+  --book-detail: #69d9cb;
+  display: grid;
+  place-items: center;
+  width: min(100%, 30rem);
+  height: auto;
+  min-height: 0;
+  margin: 0 auto;
+  aspect-ratio: 440 / 314;
+  overflow: visible;
+}
+
+:root[data-theme='light'] #home-hero .hero-book-art {
+  --book-paper-top: #fffefa;
+  --book-paper-end: #ede6d8;
+  --book-cover-top: #d6e4d8;
+  --book-cover-end: #99b7a7;
+  --book-binding: #24594e;
+  --book-edge: #c0cdbf;
+  --book-ink: #23473d;
+  --book-detail: #a46b38;
+}
+
+.hero-book { display: block; width: 100%; height: auto; }
+.hero-paper-top { stop-color: var(--book-paper-top); }
+.hero-paper-end { stop-color: var(--book-paper-end); }
+.hero-cover-top { stop-color: var(--book-cover-top); }
+.hero-cover-end { stop-color: var(--book-cover-end); }
+.hero-book-binding { fill: var(--book-binding); }
+.hero-book-pages { fill: var(--book-edge); }
+.hero-book-orbit { stroke: var(--line); stroke-width: 1.5; }
+.hero-book-shadow { fill: var(--book-binding); opacity: .12; }
+.hero-book-mark { fill: var(--book-binding); }
+.hero-book-fold { stroke: var(--book-binding); stroke-width: 2; opacity: .7; }
+
+.hero-book-lines, .hero-book-spark {
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.hero-book-lines { stroke: var(--book-ink); opacity: .35; }
+.hero-book-spark { stroke: var(--book-detail); }
+
+@media (max-width: 640px) {
+  #home-hero .hero-book-art { width: min(90%, 18rem); }
+}

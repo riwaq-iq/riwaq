@@ -1,0 +1,55 @@
+/* الصفحة الرئيسية، بالألوان التي يختارها الطالب من لوحة الخلفيات. */
+.home-page .topbar {display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
+.topbar .day-nav {display:flex;align-items:center;gap:.25rem;margin-inline-start:auto;justify-content:space-between}
+.day-nav :is(a,button) {color:var(--muted);font:inherit;font-weight:600;background:none;border:none;border-radius:.75rem;min-height:44px;padding:.5rem .8rem;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.day-nav :is(a,button):hover,.day-nav [aria-current] {background:var(--rq-active);color:var(--text)}
+.topbar .brand .brand-subtitle {display:block;color:var(--muted);font-size:.78rem;line-height:1.4}
+.home-page .topbar :is(#rv60-bell,#account-open) {background:transparent!important;border-color:transparent!important;box-shadow:none;backdrop-filter:none}
+#account-open .account-avatar {border-radius:50%}
+.day-chevron {width:.48rem;height:.48rem;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg);margin-inline:.35rem}
+#home-hero.day-hero {
+  display:flex;align-items:center;gap:clamp(1rem,4vw,3.75rem);position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(1.25rem,4vw,3.75rem);min-height:0;border:1px solid var(--glass-line);border-radius:1.6rem;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 23%,var(--surface)) 0%,var(--surface) 80%);
+  text-align:start;color:var(--text)
+}
+.day-hero::after {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(ellipse at 7% 120%,transparent 0 2.35rem,color-mix(in srgb,var(--accent) 22%,transparent) 2.38rem 2.44rem,transparent 2.48rem 3.45rem);mask-image:linear-gradient(90deg,#000,transparent 70%)}
+.day-panel {flex:1;min-width:0;max-width:55rem}
+.day-panel time {font-size:.94rem;color:var(--muted)}
+#day-greeting {font-size:clamp(2.25rem,4.8vw,4.25rem);line-height:1.4;margin:.25rem 0;overflow-wrap:anywhere;letter-spacing:normal;color:var(--text)}
+#day-wish {margin:0;font-size:1.1rem}
+.day-stats {display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:1rem 0}
+.day-stats div {display:inline-flex;align-items:baseline;gap:.4rem}
+.day-stats strong {font-size:1.4rem;font-variant-numeric:tabular-nums}
+.day-stats i {height:1rem;border-inline-start:1px solid var(--glass-line)}
+.day-stats span,.day-search-label {color:var(--muted)}
+#home-hero #home-search {padding:0;margin:1rem 0 0;display:grid;gap:.35rem;background:none;border:0}
+.day-search-label {display:flex;gap:.5rem 1rem;align-items:center;flex-wrap:wrap}
+.day-search-label h2 {font-size:1rem;margin:0}
+#home-search-form {display:flex;align-items:center;gap:.5rem;width:100%;min-width:0;padding:.4rem .7rem;border-radius:1rem}
+#home-search-form input[type=search] {flex:1;min-width:0;padding:.3rem}
+#home-search-form .home-search-submit {min-height:42px;padding:.2rem 1.1rem;font:inherit;border-radius:.7rem;cursor:pointer}
+.day-tasks:not([hidden]) {display:grid;align-content:start;gap:.65rem;flex:0 1 19rem;padding:1.3rem;background:var(--surface);border:1px solid var(--line);border-radius:1rem}
+.day-tasks h2 {font-size:1.15rem;margin:0}
+.day-tasks ul {margin:0;padding-inline-start:1.2rem;overflow-wrap:anywhere}
+.day-tasks li {padding-block:.25rem}
+.day-tasks a {color:var(--accent-2)}
+#day-library {width:min(34rem,calc(100% - 2rem));max-height:82dvh;padding:1.25rem;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:1rem;overflow:auto}
+#day-library h2 {margin:0}
+.day-filter {display:grid;gap:.3rem}
+.day-filter input,#day-note-list a {padding:.55rem .8rem;border-radius:.6rem;background:var(--surface-2);color:var(--text);border:1px solid var(--line);font:inherit}
+#day-note-list {display:grid;gap:.4rem;margin-top:.8rem}
+#day-note-list a {display:flex;align-items:center;gap:1rem;justify-content:space-between;text-decoration:none}
+#day-note-list small {color:var(--muted)}
+@media(max-width:850px){
+ .home-page .topbar {justify-content:space-between}
+ .topbar .day-nav {order:3;flex:0 0 100%;margin:0;border-top:1px solid var(--line);padding-top:.25rem}
+ .topbar .day-nav :is(a,button) {flex:1;justify-content:center;padding:.25rem;font-size:.9rem}
+ .home-page .topbar .top-actions {gap:.2rem}
+ #admin-shortcut {display:none}
+}
+@media(max-width:650px){
+ #home-hero.day-hero {flex-direction:column;align-items:stretch;border-radius:1.1rem}
+ .day-tasks:not([hidden]) {flex:auto}
+}
+@media(max-width:380px){.home-page .topbar {padding-inline:.5rem}.home-page .topbar .brand-mark{display:none}.day-stats {gap:.65rem}}

@@ -1,0 +1,249 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta content="noindex,nofollow" name="robots" />
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="#111a2c" name="theme-color" />
+    <title>مرحبًا بك | رواق</title>
+    <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+    <script defer="" src="config.js"></script>
+    <script defer src="assets/js/security.js?v=80"></script>
+    <script defer src="assets/js/supabase-client.js?v=80"></script>
+    <script defer src="assets/js/student-guide.js?v=77"></script>
+    <script defer src="assets/js/study-setup.js?v=86"></script>
+    <script defer="" src="assets/js/release-public-v43.js?v=77"></script>
+    <script src="assets/js/theme.js?v=77"></script>
+    <link href="assets/css/study-setup.css?v=86" rel="stylesheet" />
+    <link href="assets/css/typography.css?v=81" rel="stylesheet" />
+    <link href="assets/css/launch-polish.css?v=77" rel="stylesheet" />
+    <link href="assets/css/welcome.css?v=77" rel="stylesheet" />
+    <link href="assets/css/site-launch.css?v=77" rel="stylesheet" />
+    <link href="assets/css/release-ui.css?v=77" rel="stylesheet" />
+    <link href="assets/css/home-and-welcome.css?v=77" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
+    <link href="assets/css/riwaq-my-edits.css?v=77" rel="stylesheet" />
+    <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
+    <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
+    <script defer src="assets/js/student-welcome.js?v=86"></script>
+    <link rel="stylesheet" href="assets/css/uiverse-components.css?v=77" />
+    <link rel="stylesheet" href="assets/css/journey-v70.css?v=77" />
+    <link rel="stylesheet" href="assets/css/riwaq-release.css?v=77" />
+    <link rel="stylesheet" href="assets/css/layout-corrections.css?v=1" />
+    <link rel="stylesheet" href="assets/css/v80-interactions.css?v=80" />
+      <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+    <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+  <body class="study-body">
+    <div
+      aria-describedby="welcome-description"
+      aria-labelledby="welcome-title"
+      aria-modal="true"
+      class="riwaq-welcome"
+      hidden=""
+      id="riwaq-welcome"
+      role="dialog"
+    >
+      <div aria-hidden="true" class="welcome-glow welcome-glow-one"></div>
+      <div aria-hidden="true" class="welcome-glow welcome-glow-two"></div>
+        <fieldset class="welcome-theme-picker">
+          <legend class="welcome-theme-legend">مظهر رِواق</legend>
+          <label>
+            <input type="radio" name="welcome-theme" value="dark" checked />
+            <span><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#moon"></use></svg> ليلي</span>
+          </label>
+          <label>
+            <input type="radio" name="welcome-theme" value="light" />
+            <span><svg class="menu-icon" aria-hidden="true"><use href="icons/lucide.svg#sun"></use></svg> نهاري</span>
+          </label>
+        </fieldset>
+      <div class="riwaq-welcome-inner">
+        <div aria-hidden="true" class="welcome-illustration">
+          <div class="welcome-ring welcome-ring-one"></div>
+          <div class="welcome-ring welcome-ring-two"></div>
+          <span class="welcome-spark welcome-spark-a"> ✦ </span>
+          <span class="welcome-spark welcome-spark-b"> ✧ </span>
+          <svg
+            class="welcome-book"
+            fill="none"
+            viewBox="0 0 240 190"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient
+                gradientUnits="userSpaceOnUse"
+                id="welcomePage"
+                x1="50"
+                x2="185"
+                y1="44"
+                y2="155"
+              >
+                <stop stop-color="#FFFFFF"></stop>
+                <stop offset="1" stop-color="#D2D0FF"></stop>
+              </linearGradient>
+              <linearGradient
+                gradientUnits="userSpaceOnUse"
+                id="welcomeSecond"
+                x1="133"
+                x2="214"
+                y1="64"
+                y2="166"
+              >
+                <stop stop-color="#C0B5FF"></stop>
+                <stop offset="1" stop-color="#8275EA"></stop>
+              </linearGradient>
+            </defs>
+            <path
+              d="M120 55C91 41 61 37 34 48V151C62 143 92 147 120 164V55Z"
+              fill="url(#welcomePage)"
+              stroke="#EEEFFF"
+              stroke-width="2.5"
+            ></path>
+            <path
+              d="M120 55C151 40 181 37 208 49V151C178 142 148 147 120 164V55Z"
+              fill="url(#welcomeSecond)"
+              stroke="#E5DEFF"
+              stroke-width="2.5"
+            ></path>
+            <path d="M120 55V164" stroke="#8179D9" stroke-linecap="round" stroke-width="4"></path>
+            <path
+              d="M50 78C68 74 88 77 102 85M50 98C67 94 87 98 102 105M50 118C69 114 89 120 102 126"
+              stroke="#A5ABDA"
+              stroke-linecap="round"
+              stroke-width="4"
+            ></path>
+            <path
+              d="M139 82C155 77 175 76 192 79M139 102C155 97 175 96 192 99M139 122C155 117 174 116 192 119"
+              stroke="#EAE6FF"
+              stroke-linecap="round"
+              stroke-width="4"
+            ></path>
+          </svg>
+          <span class="welcome-book-shadow"> </span>
+        </div>
+        <div class="welcome-copy">
+          <span class="riwaq-welcome-eyebrow"> رواق </span>
+          <h2 id="welcome-title">
+            أهلًا بك في
+            <span> رِواق </span>
+          </h2>
+          <p id="welcome-description">
+            دراستك أوضح وأسهل. خصّص مسارك الجامعي، وخلي موادك وجداولك وملازمك كلها بمكان واحد.
+          </p>
+        </div>
+        <button class="welcome-primary" id="riwaq-welcome-start" type="button">
+          ابدأ الآن
+          <span aria-hidden="true"> ← </span>
+        </button>
+      </div>
+    </div>
+    <!-- محتوى الصفحة -->
+    <main class="study-card" id="study-setup-card">
+      <!-- رأس الصفحة -->
+      <header class="study-head">
+        <strong> رواق </strong>
+        <span> جامعة الشيخ الطوسي </span>
+      </header>
+      <div id="study-setup-fields">
+        <section class="study-access" id="study-access">
+          <div class="study-access-intro">
+            <span class="study-complete-icon" aria-hidden="true">
+              <svg class="menu-icon"><use href="icons/lucide.svg#book-open"></use></svg>
+            </span>
+            <h1 id="study-access-title" tabindex="-1">كيف تحب تبدأ؟</h1>
+            <p id="study-access-hint">اختر كيف تريد الدخول إلى رِواق.</p>
+          </div>
+          <div class="study-access-actions" id="study-access-actions">
+            <button class="study-save" id="study-login-tab" type="button">تسجيل الدخول</button>
+            <button class="study-save" id="study-signup-tab" type="button">إنشاء حساب</button>
+            <button class="study-link" id="study-guest" type="button">متابعة بدون تسجيل الدخول</button>
+          </div>
+          <!-- قالب الدخول قابل للتبديل. أبقِ معرّفات النموذج والحقول والأزرار. -->
+          <form data-access-design class="study-auth-form riwaq-ui ui-form" hidden id="study-auth-form">
+            <h2 id="study-auth-heading">تسجيل الدخول</h2>
+            <label class="ui-field">البريد الإلكتروني
+              <input autocomplete="email" id="study-email" required type="email" />
+            </label>
+            <label class="ui-field">كلمة المرور
+              <input autocomplete="current-password" id="study-password" required type="password" />
+            </label>
+            <button class="study-save ui-button" id="study-auth-submit" type="submit">تسجيل الدخول</button>
+            <button class="study-link" id="study-auth-cancel" type="button">العودة إلى خيارات الدخول</button>
+          </form>
+          <!-- نهاية قالب الدخول -->
+        </section>
+
+        <section id="study-wizard" hidden>
+          <header class="study-heading">
+            <h1 id="study-wizard-title" tabindex="-1">خلّينا نتعرف على دراستك</h1>
+          </header>
+          <ol class="study-steps" aria-label="خطوات التخصيص">
+            <li data-study-step="identity">اسمك</li>
+            <li data-study-step="track">مسارك الدراسي</li>
+            <li data-study-step="group">الدوام والمجموعة</li>
+          </ol>
+          <form class="riwaq-ui" id="study-form" novalidate>
+            <section class="study-step-pane" data-study-pane>
+              <h2 id="study-step-name" tabindex="-1">شنو اسمك؟</h2>
+              <label class="ui-field">الاسم
+                <input autocomplete="name" id="study-name" maxlength="70"
+                  placeholder="الاسم الذي تريد ظهوره" required />
+              </label>
+            </section>
+            <section class="study-step-pane" data-study-pane hidden>
+              <h2 tabindex="-1">مسارك الدراسي</h2>
+              <div class="study-grid">
+                <label class="ui-field">القسم الدراسي
+                  <select id="study-department" required><option value="">جارٍ تحميل الأقسام…</option></select>
+                </label>
+                <label class="ui-field">المرحلة الدراسية
+                  <select id="study-stage" disabled required><option value="">اختر القسم أولًا</option></select>
+                </label>
+              </div>
+            </section>
+            <section class="study-step-pane" data-study-pane hidden>
+              <h2 tabindex="-1">الدوام والمجموعة</h2>
+              <div class="study-grid">
+                <label class="ui-field">نوع الدراسة
+                  <select id="study-shift" required>
+                    <option value="" disabled>اختر الدوام</option>
+                    <option value="morning" selected>صباحي</option>
+                    <option value="evening">مسائي</option>
+                  </select>
+                </label>
+                <label class="ui-field">المجموعة الدراسية
+                  <select id="study-group" disabled required><option value="">اختر المرحلة والدوام أولًا</option></select>
+                </label>
+              </div>
+            </section>
+            <div class="study-step-actions">
+              <button class="study-link" id="study-back" type="button">السابق</button>
+              <button class="study-save ui-button" id="study-continue" type="submit">التالي</button>
+            </div>
+          </form>
+        </section>
+        <p aria-live="polite" id="study-message" role="status"></p>
+        <button class="study-link" id="study-retry" type="button" hidden>إعادة المحاولة</button>
+      </div>
+
+
+    </main>
+    <script defer="" src="assets/js/welcome.js?v=77"></script>
+      <script src="assets/js/riwaq-bg.js?v=87"></script>
+  <script defer src="assets/js/appearance.js?v=86"></script>
+<script defer src="assets/vendor/gsap/gsap.min.js?v=92"></script>
+<script defer src="assets/js/welcome-motion.js?v=92"></script>
+<script defer src="assets/js/password-meter.js?v=92"></script>
+</body>
+</html>

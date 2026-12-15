@@ -1,0 +1,104 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta content="noindex,nofollow" name="robots" />
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>المعاينة كطالب | رِواق</title>
+    <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+    <script defer="" src="config.js"></script>
+    <script defer src="assets/js/security.js?v=80"></script>
+    <script defer src="assets/js/supabase-client.js?v=80"></script>
+    <script defer src="assets/js/campus-data.js?v=90"></script>
+    <script defer src="assets/js/student-preview.js?v=81"></script>
+    <script defer="" src="assets/js/release-public-v43.js?v=77"></script>
+    <script src="assets/js/theme.js?v=77"></script>
+    <link href="assets/css/styles.css?v=77" rel="stylesheet" />
+    <link href="assets/css/typography.css?v=81" rel="stylesheet" />
+    <link href="assets/css/student-pages.css?v=77" rel="stylesheet" />
+    <link href="assets/css/site-launch.css?v=77" rel="stylesheet" />
+    <link href="assets/css/release-ui.css?v=77" rel="stylesheet" />
+    <link href="assets/css/student-preview.css?v=77" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
+    <link href="assets/css/riwaq-my-edits.css?v=77" rel="stylesheet" />
+    <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
+    <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
+    <script defer src="assets/js/student-welcome.js?v=86"></script>
+      <link rel="stylesheet" href="assets/css/riwaq-bg.css?v=86">
+    <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
+  <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
+<link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
+<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<link rel="stylesheet" href="assets/css/layout-v88.css">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+  <body>
+    <!-- محتوى الصفحة -->
+    <main class="v36-preview-page">
+      <!-- رأس الصفحة -->
+      <header>
+        <h1>معاينة الموقع كطالب</h1>
+        <p>
+          عاين صفحة الطالب بحسب القسم والمرحلة والدوام، مع مجموعة اختيارية، أو باستخدام التفضيلات
+          الدراسية لأحد الطلاب المسجلين.
+        </p>
+        <a class="button button-secondary" href="riwaq-control-8f2c.html"> العودة إلى الإدارة </a>
+      </header>
+      <div id="preview-gate" role="status">جارٍ التحقق من صلاحية الإدارة...</div>
+      <section hidden="" id="preview-content">
+        <label>ابحث عن طالب بالاسم <input id="preview-user-search" type="search" /></label>
+        <div class="v36-preview-fields">
+          <label>
+            المعاينة وفق تفضيلات طالب مسجل (اختياري)
+            <select id="preview-user">
+              <option value="">معاينة حسب اختياراتك أدناه</option>
+            </select>
+          </label>
+          <label>
+            القسم
+            <select id="preview-department"></select>
+          </label>
+          <label>
+            المرحلة
+            <select id="preview-stage"></select>
+          </label>
+          <label>
+            الدوام
+            <select id="preview-shift">
+              <option value="morning">صباحي</option>
+              <option value="evening">مسائي</option>
+            </select>
+          </label>
+          <label>
+            المجموعة (اختياري)
+            <select id="preview-group"></select>
+          </label>
+        </div>
+        <div
+          class="v54-preview-context"
+          id="preview-account-context"
+          aria-live="polite"
+          hidden
+        ></div>
+        <p class="v36-preview-note" id="preview-user-hint">
+          يعرض التفضيلات الدراسية المنشورة في ملف المستخدم فقط؛ لا يتم الدخول إلى حسابه ولا عرض
+          بياناته الخاصة.
+        </p>
+        <button class="button button-primary" id="preview-open">عرض واجهة الطالب</button>
+        <p class="v36-preview-note">
+          تعرض المعاينة المحتوى الدراسي والإعلانات المنشورة المطابقة للمسار المحدد. صلاحيات الإدارة
+          المعروضة للتوضيح، وتبقى ملفات الطالب الخاصة في ملفه.
+        </p>
+        <iframe id="preview-frame" loading="lazy" title="معاينة صفحة الطالب"> </iframe>
+      </section>
+    </main>
+      <script src="assets/js/riwaq-bg.js?v=87"></script>
+  <script defer src="assets/js/appearance.js?v=86"></script>
+</body>
+</html>

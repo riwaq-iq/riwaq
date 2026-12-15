@@ -1,0 +1,229 @@
+/* Riwaq v36 — keep original dark/purple palette. */
+.v29-profile-page {
+  max-width: 940px;
+  margin: auto;
+  padding: 20px clamp(14px, 3vw, 32px) 55px;
+}
+.v29-profile-page .v29-profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.v29-profile-page .v29-profile-card {
+  padding: clamp(16px, 3vw, 32px);
+}
+.v29-profile-page .profile-edit-form {
+  display: grid;
+  gap: 20px;
+}
+.v29-profile-page .profile-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.v36-profile-shortcuts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.profile-photo-control {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.profile-academic-link {
+  margin: 6px 0 !important;
+}
+.edit-dialog form {
+  display: grid;
+  gap: 17px !important;
+  max-height: 78dvh;
+  overflow: auto;
+}
+.edit-dialog .field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.edit-dialog .field-grid > label {
+  min-width: 0;
+}
+.edit-dialog .check-field {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-start;
+}
+.edit-dialog .check-field input {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+}
+.edit-dialog input[type='color'] {
+  height: 46px;
+  width: 100%;
+  padding: 4px;
+  cursor: pointer;
+}
+.v36-color-help {
+  display: block;
+  font-size: 12px;
+  color: var(--muted, #a9bad6);
+}
+.weekly-color-custom {
+  height: 37px;
+  width: 100%;
+  margin-top: 6px;
+}
+.academic-delete {
+  background: rgba(190, 65, 76, 0.14) !important;
+  color: #f3a6af !important;
+  border: 1px solid rgba(221, 113, 122, 0.33) !important;
+}
+@media (max-width: 620px) {
+  .v29-profile-page .profile-fields-grid,
+  .edit-dialog .field-grid {
+    grid-template-columns: 1fr;
+  }
+  .v29-profile-page .profile-edit-form {
+    gap: 15px;
+  }
+  .v29-profile-page .profile-photo-control {
+    align-items: flex-start;
+  }
+}
+.v36-preview-page,
+.v36-hub {
+  max-width: 1140px;
+  margin: 20px auto;
+  padding: 20px;
+  min-width: 0;
+}
+.v36-preview-page header,
+.v36-hub header {
+  margin-bottom: 22px;
+}
+.v36-preview-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.v36-preview-fields label {
+  display: grid;
+  gap: 7px;
+}
+.v36-preview-fields select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.v36-preview-note {
+  color: var(--muted, #b3c2dd);
+  font-size: 13px;
+}
+#preview-frame {
+  display: block;
+  width: 100%;
+  height: 760px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin-top: 16px;
+}
+.v36-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.v36-hub-card {
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  min-width: 0;
+}
+.v36-hub-card h2 {
+  margin: 0 0 14px;
+}
+.v36-hub-card textarea {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  margin: 10px 0;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 12px;
+}
+.v36-hub-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+}
+.v36-help details {
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  margin-bottom: 12px;
+}
+.v36-help summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.v36-help p {
+  margin: 12px 0 0;
+}
+@media (max-width: 800px) {
+  .v36-preview-fields,
+  .v36-hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 550px) {
+  .v36-preview-fields,
+  .v36-hub-grid {
+    grid-template-columns: 1fr;
+  }
+  .v36-preview-page,
+  .v36-hub {
+    padding: 13px;
+  }
+  #preview-frame {
+    height: 680px;
+  }
+}
+/* v37: student preview should emphasize the real homepage rather than oversized headings */
+.v36-preview-page header h1 {
+  font-size: clamp(24px, 3vw, 36px);
+}
+#preview-frame {
+  height: min(1000px, 78dvh);
+  min-height: 500px;
+}
+
+/* Riwaq v89: academic dashboard additions, preserving the existing hub layout. */
+#hub-attendance-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin:.75rem 0}
+#hub-attendance-summary .hub-stat{background:var(--surface-2,var(--surface));border:1px solid var(--line);border-radius:.8rem;padding:.65rem;text-align:center}
+#hub-attendance-summary strong{display:block;font-size:1.35rem}
+#hub-attendance-summary small{color:var(--muted)}
+#hub-attendance-subjects{display:grid;gap:.65rem;margin-top:.8rem}
+.hub-attendance-subject{display:grid;grid-template-columns:minmax(5rem,1fr) minmax(6rem,2fr) auto;align-items:center;gap:.65rem}
+.hub-attendance-track{height:.55rem;border-radius:99px;background:var(--line);overflow:hidden}
+.hub-attendance-track span{display:block;height:100%;background:var(--accent);border-radius:inherit}
+#hub-exam-countdown{font-weight:700;color:var(--accent)}
+#hub-exam-plan{display:grid;gap:.5rem;margin-top:.75rem}
+#hub-exam-plan label{display:flex;align-items:center;gap:.55rem}
+#hub-exam-plan input{width:1.1rem;height:1.1rem}
+@media(max-width:480px){#hub-attendance-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.hub-attendance-subject{grid-template-columns:1fr auto}.hub-attendance-track{grid-column:1/-1;grid-row:2}}

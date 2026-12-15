@@ -1,0 +1,18 @@
+# رِواق — ترويسات أمان للاستضافة (Netlify وCloudflare Pages تقرآن هذا الملف تلقائياً من مجلد النشر).
+# إن كانت استضافتك مختلفة (مثل GitHub Pages) فلن يُقرأ، وتضبط الترويسات من لوحة الاستضافة.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/sw.js
+  Cache-Control: no-cache
+
+/config.js
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex">
+  <title>بطاقتي الجامعية | رواق</title>
+  <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script><script defer src="config.js"></script>
+  <script defer src="assets/js/supabase-client.js"></script><script defer src="assets/js/qr-vendor.js"></script>
+  <script defer src="assets/js/student-card-v90.js"></script><script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/typography.css">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
+<link rel="stylesheet" href="assets/css/daylight.css?v=91">
+<link rel="stylesheet" href="assets/css/riwaq-bg.css?v=91">
+<link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=91">
+<link rel="stylesheet" href="assets/css/site-footer.css?v=91">
+<link rel="stylesheet" href="assets/css/site-header.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+</head>
+<body class="v90-page">
+  <main class="v90-shell" id="student-card">
+    <header class="v90-page-heading"><p>مساحتك في رواق</p><h1>بطاقتي الجامعية الرقمية</h1><span>رمز تحقق يعرض الحد الأدنى من بياناتك الدراسية فقط.</span></header>
+    <p id="student-card-status" class="v90-status" role="status" aria-live="polite">جارٍ تحميل البطاقة…</p>
+    <section id="student-card-login" class="v90-panel" hidden><p>سجّل الدخول حتى تصدر بطاقتك.</p><a class="v90-button" href="index.html">الانتقال إلى تسجيل الدخول</a></section>
+    <section id="student-card-content" class="v90-card" hidden>
+      <div class="v90-card-brand"><span class="v90-mark">ر</span><div><strong>جامعة الشيخ الطوسي</strong><small>رواق · البطاقة الجامعية الرقمية</small></div></div>
+      <div class="v90-card-body"><div><small>اسم الطالب</small><h2 id="student-card-name"></h2>
+        <dl><div><dt>القسم</dt><dd id="student-card-department"></dd></div><div><dt>المرحلة</dt><dd id="student-card-stage"></dd></div><div><dt>الدوام</dt><dd id="student-card-shift"></dd></div><div><dt>المجموعة</dt><dd id="student-card-group"></dd></div><div><dt>تاريخ الإصدار</dt><dd id="student-card-issued"></dd></div></dl>
+      </div><div class="v90-qr-wrap"><div id="student-card-qr"></div><small>امسح الرمز للتحقق</small></div></div>
+      <div class="v90-card-foot"><span>هذه بطاقة تحقق رقمية وليست بديلاً عن هوية الجامعة الرسمية.</span></div>
+    </section>
+    <div class="v90-actions"><button class="v90-button secondary" id="student-card-renew" type="button">تجديد رمز البطاقة</button><a class="v90-button ghost" href="account.html">العودة إلى حسابي</a></div>
+  </main>
+<script defer src="assets/js/theme.js?v=91"></script>
+<script defer src="assets/js/appearance.js?v=91"></script>
+<script defer src="assets/js/riwaq-bg.js?v=91"></script>
+</body>
+</html>

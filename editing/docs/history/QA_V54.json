@@ -1,0 +1,12 @@
+{
+  "pages": 22,
+  "js_files": 57,
+  "local_references": 314,
+  "errors": [],
+  "sql_policy_order_fixed": 15,
+  "limitations": [
+    "SQL not executed against PostgreSQL",
+    "Browser appearance not functionally verified",
+    "Supabase authorization not audited"
+  ]
+}

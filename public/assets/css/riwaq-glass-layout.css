@@ -1,0 +1,106 @@
+/* ==========================================================================
+   رِواق — طبقة الألوان والزجاج (v84)
+   ► لا تغيّر أحجام أو مسافات الموقع. تغيّر الألوان والزجاج فقط + الهيدر.
+   ► تُحمَّل بعد riwaq-bg.css.
+   ========================================================================== */
+
+/* ─── 1) ألوانك (ليلي) ─── #0E0B1D #2A1E4D #5A3B8C #8B7CC7 #C9C2E3 #3A3A52 */
+:root{
+  color-scheme:dark;
+  --bg:#0E0B1D; --surface:#1C1435; --surface-2:#2A1E4D; --surface-3:#3A3A52;
+  --text:#C9C2E3; --muted:#A79DD4; --line:rgba(139,124,199,.22);
+  --accent:#8B7CC7; --accent-2:#C9C2E3; --shadow:0 22px 70px rgba(0,0,0,.35);
+  /* زجاج */
+  --glass:rgba(42,30,77,.52); --glass-soft:rgba(139,124,199,.09); --glass-line:rgba(139,124,199,.24);
+  --rq-active:rgba(139,124,199,.26);
+  --rq-primary:linear-gradient(110deg,#8B7CC7,#C9C2E3); --rq-on-primary:#0E0B1D;
+  /* الخلفية المتحركة: القيم الافتراضية (تتغير من لوحة 🎨) */
+  --rq-bg-blur:14px; --rq-bg-opacity:.85; --rq-bg-tint:.25; --rq-tint-rgb:14 11 29;
+}
+/* ─── 2) ألوانك (نهاري) ─── #0F2A1D #375534 #6B9071 #AEC3B0 #E3EED4 */
+:root[data-theme='light']{
+  color-scheme:light;
+  --bg:#E3EED4; --surface:#F1F6E9; --surface-2:#E3EED4; --surface-3:#CBDAC3;
+  --text:#0F2A1D; --muted:#3D5E46; --line:rgba(55,85,52,.22);
+  --accent:#375534; --accent-2:#375534; --shadow:0 22px 70px rgba(15,42,29,.12);
+  --glass:rgba(241,246,233,.62); --glass-soft:rgba(55,85,52,.07); --glass-line:rgba(55,85,52,.22);
+  --rq-active:rgba(107,144,113,.28);
+  --rq-primary:linear-gradient(110deg,#375534,#375534); --rq-on-primary:#E3EED4;
+  --rq-tint-rgb:227 238 212;
+  --daylight-copper:#375534; --daylight-on-accent:#E3EED4;
+}
+body{background:var(--bg)!important}
+::selection{background:var(--accent);color:var(--rq-on-primary)}
+
+/* عنوان الصفحة المتدرّج بألوانك */
+.gradient-text{background-image:linear-gradient(100deg,var(--accent),var(--accent-2))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent}
+:root[data-theme='light'] .gradient-text{background:none!important;color:#375534!important;-webkit-text-fill-color:currentColor}
+
+/* ─── 3) الهيدر: بشكله الأصلي، مع مسافة من الأعلى ─── */
+.topbar{margin-top:14px!important;background:var(--glass)!important;border-color:var(--glass-line)!important}
+.topbar .brand strong{white-space:nowrap}
+.brand-mark{background:linear-gradient(140deg,var(--accent),var(--accent-2))!important;color:var(--rq-on-primary)!important}
+/* هيدر الصفحات الداخلية (مركز الدراسة والمهام): بعرض الشاشة وبنفس شكل الهيدر الرئيسي */
+body.campus-page,body.tasks-page{overflow-x:clip}
+.campus-top,.tasks-header{
+  inline-size:calc(100vw - 42px)!important;max-inline-size:none!important;
+  margin-inline:calc(50% - 50vw + 21px)!important;margin-top:14px;
+  padding-inline:clamp(14px,2vw,24px);
+  background:var(--glass)!important;border:1px solid var(--glass-line)!important;border-radius:24px;
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+
+/* ─── 4) الزجاج: ألوان فقط (بدون تغيير أحجام) ─── */
+.hero-copy,.home-section:not(.hero),.login-card,.v36-hub-card,.campus-section,.settings-nav,.settings-card,
+.schedule-group-picker,.campus-tabs,.study-card,.tasks-board,.panel,.admin-panel{
+  background:var(--glass)!important;border-color:var(--glass-line)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.search-box,.semester-tab,.group-choice,.schedule-public-card,.event-matrix-card,.v26-home-card,.rv46-grid>*,
+.home-study-shortcuts>*,.subject-card,.note-row,.admin-row{
+  background:var(--glass-soft)!important;border-color:var(--glass-line)!important}
+.view-btn.active,.semester-tab.active,.group-choice.active{background:var(--rq-active)!important;border-color:var(--accent)!important}
+
+/* ─── 5) الأزرار: ألوان فقط ─── */
+:is(.button,.button-secondary,.icon-button,.account-button,.settings-button,.campus-button,.ui-button,.text-button,.admin-link,.study-link,.view-btn){
+  background:var(--glass)!important;border-color:var(--glass-line)!important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+:is(.button,.button-secondary,.icon-button,.account-button,.settings-button,.campus-button,.ui-button,.text-button,.admin-link,.study-link,.view-btn):hover{
+  border-color:var(--accent)!important;box-shadow:0 0 0 4px rgba(139,124,199,.14)}
+:is(.button-primary,.study-save,.tasks-primary,.auth-submit,.home-search-submit),
+:is(.campus-button,.settings-button,.button,.ui-button,.admin-link,.study-link).primary{
+  background:var(--rq-primary)!important;color:var(--rq-on-primary)!important;border-color:transparent!important}
+:is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ─── 6) الخلفية: ضبابية وقوة وتعتيم (تتحكم بها من لوحة 🎨) ─── */
+#rq-aurora-gl,#rq-aurora-alt{position:fixed;inset:calc(var(--rq-bg-blur) * -2);z-index:0;pointer-events:none;overflow:hidden;
+  filter:blur(var(--rq-bg-blur));opacity:var(--rq-bg-opacity)!important}
+#rq-aurora-alt canvas,#rq-aurora-alt>div{inline-size:100%;block-size:100%}
+#rq-veil{display:block!important;position:fixed;inset:0;z-index:0;pointer-events:none;background:rgb(var(--rq-tint-rgb) / var(--rq-bg-tint))!important}
+
+/* ─── 7) الجوال: اسم الموقع يُقصّ بدل أن يلتف ─── */
+@media (max-width:760px){.topbar{margin-top:8px!important}}
+@media (max-width:520px){
+  .topbar .brand{min-inline-size:0}
+  .topbar .brand>span:not(.brand-mark){min-inline-size:0;overflow:hidden}
+  .topbar .brand strong{display:block;overflow:hidden;text-overflow:ellipsis}
+  .topbar .brand small{display:none}
+}
+
+/* ─── اختياري: توحيد أحجام الأزرار (مُعطَّل). احذف علامتي التعليق لتفعيله ───
+:is(.button,.button-secondary,.button-primary,.account-button,.settings-button,.campus-button,.ui-button,.study-save,.study-link,.tasks-primary){
+  min-block-size:44px;padding-inline:1.1rem;border-radius:14px;font-weight:700}
+.icon-button{inline-size:44px;min-inline-size:44px;min-block-size:44px}
+*/
+
+/* ─── 8) رسمة الكتاب في الصفحة الرئيسية: بألوانك ─── */
+.hero-book-spark{stroke:var(--accent-2)!important}
+:root[data-theme='light'] .hero-book-spark{stroke:#6B9071!important}
+:root[data-theme='light'] :is(.hero-book-binding,.hero-book-mark){fill:#375534!important}
+:root[data-theme='light'] .hero-book-fold{stroke:#6B9071!important}
+:root[data-theme='light'] .hero-book-lines{stroke:#6B9071!important}
+:root[data-theme='light'] .hero-book-shadow{fill:rgba(15,42,29,.18)!important}
+.tasks-percent,dd:has(.tasks-percent){color:var(--accent)!important}
+
+/* ─── 9) التذييل: بألوانك بدل الأزرق الداكن ─── */
+.site-footer{background:var(--surface-2)!important;border-color:var(--line)!important}
+.site-footer,.site-footer a,.site-footer-brand{color:var(--text)!important}
+.site-footer small{color:var(--muted)!important}
