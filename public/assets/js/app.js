@@ -15,6 +15,7 @@
     ],
     view = localStorage.getItem('riwaq-view') || 'grid',
     currentSubject = null,
+    showAllSubjects = false,
     db = null,
     toastTimer;
   const icons = ['ϟ', '∑', '▤', '⌘', '⌁', '▣', '⌂', '✦'];
@@ -266,7 +267,7 @@
     if (currentUser?.id !== user?.id) return;
     loadAccountFavorites(user?.id);
     $('#admin-shortcut').hidden = !isAdmin;
-    try { localStorage.setItem('riwaq-owner-hint', isAdmin ? '1' : '0'); if (!logged) { localStorage.setItem('riwaq-owner-only', '0'); localStorage.setItem('riwaq-teacher-hint', '0'); } } catch (_) {}
+    try { localStorage.setItem('riwaq-owner-hint', isAdmin ? '1' : '0'); window.dispatchEvent(new Event('riwaq:role')); if (!logged) { localStorage.setItem('riwaq-owner-only', '0'); localStorage.setItem('riwaq-teacher-hint', '0'); } } catch (_) {}
     $('#drawer-admin-link').hidden = !isAdmin;
     $('#account-panel-job-title').hidden = true;
     $('#account-panel-job-title').textContent = '';
@@ -872,13 +873,14 @@
       String(text || '')
         .toLocaleLowerCase('ar')
         .includes(q);
-    const filtered = subjects.filter(
+    const filteredAll = subjects.filter(
       (subject) =>
         (acrossCourses || subject.semester === semester) &&
         (!q ||
           matches(`${subject.name} ${subject.description || ''}`) ||
           (subject.notes || []).some((note) => matches(`${note.title} ${note.description || ''}`))),
     );
+    const filtered = (!q && !showAllSubjects) ? filteredAll.slice(0, 6) : filteredAll;
     const instant=$('#hero-results');
     instant.replaceChildren();
     instant.hidden=!q;
@@ -904,7 +906,7 @@
       : 'اختر المادة لعرض الملازم المتوفرة';
     $('#search-scope').hidden = !q;
     $('#semester-tabs').hidden = !courses.some((course) => course.is_visible !== false);
-    $('#subject-count').textContent = `${filtered.length} مواد`;
+    $('#subject-count').textContent = `${filteredAll.length} مواد`;
     $('#search-result-count').textContent = q ? `${filtered.length} مادة مطابقة` : '';
     $('#clear-search').hidden = !q;
     container.className = `subjects-grid ${view === 'list' ? 'list-view' : ''}`;
@@ -936,7 +938,17 @@
     });
     $('#empty-state').hidden = filtered.length > 0;
     container.hidden = filtered.length === 0;
+    const more = $('#subjects-more-wrap'), moreButton = $('#subjects-show-all');
+    if (more && moreButton) {
+      more.hidden = Boolean(q) || filteredAll.length <= 6;
+      moreButton.textContent = showAllSubjects ? 'عرض أقل' : `عرض الكل (${filteredAll.length})`;
+      moreButton.setAttribute('aria-expanded', String(showAllSubjects));
+    }
   }
+  $('#subjects-show-all')?.addEventListener('click', () => {
+    showAllSubjects = !showAllSubjects;
+    renderSubjects();
+  });
   function openSubject(id) {
     currentSubject = subjects.find((s) => s.id === id);
     if (!currentSubject) return;
@@ -1283,6 +1295,7 @@
     const b = e.target.closest('[data-semester]');
     if (!b) return;
     semester = Number(b.dataset.semester);
+    showAllSubjects = false;
     renderCourseTabs();
     renderSubjects();
   });

@@ -30,8 +30,19 @@
     };
     input.addEventListener('input', update); update();
   }
+  const isCreatePassword = (input) => {
+    if (input.autocomplete !== 'new-password') return false;
+    const form = input.closest('form');
+    const context = [form?.id, form?.getAttribute('data-mode'), form?.getAttribute('data-access-design'),
+      input.id, input.name, input.closest('[data-auth-mode]')?.getAttribute('data-auth-mode')]
+      .filter(Boolean).join(' ').toLowerCase();
+    // Explicitly exclude login contexts even if a stale autocomplete attribute remains.
+    if (/login|sign.?in|تسجيل.?الدخول/.test(context)) return false;
+    return true;
+  };
   const scan = () => document.querySelectorAll('input[type="password"]').forEach((i) => {
-    if (i.autocomplete === 'new-password') attach(i);
+    if (isCreatePassword(i)) attach(i);
+    else { const meter = i.parentElement?.querySelector(':scope + .rq-meter'); if (meter) meter.remove(); }
   });
   scan();
   // الحقول التي يبدّل autocomplete فيها حسب الوضع (تسجيل/دخول)

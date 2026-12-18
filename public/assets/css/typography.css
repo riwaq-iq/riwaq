@@ -1,7 +1,7 @@
 /* رِواق | الخط الرسمي الموحد | غيّر القيمة التالية مستقبلًا لكل الصفحات */
 @import url('ibm-plex-local.css');
 :root {
-  --riwaq-font: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, sans-serif;
+  --riwaq-font: var(--riwaq-font-family, 'IBM Plex Sans Arabic'), 'Noto Sans Arabic', Tahoma, sans-serif;
 }
 html,
 body,

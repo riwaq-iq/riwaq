@@ -311,7 +311,7 @@
     });
 
     // إظهار قسم واحد مع الاحتفاظ بروابطه المباشرة.
-    const sections = ['account', 'study', 'notifications', 'appearance'].filter((k) => document.getElementById(k)); // الحساب صار صفحة مستقلة
+    const sections = ['account', 'study', 'notifications', 'appearance'].filter((k) => document.getElementById(k)).filter((k) => !(k === 'study' && ['riwaq-owner-hint', 'riwaq-teacher-hint'].some((h) => { try { return localStorage.getItem(h) === '1'; } catch { return false; } }))); // الحساب صار صفحة مستقلة؛ والإدارة/التدريسيون بلا مسار دراسي
     function selectSection() {
       const selected = sections.includes(location.hash.slice(1))
         ? location.hash.slice(1)

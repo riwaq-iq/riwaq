@@ -12,7 +12,7 @@
 .rq-footer .site-footer-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
 
 /* ─── عناوين الصفحات: بطاقة زجاجية تفصلها عن الخلفية المتحركة ─── */
-:is(.campus-heading,.tasks-heading,.attend-heading,.course-heading,.staff-heading,.settings-header,.user-detail-head,.v90-page-heading,
+:is(.campus-heading,.course-empty,.tasks-heading,.attend-heading,.course-heading,.staff-heading,.settings-header,.user-detail-head,.v90-page-heading,
     main>header:first-child){
   background:var(--glass)!important;border:1px solid var(--glass-line)!important;border-radius:24px!important;
   padding:clamp(14px,2.4vw,24px)!important;margin-bottom:clamp(12px,2vw,20px);
@@ -26,38 +26,13 @@ body,body.home-page{overflow-x:clip!important;overflow-y:visible!important}
 .rq-has-chrome main{margin-top:clamp(10px,2vw,18px)}
 
 /* ─── رسائل الحالة والأزرار التي كانت بلا خلفية ─── */
-:is(.v26-sync-status,.course-status,.v90-status,main.staff-shell>p,main.attend>p,main.shell>p.note){
+:is(.v26-sync-status,.v90-status,main.staff-shell>p,main.attend>p,main.shell>p.note){
   background:var(--glass);border:1px solid var(--glass-line);border-radius:16px;padding:.7rem 1rem;
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .v90-button:not(.primary){background:var(--glass)!important;border:1px solid var(--glass-line)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .v36-preview-page>div{background:var(--glass);border:1px solid var(--glass-line);border-radius:20px;padding:1rem}
 
 /* ======================= v92 ======================= */
-/* ─── الفوتر: سطر واحد بنفس عرض الهيدر ─── */
-.site-footer{background:var(--glass)!important;border:1px solid var(--glass-line)!important;border-radius:22px;
-  margin:clamp(24px,5vw,56px) 21px 14px!important;padding:0 clamp(12px,2vw,22px)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);color:var(--text)}
-.site-footer .site-footer-inner{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px 18px;max-width:none!important;padding-block:10px!important;margin:0!important}
-.site-footer-brand{justify-self:start;display:inline-flex!important;align-items:center;gap:.65rem;min-height:44px;color:var(--text)!important;text-decoration:none}
-.site-footer-brand strong{display:block;line-height:1.2}
-.site-footer-brand small{display:block;color:var(--muted);font-size:.78rem}
-.site-footer-brand .brand-mark{flex:none}
-.site-footer .site-footer-credit{justify-self:center;margin:0!important;padding:0!important;text-align:center;font-size:.85rem;color:var(--muted)!important;white-space:nowrap}
-.site-footer-primary{justify-self:end;display:flex!important;flex-wrap:wrap;gap:8px!important}
-.site-footer .site-footer-primary a{display:inline-flex;align-items:center;min-height:40px;padding:.4rem .95rem;border:1px solid var(--glass-line);border-radius:12px;background:var(--glass-soft);color:var(--text)!important;font-size:.9rem;text-decoration:none;transition:border-color .2s,transform .2s}
-.site-footer .site-footer-primary a:hover{border-color:var(--accent);transform:translateY(-1px)}
-.site-footer .site-footer-inner.is-minimal{grid-template-columns:minmax(0,1fr) auto}
-.site-footer-inner.is-minimal .site-footer-credit{justify-self:end}
-.site-footer-more{grid-column:1/-1}
-@media(max-width:820px){
-  .site-footer{margin-inline:10px!important}
-  .site-footer .site-footer-inner{grid-template-columns:1fr;justify-items:center;text-align:center}
-  .site-footer-brand,.site-footer-primary,.site-footer .site-footer-credit{justify-self:center}
-  .site-footer-primary{justify-content:center}
-  .site-footer .site-footer-inner.is-minimal{grid-template-columns:1fr}
-  .site-footer-inner.is-minimal .site-footer-credit{justify-self:center}
-}
-
 /* ─── مفتاح الوضع الليلي/النهاري ─── */
 .rq-switch{display:inline-flex;align-items:center;gap:.75rem;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:.35rem .2rem;min-height:44px}
 .rq-switch-track{position:relative;inline-size:60px;block-size:30px;box-sizing:border-box;border-radius:999px;background:var(--glass-soft);border:1px solid var(--glass-line);display:inline-flex;align-items:center;justify-content:space-between;padding:0 7px;transition:background .25s,border-color .25s}
@@ -66,7 +41,7 @@ body,body.home-page{overflow-x:clip!important;overflow-y:visible!important}
 .rq-switch-knob{position:absolute;inset-block:3px;inline-size:22px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.35);inset-inline-start:3px;transition:inset-inline-start .28s cubic-bezier(.2,.9,.3,1.2)}
 .rq-switch[aria-checked="true"] .rq-switch-knob{inset-inline-start:calc(100% - 25px)}
 .rq-switch:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:12px}
-.rq-menu-theme{padding:.25rem 1rem .6rem;margin-bottom:.4rem;border-bottom:1px solid var(--glass-line)}
+.rq-menu-theme{padding:.25rem 1rem .6rem;margin-bottom:.4rem;}
 .welcome-theme-switch{display:flex;justify-content:center;position:relative;z-index:3;margin-block-end:.5rem}
 
 /* ─── الهيدر المبسّط (الزائر الجديد) ─── */
@@ -130,3 +105,61 @@ a.rq-contact-row:hover,.rq-contact-row:hover{border-color:var(--accent);transfor
 .detail-warning{color:var(--muted)!important}
 #detail-status,#detail-account-status,#detail-permission-status,#detail-activity-status{color:var(--muted)}
 .v90-form label{display:grid;gap:.3rem}
+
+
+/* ======================= v93 ======================= */
+/* ─── الهيدر على الشاشات الصغيرة: الصورة الرمزية تظهر دائماً، والسهم يختفي ─── */
+.topbar .account-avatar{display:inline-grid!important;place-items:center}
+@media(max-width:520px){.topbar .day-chevron{display:none!important}.topbar .account-button{padding-inline:.3rem}}
+
+/* ─── الأدوار: عناصر الطالب تُخفى للإدارة والتدريسيين (تتحكم بها site-chrome.js) ─── */
+.student-only[hidden],.teacher-only[hidden],.admin-only[hidden]{display:none!important}
+
+/* ─── مفتاح الوضع في الهيدر (حاسوب/لوحي)، وفي القائمة دائماً ─── */
+.rq-hsw{display:inline-flex;align-items:center}
+.rq-hsw .rq-switch{min-height:44px;padding:0}
+.rq-hsw .rq-switch-label{display:none}
+@media(max-width:700px){.rq-hsw{display:none}}
+#drawer-theme-toggle[hidden]{display:none!important}
+
+/* ─── الفوتر: شكله القديم (شريط بعرض الصفحة) لكن بسطر واحد ─── */
+.site-footer{margin:0!important;padding-inline:clamp(1rem,3vw,2.5rem)!important;border:0!important;border-block-start:1px solid var(--line)!important;border-radius:0!important;
+  background:var(--glass)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--text)}
+.site-footer .site-footer-inner{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.35rem clamp(.8rem,3vw,1.75rem);
+  max-width:var(--content-width,1180px)!important;margin-inline:auto!important;padding-block:.55rem max(.55rem,env(safe-area-inset-bottom))!important}
+.site-footer-brand{justify-self:start;display:inline-flex!important;align-items:center;gap:.6rem;min-height:44px;color:var(--text)!important;text-decoration:none}
+.site-footer-brand>span:last-child{display:grid;line-height:1.35}
+.site-footer-brand strong{font-size:.93rem}
+.site-footer-brand small{color:var(--muted)!important;font-size:.75rem}
+.site-footer-brand .brand-mark{flex:none}
+.site-footer .site-footer-credit{justify-self:center;margin:0!important;padding:0!important;text-align:center;font-size:.82rem;color:var(--muted)!important;white-space:nowrap}
+.site-footer-primary{justify-self:end;display:flex!important;flex-wrap:wrap;gap:.35rem .6rem!important}
+.site-footer .site-footer-primary a{display:inline-flex;align-items:center;min-height:36px;padding:.3rem .8rem;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text)!important;font-size:.86rem;text-decoration:none}
+.site-footer .site-footer-primary a:hover{border-color:var(--accent);text-decoration:none}
+.site-footer .site-footer-inner.is-minimal{grid-template-columns:minmax(0,1fr) auto}
+.site-footer-inner.is-minimal .site-footer-credit{justify-self:end}
+.site-footer-more{grid-column:1/-1}
+@media(max-width:820px){
+  .site-footer .site-footer-inner{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .site-footer-brand,.site-footer-primary,.site-footer .site-footer-credit{justify-self:center}
+  .site-footer-primary{justify-content:center}
+  .site-footer .site-footer-inner.is-minimal{grid-template-columns:1fr}
+  .site-footer-inner.is-minimal .site-footer-credit{justify-self:center}
+}
+/* الفوتر يلتصق بأسفل الشاشة في الصفحات القصيرة (بدون سكربت، يعمل على كل الأجهزة) */
+body.rq-has-footer{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;margin:0 !important}
+body.rq-has-footer>.site-footer{margin-top:auto!important;flex:none}
+
+/* ─── الجدول الدراسي: بدون «اختر مجموعتك» (المجموعة تُحدَّد عند التسجيل) ─── */
+.schedule-group-picker{display:none!important}
+
+/* ─── نافذة المادة: أزرار مرتبة ─── */
+.subject-dialog .dialog-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.subject-dialog .dialog-tools>:is(a,button){min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.subject-dialog .dialog-tools .dialog-search{flex:1 1 220px;min-width:0}
+.subject-dialog .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.subject-dialog #subject-resources,.subject-dialog #subject-notes{display:grid;gap:.6rem}
+.subject-dialog :is(.note-row,.resource-row) :is(a,button){min-height:40px}
+
+body.rq-has-footer>:is(main.v36-hub,main.v36-preview-page){width:100%}
+

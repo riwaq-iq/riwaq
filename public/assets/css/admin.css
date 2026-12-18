@@ -121,7 +121,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 25px;
+  margin-bottom: 10px;
 }
 .admin-welcome p {
   margin: 0;
@@ -355,7 +355,7 @@ textarea {
     grid-template-columns: 1fr;
   }
   .admin-welcome .button {
-    font-size: 11px;
+  
     padding: 9px;
   }
   .topbar {

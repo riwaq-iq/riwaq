@@ -28,11 +28,11 @@
     <script defer src="assets/js/academic-scope.js?v=77"></script>
     <script defer src="assets/js/campus-data.js?v=90"></script>
     <script defer src="assets/js/campus-home.js?v=77"></script>
-    <script defer="" src="assets/js/app.js?v=88"></script>
+    <script defer="" src="assets/js/app.js?v=93"></script>
     <link rel="stylesheet" href="assets/css/campus.css?v=77">
     <script defer src="assets/js/student-welcome.js?v=86"></script>
     <script defer src="assets/js/student-guide.js?v=77"></script>
-    <script defer="" src="assets/js/student.js?v=88"></script>
+    <script defer="" src="assets/js/student.js?v=94"></script>
     <script defer="" src="assets/js/study-account-sync.js?v=77"></script>
     <script defer="" src="assets/js/home-v40.js?v=85"></script>
     <script defer="" src="assets/js/release-public-v43.js?v=77"></script>
@@ -84,10 +84,12 @@
     <link rel="stylesheet" href="assets/css/day-home.css?v=85">
   <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
 <link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
-<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<script defer src="assets/js/site-chrome.js?v=93"></script><script defer src="assets/js/site-nav.js?v=90"></script>
 <link rel="stylesheet" href="assets/css/layout-v88.css">
   <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
-<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=93">
+<link rel="stylesheet" href="assets/css/riwaq-v94.css?v=94">
+<link rel="stylesheet" href="assets/css/v96-mobile-fixes.css?v=96">
 </head>
   <body class="home-page">
     <a class="riwaq-skip-link" href="#courses-section"> تجاوز إلى المواد الدراسية </a>
@@ -95,7 +97,7 @@
     <div class="ambient ambient-two"></div>
     <!-- الهيدر وحساب الطالب وجرس الإشعارات -->
     <header class="topbar">
-      <a aria-label="رواق - الرئيسية" class="brand" href="#home-hero">
+      <a aria-label="رواق - الرئيسية" class="brand" href="index.html">
         <span class="brand-mark">
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <path
@@ -108,7 +110,7 @@
         </span>
       </a>
       <nav class="day-nav" aria-label="التنقل الرئيسي">
-        <a href="#home-hero" aria-current="page">الرئيسية</a><a href="#courses-section">موادي</a>
+        <a href="index.html" aria-current="page">الرئيسية</a><a href="#courses-section">موادي</a>
         <button type="button" id="nav-notes" aria-haspopup="dialog">الملازم</button><a id="day-nav-schedule" href="study-campus.html#schedule">المحاضرات</a>
       </nav>
       <div class="top-actions">
@@ -234,7 +236,7 @@
         <div class="rv46-grid"></div>
       </section>
       <!-- اختصارات الدراسة فوق البحث -->
-      <nav class="home-study-shortcuts" aria-label="اختصارات الدراسة">
+      <nav class="home-study-shortcuts student-only" aria-label="اختصارات الدراسة">
         <a href="study-campus.html">
           <span class="home-shortcut-tile" aria-hidden="true"><svg class="menu-icon"><use href="icons/lucide.svg#book-open"></use></svg></span>
           <span><strong>مركز الدراسة</strong><small>المراجعة والمساهمات</small></span>
@@ -305,6 +307,9 @@
             <span class="loader"> </span>
             جارٍ تحميل المواد...
           </div>
+        </div>
+        <div class="form-actions" id="subjects-more-wrap" style="justify-content:center">
+          <button class="button button-secondary" id="subjects-show-all" type="button">عرض الكل</button>
         </div>
         <div class="empty-state" hidden="" id="empty-state">
           <div class="empty-icon">⌕</div>
@@ -415,10 +420,6 @@
             </div>
             <div class="student-event-list" id="student-weekly-events"></div>
           </div>
-          <details class="schedule-public-card" id="student-calendar" hidden>
-            <summary>التقويم الأكاديمي</summary>
-            <div class="student-event-list" id="student-calendar-rows"></div>
-          </details>
         </div>
       </section>
       <!-- سجل المشاهدة والمكتبة السريعة بعد الجدول الدراسي -->
@@ -461,7 +462,7 @@
         <nav class="site-footer-primary" aria-label="روابط التذييل">
           <a href="help.html">المساعدة</a>
           <a href="settings.html">الإعدادات</a>
-          <a id="footer-contact-link" href="help.html#contact" aria-haspopup="dialog">تواصل معنا</a>
+          <a id="footer-contact-link" href="help.html#contact">تواصل معنا</a>
         </nav>
         <details class="site-footer-more" id="campus-footer-more" hidden>
           <summary>روابط إضافية</summary>
@@ -856,8 +857,8 @@
           <span> ⌕ </span>
           <input id="note-search" placeholder="ابحث داخل ملازم المادة..." type="search" />
         </label>
-      </div>
-      <a class="button button-secondary" id="subject-work" href="course-work.html">واجبات المادة وبرامجها</a>
+        <a class="button button-secondary" id="subject-work" href="course-work.html">واجبات المادة وبرامجها</a>
+          </div>
       <section id="subject-resources" class="rv57-subject-resources" hidden>
         <h3>المصادر والأسئلة السابقة</h3>
         <div class="rv46-grid"></div>
@@ -899,5 +900,6 @@
   <script defer src="assets/js/appearance.js?v=86"></script>
 <script defer src="assets/js/site-hash-actions.js?v=92"></script>
 <script defer src="assets/js/password-meter.js?v=92"></script>
+<script defer src="assets/js/font-studio-v94.js?v=94"></script>
 </body>
 </html>

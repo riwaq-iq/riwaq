@@ -1,0 +1,46 @@
+/* Riwaq v94 — تحسينات الهاتف للقائمة الموحدة والبطاقة والتذييل */
+.rq-unified.topbar {
+  width: min(100% - 1.25rem, var(--content-width, 1180px));
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  .rq-unified.topbar { width: calc(100% - 1rem); min-height: 58px; padding-inline: .7rem; }
+  .rq-unified .brand { min-width: 0; }
+  .rq-unified .top-actions { gap: .35rem; }
+  .site-footer-inner { display:flex; flex-direction:column; align-items:stretch; gap:.4rem; }
+  .site-footer-brand { flex-basis:auto; min-height:40px; }
+  .site-footer-primary { display:flex; flex-wrap:wrap; gap:.1rem .75rem; }
+  .site-footer-primary a { min-height:40px; }
+  .v90-page .v90-shell { width:min(100% - 1rem, 760px); margin-inline:auto; }
+  .v90-page .v90-card { min-width:0; }
+}
+
+.riwaq-font-studio { margin-block:1.5rem; padding:1rem; border:1px solid var(--line); border-radius:1rem; background:var(--surface); }
+.riwaq-font-studio label { display:grid; gap:.45rem; max-width:420px; margin-block:.8rem; }
+.riwaq-font-preview { padding:1rem; margin-block:1rem; border:1px dashed var(--line); border-radius:.8rem; font-size:1.1rem; }
+
+
+/* v96: controls below the subjects grid stay outside cards with clear spacing. */
+#subjects-more-wrap {
+  box-sizing: border-box;
+  width: 100%;
+  margin-block: .75rem 1.25rem;
+  padding: .75rem 1rem .25rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#subjects-more-wrap[hidden] { display: none !important; }
+#subjects-show-all { margin-block: .25rem; }
+
+/* v96: prevent horizontal overflow and inconsistent alignment on narrow screens. */
+@media (max-width: 640px) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  .home-page main, .home-page section, .admin-body main, .study-body main { min-width: 0; }
+  .subjects-grid, .subjects-grid.list-view { grid-template-columns: minmax(0, 1fr); }
+  .subjects-grid > *, .subjects-grid.list-view > * { min-width: 0; max-width: 100%; }
+  .admin-body .admin-content, .admin-body .admin-panel, .admin-body .panel-heading { min-width: 0; }
+  .study-card { width: 100%; max-width: 420px; margin-inline: auto; }
+  .study-grid { grid-template-columns: minmax(0, 1fr); }
+}

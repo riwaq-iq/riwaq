@@ -353,7 +353,7 @@
       ['[data-announcement-edit]', 'legacy-announcements', 'update'],
       ['[data-announcement-delete]', 'legacy-announcements', 'delete'],
       ['#add-schedule-event', 'schedule', 'create'],
-      ['#add-exam-row, #save-exam-plan', 'exams', 'create'],
+      ['#add-exam-row, #save-exam-plan, #save-exam-draft', 'exams', 'create'],
       ['#delete-selected-events', 'schedule', 'delete'],
       ['[data-event-check]', 'schedule', 'delete'],
     ];
@@ -1093,30 +1093,64 @@
       '<option value="all">كل الفصول</option>' +
       courses.map((c) => `<option value="${c.id}">${esc(academicLabel(c.name))}</option>`).join('');
   }
-  function addExamRow() {
+  function addExamRow(source = null) {
     const host = $('#exam-plan-rows');
     if (!host) return;
     const tr = document.createElement('tr');
     const chosenCourse = $('#exam-plan-course')?.value || 'all';
-    const group = $('#exam-plan-group')?.value;
+    const group = $('#exam-plan-group')?.value || '';
     const examSubjects = scopeSubjects().filter(
-      (subject) =>
-        (chosenCourse === 'all' || String(subject.semester) === chosenCourse) &&
-        (!subject.group_code || subject.group_code === group),
+      (subject) => chosenCourse === 'all' || String(subject.semester) === chosenCourse,
     );
-
-    const opts =
-      '<option value="">اختر المادة</option>' +
-      examSubjects.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
-    tr.innerHTML = `<td><input type="date" class="exam-date" required></td><td><select class="exam-kind"><option value="exam">امتحان</option><option value="off">OFF</option></select></td><td><select class="exam-subject">${opts}</select></td><td><input type="time" class="exam-time" value="09:00"></td><td><input class="exam-note" maxlength="120" placeholder="ملاحظة اختيارية"></td><td><button type="button" class="small-action danger remove-exam-row">حذف</button></td>`;
+    const opts = '<option value="">اختر المادة</option>' +
+      examSubjects.map((subject) => `<option value="${esc(subject.id)}">${esc(subject.name)}</option>`).join('');
+    const groups = ['<option value="">كل المجموعات</option>', ...['A','B','C','D'].map((g) => `<option value="${g}" ${g === group ? 'selected' : ''}>المجموعة ${g}</option>`)].join('');
+    tr.innerHTML = `<td><input type="date" class="exam-date" required></td><td><select class="exam-kind"><option value="exam">امتحان</option><option value="off">OFF</option></select></td><td><select class="exam-subject">${opts}</select></td><td><select class="exam-row-group" aria-label="المجموعة المستهدفة">${groups}</select></td><td><input type="time" class="exam-time" value="09:00"></td><td><input class="exam-room" maxlength="80" placeholder="اسم القاعة"></td><td><input class="exam-note" maxlength="120" placeholder="ملاحظة اختيارية"></td><td><button type="button" class="small-action clone-exam-row">نسخ لمجموعة أخرى</button><button type="button" class="small-action danger remove-exam-row">حذف</button></td>`;
+    if (source) {
+      for (const field of ['exam-date','exam-kind','exam-subject','exam-time','exam-room','exam-note']) {
+        tr.querySelector('.' + field).value = source.querySelector('.' + field).value;
+      }
+      tr.querySelector('.exam-row-group').value = '';
+    }
     host.appendChild(tr);
-    tr.querySelector('.exam-kind').addEventListener('change', () => {
+    const syncKind = () => {
       const off = tr.querySelector('.exam-kind').value === 'off';
       tr.querySelector('.exam-subject').disabled = off;
       tr.querySelector('.exam-time').disabled = off;
-    });
+    };
+    tr.querySelector('.exam-kind').addEventListener('change', syncKind);
+    syncKind();
     tr.querySelector('.remove-exam-row').onclick = () => tr.remove();
+    tr.querySelector('.clone-exam-row').onclick = () => {
+      addExamRow(tr);
+      host.lastElementChild?.querySelector('.exam-row-group')?.focus();
+    };
   }
+  function addExamRowsForAllGroups() {
+    const host = $('#exam-plan-rows');
+    if (!host) return;
+    if (!host.querySelector('tr')) addExamRow();
+    const template = host.querySelector('tr');
+    if (!template) return;
+    const groups = ['A', 'B', 'C', 'D'];
+    for (const groupCode of groups) {
+      let row = [...host.querySelectorAll('tr')].find((tr) => tr.querySelector('.exam-row-group')?.value === groupCode);
+      if (!row) {
+        const unassigned = [...host.querySelectorAll('tr')].find((tr) => !tr.querySelector('.exam-row-group')?.value);
+        if (unassigned) {
+          row = unassigned;
+          row.querySelector('.exam-row-group').value = groupCode;
+        } else {
+          addExamRow(template);
+          row = host.lastElementChild;
+          if (row) row.querySelector('.exam-row-group').value = groupCode;
+        }
+      }
+    }
+    const message = $('#exam-plan-message');
+    if (message) message.textContent = 'تم تجهيز صف مستقل لكل مجموعة. عدّل وقت وقاعة كل مجموعة قبل الحفظ.';
+  }
+
   function readWeeklySlot(card, day, index) {
     const input = (name) => card.querySelector('.weekly-' + name);
     const kind = input('slot-kind').value;
@@ -1515,7 +1549,7 @@
       button.disabled = false;
     }
   }
-  async function saveExamPlan() {
+  async function saveExamPlan(publish = true) {
     const scope = window.RiwaqAdminScope?.get();
     if (!scope) {
       const e = $('#exam-plan-message');
@@ -1523,15 +1557,8 @@
       return;
     }
     const msg = $('#exam-plan-message'),
-      btn = $('#save-exam-plan');
+      btn = publish ? $('#save-exam-plan') : $('#save-exam-draft');
     const title = $('#exam-plan-title').value.trim() || 'جدول الامتحانات';
-    const group = $('#exam-plan-group')?.value || null;
-    if (
-      !supervisorAllows('schedule', 'create', { ...scope, group_code: group, event_type: 'exam' })
-    ) {
-      msg.textContent = 'اختر مجموعة ضمن صلاحية إضافة الامتحانات.';
-      return;
-    }
     const rows = [...document.querySelectorAll('#exam-plan-rows tr')];
     if (!rows.length) {
       msg.textContent = 'أضف يومًا واحدًا على الأقل.';
@@ -1551,6 +1578,12 @@
         return;
       }
       const time = kind === 'off' ? '12:00' : tr.querySelector('.exam-time').value;
+      const rowGroupValue = tr.querySelector('.exam-row-group')?.value ?? '';
+      const rowGroup = rowGroupValue === '' ? null : rowGroupValue;
+      if (!supervisorAllows('schedule', 'create', { ...scope, group_code: rowGroup, event_type: 'exam' })) {
+        msg.textContent = `لا تملك صلاحية إضافة امتحان للمجموعة ${rowGroup || 'كل المجموعات'}.`;
+        return;
+      }
       if (!time) {
         msg.textContent = 'حدد وقت كل امتحان.';
         return;
@@ -1558,19 +1591,19 @@
       const stamp = new Date(`${date}T${time}:00+03:00`);
       payload.push({
         ...scope,
-        academic_group_id: $('#exam-plan-group')?.value
-          ? window.RiwaqAdminScope?.groupId($('#exam-plan-group').value) || null
+        academic_group_id: rowGroup
+          ? window.RiwaqAdminScope?.groupId(rowGroup) || null
           : null,
         title: kind === 'off' ? 'OFF' : title,
         event_type: 'exam',
         subject_id: kind === 'off' ? null : subject,
         event_at: stamp.toISOString(),
-        location: '',
+        location: tr.querySelector('.exam-room')?.value.trim() || '',
         description: tr.querySelector('.exam-note').value.trim(),
-        group_code: $('#exam-plan-group')?.value || null,
-        is_visible: supervisorAllows('schedule', 'publish', {
-          ...scope, group_code: group, event_type: 'exam',
-        }),
+        group_code: rowGroup,
+        is_visible: Boolean(publish && supervisorAllows('schedule', 'publish', {
+          ...scope, group_code: rowGroup, event_type: 'exam',
+        })),
       });
     }
     btn.disabled = true;
@@ -1579,11 +1612,11 @@
       const { error } = await db.from('schedule_events').insert(payload);
       if (error) throw error;
       await loadAll();
-      msg.textContent = payload[0].is_visible
-        ? `تم نشر ${payload.length} أيام في جدول الامتحانات.`
-        : `تم حفظ ${payload.length} أيام مخفية في جدول الامتحانات.`;
+      msg.textContent = publish && payload.some((row) => row.is_visible)
+        ? `تم نشر ${payload.length} سجلات في جدول الامتحانات.`
+        : `تم حفظ ${payload.length} سجلات كمسودة مخفية عن الطلاب.`;
       $('#exam-plan-rows').innerHTML = '';
-      say('تم حفظ جدول الامتحانات.');
+      say(publish ? 'تم حفظ جدول الامتحانات.' : 'تم حفظ مسودة جدول الامتحانات.');
     } catch (e) {
       msg.textContent = errorText(e);
     } finally {
@@ -1619,7 +1652,12 @@
         row.event_type === scheduleKind && canSee('schedule', row),
     );
     const labels = { lecture: 'محاضرة', exam: 'امتحان', assignment: 'واجب', other: 'تنبيه' };
-    host.innerHTML = rows.length
+    if (scheduleKind === 'exam') {
+      host.innerHTML = rows.length ? `<div class="table-scroll"><table class="week-editor"><thead><tr><th>التاريخ</th><th>المادة</th><th>المجموعة</th><th>الوقت</th><th>القاعة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>${rows.map((x) => {
+        const dt = new Date(x.event_at);
+        return `<tr><td>${esc(dt.toLocaleDateString('en-GB'))}</td><td>${esc(x.subjects?.name || x.title || '—')}</td><td>${x.group_code ? 'المجموعة ' + esc(x.group_code) : 'كل المجموعات'}</td><td>${esc(dt.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'}))}</td><td>${esc(x.location || '—')}</td><td>${x.is_visible ? 'منشور' : 'مسودة'}</td><td><div class="row-actions"><button class="small-action" data-edit-event="${esc(x.id)}">تعديل</button><button class="small-action" data-toggle-event="${esc(x.id)}">${x.is_visible ? 'إخفاء' : 'نشر'}</button><button class="small-action danger" data-delete-event="${esc(x.id)}">حذف</button></div></td></tr>`;
+      }).join('')}</tbody></table></div>` : '<div class="admin-empty">لا توجد امتحانات محفوظة لهذا المسار.</div>';
+    } else host.innerHTML = rows.length
       ? rows
           .map(
             (x) =>
@@ -2409,6 +2447,8 @@
     for (let d = 0; d < 7; d++) addWeeklySlot(d);
   });
   $('#add-exam-row')?.addEventListener('click', addExamRow);
+  $('#add-exam-all-groups')?.addEventListener('click', addExamRowsForAllGroups);
+  $('#save-exam-draft')?.addEventListener('click', () => saveExamPlan(false));
   $('#exam-plan-course')?.addEventListener('change', () => {
     const host = $('#exam-plan-rows');
     if (host) {

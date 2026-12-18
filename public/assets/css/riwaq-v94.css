@@ -1,0 +1,26 @@
+/* رواق v94: تحسين عرض الامتحانات والتذييل على جميع المقاسات */
+/* Keep the footer in normal document flow, separated from the final content section. */
+.home-page main { position:relative; display:flow-root; padding-block-end:clamp(1.5rem,4vw,3rem); }
+.home-page .home-updates { position:relative; clear:both; margin-block:clamp(1.5rem,4vw,3rem) 0!important; }
+.home-page { position:relative!important; inset:auto!important; clear:both; display:block; width:100%; margin-block-start:clamp(1.75rem,4vw,3.5rem)!important; z-index:1; }
+.home-page .site-footer-inner { position:relative; }
+/* Exams are a first-class timetable, not a side-by-side calendar widget. */
+.schedule-public-section .schedule-events-panels { grid-template-columns:minmax(0,1fr)!important; align-items:start; }
+.schedule-public-section #student-exams-card,
+.schedule-public-section #student-lectures-card,
+.schedule-public-section #student-assignments-card,
+.schedule-public-section #student-calendar { grid-column:1/-1; width:100%; min-width:0; }
+#student-exam-events { display:grid; gap:.85rem; min-width:0; }
+.exam-view-switch { margin-block-end:.25rem; }
+.exam-matrix-wrap { width:100%; overflow-x:auto; overscroll-behavior-inline:contain; }
+.v26-exam-matrix { width:100%; min-width:680px; table-layout:auto; }
+.v26-exam-matrix th,.v26-exam-matrix td { vertical-align:middle; }
+.v26-exam-matrix .exam-date-cell { min-width:145px; white-space:normal; }
+.v26-exam-matrix .matrix-time { min-width:78px; white-space:nowrap; }
+.v26-exam-matrix .v26-event-subject { min-width:150px; }
+.v26-exam-matrix .v26-event-group { min-width:95px; white-space:nowrap; }
+@media(max-width:640px){
+  .v26-exam-matrix { min-width:640px; }
+  .schedule-public-section .schedule-events-panels { gap:12px; }
+  .home-page .site-footer { margin-block-start:1.5rem!important; }
+}

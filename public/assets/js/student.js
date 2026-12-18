@@ -17,8 +17,10 @@
   let slots = [],
     events = [],
     attachmentsMap = {},
-    group = String((linkedSchedule ? preference?.group_code : savedGroup) || preference?.group_code || '').toUpperCase(),
+    // المسار الأكاديمي هو المرجع الأول؛ لا نسمح لمجموعة قديمة محفوظة محلياً أن تتغلب عليه.
+    group = String(preference?.group_code || (linkedSchedule ? '' : savedGroup) || '').toUpperCase(),
     view = 'focused',
+    examView = 'focused',
     loading = null,
     loaded = false,
     loadError = '',
@@ -147,6 +149,23 @@
         .toUpperCase() === 'OFF'
     );
   }
+  function examViewButtons() {
+    return `<div class="v18-view-switch v26-view-switch exam-view-switch"><button type="button" data-exam-view="focused" class="${examView === 'focused' ? 'active' : ''}">امتحانات مجموعتي</button><button type="button" data-exam-view="all" class="${examView === 'all' ? 'active' : ''}">كل المجموعات</button></div>`;
+  }
+  function examTable(rows) {
+    if (!rows.length) return '<p class="schedule-empty">لا توجد امتحانات منشورة لهذا الاختيار.</p>';
+    const ordered = [...rows].sort((a,b) => new Date(a.event_at)-new Date(b.event_at));
+    let html = '<div class="riwaq-matrix-wrap v26-week-wrap exam-matrix-wrap"><table class="riwaq-week-matrix v26-exam-matrix"><thead><tr><th>التاريخ</th><th>الوقت</th><th>المادة</th><th>المجموعة</th><th>المكان / الملاحظة</th></tr></thead><tbody>';
+    for (const x of ordered) {
+      const dt = new Date(x.event_at);
+      const date = dt.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'numeric',year:'numeric',timeZone:'Asia/Baghdad'});
+      const time = isExamBreak(x) ? '—' : dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'});
+      const subject = isExamBreak(x) ? 'OFF' : x.subjects?.name || x.title || 'امتحان';
+      html += `<tr><th class="matrix-day exam-date-cell">${esc(date)}</th><td class="matrix-time" dir="ltr">${esc(time)}</td><td class="v26-event-subject"><strong>${esc(subject)}</strong>${x.description ? `<small>${esc(x.description)}</small>` : ''}${attachmentLinks(x.id)}</td><td class="v26-event-group">${esc(x.group_code || 'كل المجموعات')}</td><td>${esc(x.location || '—')}</td></tr>`;
+    }
+    return html + '</tbody></table></div>';
+  }
+
   function eventTable(rows, calendar = false) {
     if (!rows.length) return '';
     const ordered = [...rows].sort((a, b) => new Date(a.event_at) - new Date(b.event_at)),
@@ -238,20 +257,24 @@
   }
 
   function renderEvents() {
-    const rows = events.filter((x) => !x.group_code || x.group_code === group),
-      map = [
-        ['exam', '#student-exams-card', '#student-exam-events'],
-        ['lecture', '#student-lectures-card', '#student-lecture-events'],
-        ['assignment', '#student-assignments-card', '#student-weekly-events'],
-      ];
+    const allRelevant = events.filter((x) => !x.group_code || x.group_code === group),
+      rows = allRelevant,
+      examRows = events.filter((x) =>
+        (x.event_type === 'exam' || isExamBreak(x)) &&
+        new Date(x.event_at).getTime() >= Date.now() - 86400000 &&
+        (examView === 'all' || !x.group_code || x.group_code === group)
+      ),
+      examCard = $('#student-exams-card'),
+      examHost = $('#student-exam-events');
+    if (examCard) examCard.hidden = !examRows.length;
+    if (examHost) examHost.innerHTML = examViewButtons() + examTable(examRows);
+    const map = [
+      ['lecture', '#student-lectures-card', '#student-lecture-events'],
+      ['assignment', '#student-assignments-card', '#student-weekly-events'],
+    ];
     for (const [type, card, host] of map) {
-      const data = rows.filter(
-          (x) =>
-            (x.event_type === type || (type === 'exam' && isExamBreak(x))) &&
-            new Date(x.event_at).getTime() >= Date.now() - 86400000,
-        ),
-        c = $(card),
-        h = $(host);
+      const data = rows.filter((x) => x.event_type === type && new Date(x.event_at).getTime() >= Date.now() - 86400000),
+        c = $(card), h = $(host);
       if (c) c.hidden = !data.length;
       if (h) h.innerHTML = eventTable(data);
     }
@@ -553,7 +576,9 @@
       select.add(new Option('المجموعة ' + x.code, x.code));
     }
     const chosen =
-      groups.find((g) => g.code === group) || groups.find((g) => g.id === pref.group_id);
+      groups.find((g) => g.id === pref.group_id) ||
+      groups.find((g) => g.code === String(pref.group_code || '').toUpperCase()) ||
+      groups.find((g) => g.code === group);
     group = chosen?.code || (preview ? '' : groups[0].code);
     render();
   }
@@ -569,6 +594,8 @@
     render();
   }
   document.addEventListener('click', (e) => {
+    const examButton = e.target.closest('[data-exam-view]');
+    if (examButton) { examView = examButton.dataset.examView === 'all' ? 'all' : 'focused'; renderEvents(); return; }
     const g = e.target.closest('[data-v26-view]');
     if (g) {
       view = g.dataset.v26View;

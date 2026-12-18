@@ -29,6 +29,44 @@
   }
   const isOwnerHint = () => store.get('riwaq-owner-hint') === '1';
   const isOwnerOnly = () => store.get('riwaq-owner-only') === '1';
+  /* الدور: ضيف | طالب | تدريسي | إدارة. للواجهة فقط (الصلاحيات الفعلية تُفرض في قاعدة البيانات). */
+  const roleNow = () => !signedIn() ? 'guest' : isOwnerOnly() ? 'owner' : isOwnerHint() ? 'admin' : (store.get('riwaq-teacher-hint') === '1' ? 'teacher' : 'student');
+  function applyRole() {
+    const r = roleNow();
+    d.documentElement.dataset.rqRole = r;
+    d.querySelectorAll('.student-only').forEach((e) => { e.hidden = (r === 'admin' || r === 'teacher'); });
+    d.querySelectorAll('.teacher-only').forEach((e) => { e.hidden = r !== 'teacher' && r !== 'owner'; });
+    d.querySelectorAll('.admin-only').forEach((e) => { e.hidden = r !== 'admin' && r !== 'owner'; });
+    const adm = d.getElementById('rq-admin'); if (adm) adm.hidden = !isOwnerHint();
+  }
+  function tagStudentLinks() {
+    d.querySelectorAll('a[href^="study-campus.html"],a[href^="my-study.html"],a[href^="student-tools.html"],a[href="attendance.html"],a[href^="course-work.html"]').forEach((e) => e.classList.add('student-only'));
+    d.querySelectorAll('.home-page .day-nav > *:not(:first-child)').forEach((e) => { if (!e.classList.contains('teacher-only') && !e.classList.contains('admin-only')) e.classList.add('student-only'); });
+  }
+
+  /* عرض الأرقام الغربية 0-9 في واجهة الموقع بدل الأرقام الهندية. */
+  function normalizeVisibleDigits(node) {
+    if (!node) return;
+    const walker = d.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const text of nodes) {
+      if (/[٠-٩۰-۹]/.test(text.nodeValue)) {
+        text.nodeValue = text.nodeValue.replace(/[٠-٩۰-۹]/g, (ch) =>
+          String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(ch) % 10));
+      }
+    }
+  }
+  normalizeVisibleDigits(d.body);
+  new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === 'characterData') normalizeVisibleDigits(record.target.parentNode);
+      else record.addedNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) normalizeVisibleDigits(node.parentNode);
+        else if (node.nodeType === Node.ELEMENT_NODE) normalizeVisibleDigits(node);
+      });
+    }
+  }).observe(d.body, { subtree: true, childList: true, characterData: true });
 
   /* ---------- مفتاح الوضع الليلي/النهاري (مكوّن واحد يُستعمل في كل مكان) ---------- */
   const isDark = () => d.documentElement.dataset.theme !== 'light';
@@ -64,9 +102,11 @@
     return `<header class="topbar rq-unified rq-scroll-header" role="banner">
       ${brand}
       <nav class="day-nav" aria-label="التنقل الرئيسي">
-        <a href="index.html">الرئيسية</a><a href="index.html#courses-section">موادي</a><a href="index.html#notes">الملازم</a><a href="study-campus.html#schedule">المحاضرات</a>
+        <a href="index.html">الرئيسية</a><a class="student-only" href="index.html#courses-section">موادي</a><a class="student-only" href="index.html#notes">الملازم</a><a class="student-only" href="study-campus.html#schedule">المحاضرات</a>
+        <a class="teacher-only" hidden href="attendance.html?view=teacher">تسجيل الحضور</a><a class="admin-only" hidden href="staff.html">التدريسيون</a><a class="admin-only" hidden href="course-work-admin.html">متطلبات المواد</a>
       </nav>
       <div class="top-actions">
+        <span class="rq-hsw">${switchHTML()}</span>
         <a id="rq-bell" class="icon-button" href="index.html#notifications" aria-label="الإشعارات">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="${BELL}"/></svg>
         </a>
@@ -82,20 +122,22 @@
     </header>`;
   }
   function buildMenu() {
-    const items = minimal ? [['مركز المساعدة', 'help.html']] : [
-      ['مركز الدراسة', 'study-campus.html'], ['ملفي الأكاديمي', 'my-study.html'], ['مهامي الشخصية', 'student-tools.html'],
-      ['حضوري وغيابي', 'attendance.html'], ['واجباتي وبرامج المواد', 'course-work.html'],
-      ['حسابي', 'account.html'], ['الإعدادات', 'settings.html'], ['مركز المساعدة', 'help.html']
+    const items = minimal ? [['مركز المساعدة', 'help.html', '']] : [
+      ['مركز الدراسة', 'study-campus.html', 'student-only'], ['ملفي الأكاديمي', 'my-study.html', 'student-only'], ['مهامي الشخصية', 'student-tools.html', 'student-only'],
+      ['حضوري وغيابي', 'attendance.html', 'student-only'], ['واجباتي وبرامج المواد', 'course-work.html', 'student-only'],
+      ['تسجيل الحضور', 'attendance.html?view=teacher', 'teacher-only'],
+      ['التدريسيون وقوائم المجموعات', 'staff.html', 'admin-only'], ['متطلبات المواد', 'course-work-admin.html', 'admin-only'], ['لوحة الإدارة', 'riwaq-control-8f2c.html', 'admin-only'],
+      ['حسابي', 'account.html', ''], ['الإعدادات', 'settings.html', ''], ['مركز المساعدة', 'help.html', '']
     ];
-    if (!minimal && isOwnerOnly()) items.push(['سجل التحديثات (للمالك)', 'updates.html']);
-    if (!minimal && isOwnerHint()) items.push(['لوحة الإدارة', 'riwaq-control-8f2c.html']);
+    if (!minimal && isOwnerOnly()) items.push(['سجل التحديثات (للمالك)', 'updates.html', '']);
     const menu = d.createElement('dialog');
     menu.id = 'site-menu'; menu.setAttribute('aria-labelledby', 'site-menu-title');
     menu.innerHTML = '<header><h2 id="site-menu-title">قائمة رواق</h2><button type="button" aria-label="إغلاق القائمة">×</button></header><nav aria-label="التنقل في رواق"></nav>';
     const nav = menu.querySelector('nav');
     nav.insertAdjacentHTML('beforebegin', `<div class="rq-menu-theme">${switchHTML()}</div>`);
-    for (const [label, url] of items) {
+    for (const [label, url, cls] of items) {
       const a = d.createElement('a'); a.href = url; a.textContent = label;
+      if (cls) { a.className = cls; if (cls !== 'student-only') a.hidden = true; }
       if (a.pathname.split('/').pop() === page) a.setAttribute('aria-current', 'page');
       nav.append(a);
     }
@@ -132,7 +174,7 @@
         <nav class="site-footer-primary" aria-label="روابط التذييل">
           <a href="help.html">المساعدة</a>
           <a href="settings.html">الإعدادات</a>
-          <a id="footer-contact-link" href="help.html#contact" aria-haspopup="dialog">تواصل معنا</a>
+          <a id="footer-contact-link" href="help.html#contact">تواصل معنا</a>
         </nav>
       </div>`;
   }
@@ -196,11 +238,7 @@
     }));
     if (!contactDialog.open) contactDialog.showModal();
   }
-  d.addEventListener('click', (e) => {
-    const l = e.target.closest && e.target.closest('#footer-contact-link');
-    if (!l) return;
-    e.preventDefault(); openContact();
-  });
+
   // قسم «تواصل معنا» في صفحة المساعدة
   contactSettings().then((c) => {
     const box = d.getElementById('contact-links');
@@ -218,24 +256,23 @@
   const picker = d.querySelector('.welcome-theme-picker');
   if (picker) { picker.hidden = true; picker.insertAdjacentHTML('beforebegin', `<div class="welcome-theme-switch">${switchHTML()}</div>`); }
 
-  /* ---------- الفوتر يلتصق بأسفل الشاشة في الصفحات القصيرة ---------- */
-  (function fitFooter() {
-    const f = d.querySelector('.site-footer');
-    if (!f || NO_FOOTER.has(page)) return;
-    let busy = false;
-    const fit = () => {
-      busy = false;
-      f.style.marginTop = '';
-      const base = parseFloat(getComputedStyle(f).marginTop) || 0;
-      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-      const gap = vh - d.documentElement.scrollHeight;
-      if (gap > 0) f.style.marginTop = (base + gap) + 'px';
-    };
-    const sched = () => { if (!busy) { busy = true; requestAnimationFrame(fit); } };
-    window.addEventListener('load', () => { sched(); setTimeout(sched, 800); setTimeout(sched, 2000); });
-    window.addEventListener('resize', sched);
-    if ('ResizeObserver' in window) new ResizeObserver(sched).observe(d.body);
-  })();
+  /* ---------- مفتاح الوضع في كل هيدر + قائمة الرئيسية الجانبية ---------- */
+  d.querySelectorAll('.topbar .top-actions').forEach((ta) => {
+    if (!ta.querySelector('[data-theme-switch]')) ta.insertAdjacentHTML('afterbegin', `<span class="rq-hsw">${switchHTML()}</span>`);
+  });
+  const oldToggle = d.getElementById('drawer-theme-toggle');
+  if (oldToggle && !d.querySelector('#tools-drawer [data-theme-switch]')) {
+    oldToggle.insertAdjacentHTML('beforebegin', `<div class="rq-menu-theme">${switchHTML()}</div>`);
+    oldToggle.hidden = true;
+  }
+  const homeNav = d.querySelector('.home-page .day-nav');
+  if (homeNav && !homeNav.querySelector('.teacher-only')) {
+    homeNav.insertAdjacentHTML('beforeend', '<a class="teacher-only" hidden href="attendance.html?view=teacher">تسجيل الحضور</a><a class="admin-only" hidden href="staff.html">التدريسيون</a><a class="admin-only" hidden href="course-work-admin.html">متطلبات المواد</a>');
+  }
+  tagStudentLinks();
+  applyRole();
+  window.addEventListener('riwaq:role', applyRole);
+  window.addEventListener('storage', applyRole);
 
   /* ---------- إخفاء الهيدر عند النزول وإظهاره عند أقل سحبة للأعلى (يعمل مع التمرير السلس واللمس) ---------- */
   const headers = [...d.querySelectorAll('.home-page .topbar, .rq-scroll-header, .topbar.rq-unified')];

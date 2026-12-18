@@ -1,0 +1,26 @@
+/* رِواق كنترول على الهواتف والأجهزة اللوحية: كل الأقسام ظاهرة ومرتبة (يُحمَّل أخيراً في لوحة التحكم) */
+@media (max-width: 960px) {
+  .admin-body .admin-layout { display: block !important; }
+  .admin-body #admin-section-toggle {
+    display: flex !important; align-items: center; justify-content: space-between; inline-size: 100%;
+    min-block-size: 48px; margin-block: 8px; padding-inline: 1rem; border-radius: 14px;color: var(--text);background: var(--rq-active);
+  }
+  /* قائمة الأقسام: بلا ارتفاع محدود كي لا تُقصّ الأقسام الأخيرة، وعمودان للّمس السهل */
+  :root .admin-body .admin-layout .admin-sidebar {
+    position: static !important; inset: auto !important; max-block-size: none !important; block-size: auto !important;
+    overflow: visible !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important;
+  }
+  :root .admin-body #admin-section-toggle[aria-expanded="false"] + .admin-layout .admin-sidebar { display: none !important; }
+  .admin-sidebar :is(a, button) { min-block-size: 48px; white-space: normal; text-align: center; justify-content: center; }
+  .admin-main, .admin-layout > * { min-inline-size: 0; max-inline-size: 100%; }
+  .admin-panel { padding: 14px !important; border-radius: 20px !important; }
+  .admin-panel :is(form, .form-grid, .admin-form-grid, .panel-grid, .two-columns, .field-row, .admin-row) { grid-template-columns: minmax(0, 1fr) !important; }
+  .admin-panel :is(.admin-row, .row-actions, .form-actions, .actions, .toolbar, .admin-toolbar) { display: flex !important; flex-wrap: wrap; gap: 8px; }
+  .admin-panel :is(input, select, textarea) { inline-size: 100%; max-inline-size: 100%; min-inline-size: 0; min-block-size: 44px; font-size: 16px; }
+  .admin-panel :is(button, .button) { min-block-size: 44px; }
+  .admin-panel table { display: block; max-inline-size: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .admin-panel :is(.table-wrap, .table-scroll, .data-table) { overflow-x: auto; -webkit-overflow-scrolling: touch; max-inline-size: 100%; }
+  .admin-panel * { overflow-wrap: anywhere; }
+  dialog { max-inline-size: calc(100vw - 16px); max-block-size: calc(100dvh - 16px); overflow: auto; }
+  .form-actions {margin-top: 10px;}
+}

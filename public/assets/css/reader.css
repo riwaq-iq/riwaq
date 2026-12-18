@@ -203,3 +203,8 @@ body.reader-body {
     min-height: 0;
   }
 }
+
+/* v93 touch: المعاينة تستقبل اللمس والتمرير والتكبير */
+.reader-main{touch-action:pan-x pan-y pinch-zoom}
+.reader-main iframe,.reader-main embed,.reader-main object{pointer-events:auto!important;touch-action:auto;-webkit-overflow-scrolling:touch}
+#rq-aurora-gl,#rq-aurora-alt,#rq-veil,#rq-aurora{pointer-events:none!important}

@@ -7,7 +7,7 @@ body.study-body {
   margin: 0;
   min-height: 100dvh;
   font-family: var(--riwaq-font, 'IBM Plex Sans Arabic', Tahoma, sans-serif);
-  padding: clamp(12px, 3vw, 28px);
+
 }
 .study-card {
   max-width: 690px;

@@ -37,7 +37,7 @@ html {
   scroll-behavior: smooth;
 }
 body {
-  margin: 0;
+  margin: 0 !important;
   background: var(--bg);
   color: var(--text);
   font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
@@ -2106,9 +2106,9 @@ input {
 }
 .v18-group-tabs button.active,
 .v18-view-switch button.active {
-  background: #7865e8;
-  color: #fff;
-  border-color: #7865e8;
+  background: #8b7cc7;
+  color: #000000;
+
 }
 .v18-focused {
   min-width: 520px;

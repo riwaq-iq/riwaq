@@ -127,7 +127,7 @@
         target = new URL(page, home);
         for (const [key, value] of requested.searchParams) {
           if (
-            !['preview', 'return', 'code', 'error', 'access_token', 'refresh_token'].includes(key)
+            !['preview', 'return', 'code', 'error', 'change', 'access_token', 'refresh_token'].includes(key)
           )
             target.searchParams.append(key, value);
         }
@@ -503,7 +503,7 @@
   $('study-form').addEventListener('input', () => { edited = true; });
   $('study-form').addEventListener('change', () => { edited = true; });
   const params = new URLSearchParams(location.search);
-  const edit = Boolean(initialPrefs && !params.has('signin') && !params.has('return'));
+  const edit = params.has('change') || Boolean(initialPrefs && !params.has('signin') && !params.has('return'));
   if (edit) openWizard(false);
   async function initialize() {
     const user = await accountReady;

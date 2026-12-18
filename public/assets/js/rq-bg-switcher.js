@@ -60,6 +60,44 @@
   }
   syncSettings();
 
+  /* الخلفية المنشورة للجميع: يحفظها المالك من اللوحة في إعدادات الموقع، فيقرؤها كل زائر ويطبّقها تلقائياً. */
+  const BG_CACHE = 'riwaq-site-bg-cache';
+  function applyPublished(bg) {
+    if (!bg || !bg.version) return;
+    const pageName = (location.pathname.split('/').pop() || 'index.html');
+    const pageBg = bg.pages?.[pageName];
+    const chosen = pageBg || bg;
+    const seedKey = pageBg ? 'rq-bg-page-seed-' + pageName : 'rq-bg-seed';
+    if (read(seedKey) === String(chosen.version)) return;
+    const prefix = pageBg ? pageKey : 'rq-bg-';
+    ['dark', 'light'].forEach((theme) => {
+      if (Number.isInteger(chosen[theme]) && chosen[theme] >= 0) save(prefix + theme, chosen[theme]);
+    });
+    Object.keys(controls).forEach((key) => {
+      if (typeof chosen[key] === 'number') save(prefix + key, chosen[key]);
+    });
+    if (pageBg) save(pageKey + 'enabled', '1');
+    save(seedKey, chosen.version);
+    syncSettings();
+    loadLibrary().then((lib) => lib?.apply?.()).catch(() => {});
+  }
+  async function syncPublishedBackground() {
+    try { const c = JSON.parse(read(BG_CACHE) || 'null'); if (c && Date.now() - c.t < 3e4) { applyPublished(c.v); return; } } catch {}
+    const cfg = window.PORTAL_CONFIG || {};
+    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return;
+    try {
+      const r = await fetch(cfg.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/site_settings?select=settings&id=eq.1',
+        { headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY } });
+      if (!r.ok) return;
+      const bg = (await r.json())[0]?.settings?.bg || null;
+      save(BG_CACHE, JSON.stringify({ t: Date.now(), v: bg }));
+      applyPublished(bg);
+    } catch {}
+  }
+  syncPublishedBackground();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPublishedBackground(); });
+  window.addEventListener('focus', syncPublishedBackground);
+
   function asset(path) {
     const url = new URL('../' + path, script);
     url.search = script.search;
@@ -185,6 +223,8 @@
               min="${control.min}" max="${control.max}" step="${control.step}">
           </label>`).join('')}
         <button type="button" id="rqs-defaults">استعادة إعدادات الخلفية</button>
+        <button type="button" id="rqs-publish">نشر هذه الخلفية لكل المستخدمين</button>
+        <button type="button" id="rqs-publish-page">نشر إعدادات هذه الصفحة فقط</button>
         <button type="button" id="rqs-export">نسخ كإعداد رسمي للموقع</button>
         <p id="rqs-motion-note" hidden>الحركة متوقفة وفق إعداد تقليل الحركة على جهازك. نحفظ اختيارك لاستخدامه عند تفعيلها.</p>
         <label for="rqs-search">البحث عن خلفية</label>
@@ -240,6 +280,52 @@
       Object.keys(controls).forEach((key) => save(activeKey(key), null));
       syncSettings();
       fillSettings();
+    });
+    panel.querySelector('#rqs-publish').addEventListener('click', async (event) => {
+      const btn = event.currentTarget;
+      const idx = (t) => { const i = Number(read('rq-bg-' + t)); return Number.isInteger(i) && read('rq-bg-' + t) !== null && i >= 0 ? i : null; };
+      if (!confirm('ستظهر هذه الخلفية (الليلي والنهاري) وإعداداتها لكل مستخدمي الموقع. متابعة؟')) return;
+      btn.disabled = true; btn.textContent = 'جارٍ النشر…';
+      try {
+        const db = window.RiwaqDb?.get();
+        if (!db) throw new Error('db');
+        const cur = await db.from('site_settings').select('settings').eq('id', 1).maybeSingle();
+        const bg = { version: Date.now(), dark: idx('dark'), light: idx('light') };
+        Object.keys(controls).forEach((k) => { const v = read('rq-bg-' + k); bg[k] = v === null ? null : Number(v); });
+        const { error } = await db.from('site_settings').upsert({ id: 1, settings: { ...(cur.data?.settings || {}), bg }, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        save(BG_CACHE, null); save('rq-bg-seed', bg.version);
+        btn.textContent = 'تم النشر للجميع ✓';
+      } catch { btn.textContent = 'تعذّر النشر (تحقق من صلاحيتك والاتصال)'; }
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'نشر هذه الخلفية لكل المستخدمين'; }, 3500);
+    });
+    panel.querySelector('#rqs-publish-page').addEventListener('click', async (event) => {
+      const btn = event.currentTarget;
+      if (!confirm('سيُطبّق هذا التخصيص على هذه الصفحة فقط لدى جميع المستخدمين. متابعة؟')) return;
+      btn.disabled = true; btn.textContent = 'جارٍ النشر…';
+      try {
+        const db = window.RiwaqDb?.get();
+        if (!db) throw new Error('db');
+        const current = await db.from('site_settings').select('settings').eq('id', 1).maybeSingle();
+        if (current.error) throw current.error;
+        const settings = current.data?.settings || {};
+        const pages = { ...(settings.bg?.pages || {}) };
+        const pageName = location.pathname.split('/').pop() || 'index.html';
+        const pageBg = { version: Date.now(), dark: window.RQ_BG?.saved('dark') ?? null, light: window.RQ_BG?.saved('light') ?? null };
+        Object.keys(controls).forEach((key) => { pageBg[key] = setting(key); });
+        pages[pageName] = pageBg;
+        const bg = { ...(settings.bg || {}), version: settings.bg?.version || 0, pages };
+        const { error } = await db.from('site_settings').upsert({
+          id: 1, settings: { ...settings, bg }, updated_at: new Date().toISOString()
+        });
+        if (error) throw error;
+        save(BG_CACHE, null);
+        btn.textContent = 'تم نشر إعدادات هذه الصفحة ✓';
+      } catch (error) {
+        btn.textContent = 'تعذّر النشر (تحقق من الصلاحية والاتصال)';
+      } finally {
+        setTimeout(() => { btn.disabled = false; btn.textContent = 'نشر إعدادات هذه الصفحة فقط'; }, 3500);
+      }
     });
     panel.querySelector('#rqs-export').addEventListener('click', async (event) => {
       const idx = (theme) => { const i = window.RQ_BG?.saved(theme); return Number.isInteger(i) && i >= 0 ? i : null; };

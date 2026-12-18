@@ -13,7 +13,7 @@
     <script defer src="assets/js/security.js?v=80"></script>
     <script defer src="assets/js/supabase-client.js?v=80"></script>
     <script defer src="assets/js/student-guide.js?v=77"></script>
-    <script defer src="assets/js/study-setup.js?v=86"></script>
+    <script defer src="assets/js/study-setup.js?v=93"></script>
     <script defer="" src="assets/js/release-public-v43.js?v=77"></script>
     <script src="assets/js/theme.js?v=77"></script>
     <link href="assets/css/study-setup.css?v=86" rel="stylesheet" />
@@ -38,12 +38,13 @@
     <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
   <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
 <link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
-<script defer src="assets/js/site-chrome.js?v=92"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<script defer src="assets/js/site-chrome.js?v=93"></script><script defer src="assets/js/site-nav.js?v=90"></script>
 <link rel="stylesheet" href="assets/css/layout-v88.css">
   <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
 <link rel="stylesheet" href="assets/css/site-footer.css?v=91">
-<link rel="stylesheet" href="assets/css/site-header.css?v=92">
-<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=92">
+<link rel="stylesheet" href="assets/css/site-header.css?v=93">
+<link rel="stylesheet" href="assets/css/riwaq-v91.css?v=93">
+<link rel="stylesheet" href="assets/css/v96-mobile-fixes.css?v=96">
 </head>
   <body class="study-body">
     <div
@@ -150,11 +151,6 @@
     </div>
     <!-- محتوى الصفحة -->
     <main class="study-card" id="study-setup-card">
-      <!-- رأس الصفحة -->
-      <header class="study-head">
-        <strong> رواق </strong>
-        <span> جامعة الشيخ الطوسي </span>
-      </header>
       <div id="study-setup-fields">
         <section class="study-access" id="study-access">
           <div class="study-access-intro">
@@ -245,5 +241,28 @@
 <script defer src="assets/vendor/gsap/gsap.min.js?v=92"></script>
 <script defer src="assets/js/welcome-motion.js?v=92"></script>
 <script defer src="assets/js/password-meter.js?v=92"></script>
+<script defer src="assets/js/font-studio-v94.js?v=94"></script>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <a class="site-footer-brand" href="./" aria-label="رواق - الرئيسية">
+          <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"></path></svg></span>
+          <span>
+            <strong>رواق</strong>
+            <small id="footer-tagline">مرجعك الدراسي، مرتب وبسيط.</small>
+          </span>
+        </a>
+        <p class="site-footer-credit">تم تطوير الموقع بواسطة جعفر</p>
+        <nav class="site-footer-primary" aria-label="روابط التذييل">
+          <a href="help.html">المساعدة</a>
+          <a href="settings.html">الإعدادات</a>
+          <a id="footer-contact-link" href="help.html#contact">تواصل معنا</a>
+        </nav>
+        <details class="site-footer-more" id="campus-footer-more" hidden>
+          <summary>روابط إضافية</summary>
+          <nav id="campus-footer-study" aria-label="روابط دراسية إضافية"></nav>
+          <nav id="campus-footer-help" aria-label="روابط مساعدة إضافية"></nav>
+        </details>
+      </div>
+    </footer>
 </body>
 </html>
