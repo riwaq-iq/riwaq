@@ -97,7 +97,7 @@
         const date = when.toLocaleDateString('ar-IQ', {
           weekday: 'long',
           year: 'numeric',
-          month: 'long',
+          month: '2-digit',
           day: 'numeric',
         });
         const hh = when.toLocaleTimeString('ar-IQ', { hour: 'numeric', minute: '2-digit' });
@@ -112,7 +112,7 @@
           window.RiwaqAcademic.sameScope(x) && (!x.group_code || x.group_code === p.group_code),
       );
       $('hub-exam').textContent = a
-        ? text(a.title) + ' · ' + new Date(a.event_at).toLocaleString('ar-IQ')
+        ? text(a.title) + ' · ' + new Date(a.event_at).toLocaleString('ar-IQ', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Baghdad' })
         : 'لا يوجد امتحان قادم منشور.';
       const countdown = $('hub-exam-countdown'), plan = $('hub-exam-plan');
       plan.replaceChildren();

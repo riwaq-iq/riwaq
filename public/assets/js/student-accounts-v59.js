@@ -84,7 +84,7 @@
     const version = ++request;
     const query = search.value.trim().toLocaleLowerCase('ar');
     const matches = users.filter((user) => {
-      const text = `${user.display_name || ''} ${user.email || ''}`.toLocaleLowerCase('ar');
+      const text = `${user.display_name || ''} ${user.email || ''} ${user.username || ''}`.toLocaleLowerCase('ar');
       return (
         (!query || text.includes(query)) &&
         (!stage.value || stageKey(user) === stage.value) &&
@@ -126,16 +126,16 @@
       const details = element('span', '', 'rv59-student-identity');
       details.append(
         element('strong', displayName, 'rv59-user-name'),
-        element('small', user.email || 'البريد الإلكتروني غير متاح'),
+        element('small', user.is_anonymous ? 'حساب زائر · ' + (user.username ? '@' + user.username : 'بدون بريد إلكتروني') : (user.username ? '@' + user.username + ' · ' : '') + (user.email || 'البريد الإلكتروني غير متاح')),
       );
       link.append(avatar, details);
       const seen = lastActivity.get(user.id) || user.last_seen_at;
       const label = seen
-        ? 'آخر نشاط: ' + new Date(seen).toLocaleString('ar-IQ')
+        ? 'آخر نشاط: ' + new Date(seen).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'})
         : 'لا يوجد نشاط مسجّل';
       row.append(link, element('small', label, 'rv59-student-activity'));
       if (user.account_active === false) row.append(element('small', 'الحساب معطّل', 'rv59-student-activity'));
-      else row.append(element('small', 'الحساب نشط', 'rv59-student-activity'));
+      else row.append(element('small', user.is_anonymous ? 'جلسة زائر نشطة' : 'الحساب نشط', 'rv59-student-activity'));
       host.append(row);
     }
     if (!pending.size || !db) return;

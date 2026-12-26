@@ -29,7 +29,7 @@
     $('student-card-stage').textContent = data.stage || '—';
     $('student-card-shift').textContent = data.shift || '—';
     $('student-card-group').textContent = data.group_code || '—';
-    $('student-card-issued').textContent = data.issued_at ? new Date(data.issued_at).toLocaleDateString('ar-IQ') : '—';
+    $('student-card-issued').textContent = data.issued_at ? new Date(data.issued_at).toLocaleDateString('ar-IQ', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Baghdad'}) : '—';
     const target = new URL('verify-card.html', location.href);
     target.searchParams.set('token', data.token);
     drawQR(target.href);

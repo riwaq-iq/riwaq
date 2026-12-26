@@ -296,3 +296,12 @@ body.study-body {
 @media (prefers-reduced-motion: reduce) {
   .study-card #study-complete { animation: none; }
 }
+
+/* v100: password strength indicator is present only in the signup HTML form. */
+.password-strength { display:grid; gap:.35rem; color:var(--muted); font-size:.82rem; }
+.password-strength-track { display:block; height:6px; overflow:hidden; border-radius:99px; background:var(--line); }
+.password-strength-track > span { display:block; width:0; height:100%; border-radius:inherit; background:var(--accent,var(--primary)); transition:width .18s ease; }
+.password-strength[data-strength="1"] .password-strength-track > span { background:#d97706; }
+.password-strength[data-strength="2"] .password-strength-track > span { background:#ca8a04; }
+.password-strength[data-strength="3"] .password-strength-track > span { background:#16a34a; }
+.password-strength[data-strength="4"] .password-strength-track > span { background:#15803d; }

@@ -11,11 +11,14 @@
     );
   } catch {}
   const clock = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Baghdad',hour:'2-digit',hourCycle:'h23' });
-  const longDate = new Intl.DateTimeFormat('ar-IQ',{timeZone:'Asia/Baghdad',weekday:'long',month:'long',day:'numeric'});
+  const longDate = new Intl.DateTimeFormat('ar-IQ',{timeZone:'Asia/Baghdad',weekday:'long',month:'2-digit',day:'2-digit',year:'numeric'});
   function greet() {
     const now = new Date();
     const name = String(prefs?.name || '').trim();
-    $('day-greeting').textContent = (Number(clock.format(now)) < 12 ? 'صباح الخير' : 'مساء الخير') + (name ? '، '+name : '');
+    let title = '';
+    try { title = localStorage.getItem('riwaq-greeting-title') || ''; } catch {}
+    const greeting = Number(clock.format(now)) < 12 ? 'صباح الخير' : 'مساء الخير';
+    $('day-greeting').textContent = greeting + (title ? ' ' + title : '') + (name ? '، ' + name : '');
     $('day-date').textContent = longDate.format(now);
     $('day-date').dateTime = window.RiwaqCampus.baghdad(now).day;
   }

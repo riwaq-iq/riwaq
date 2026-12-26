@@ -1,5 +1,31 @@
 (() => {
   const $ = id => document.getElementById(id);
+  const applyGuestNavigation = async () => {
+    const db = window.RiwaqDb?.get?.();
+    if (!db) return;
+    const { data } = await db.auth.getSession();
+    const guest = !data?.session?.user;
+    const privatePaths = new Set([
+      'study-campus.html','my-study.html','student-tools.html','attendance.html',
+      'course-work.html','account.html','settings.html'
+    ]);
+    document.querySelectorAll('#site-menu a, #tools-drawer a, .site-header a, .topbar a').forEach((link) => {
+      const path = new URL(link.href, location.href).pathname.split('/').pop();
+      if (!privatePaths.has(path)) return;
+      link.hidden = guest;
+    });
+    ['nav-notes','day-nav-schedule','drawer-tasks-link','day-teacher-entry'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.hidden = guest;
+    });
+    document.querySelectorAll('#tools-drawer .student-menu-group').forEach((group) => {
+      const links = [...group.querySelectorAll('a,button')].filter((item) => !item.hidden);
+      if (group.querySelector('a[href="study-campus.html"],a[href="student-tools.html"],a[href="attendance.html"],a[href="course-work.html"]')) {
+        group.hidden = guest && links.length === 0;
+      }
+    });
+  };
+  document.addEventListener('DOMContentLoaded', () => applyGuestNavigation().catch(() => {}), { once: true });
   if ($('tools-drawer')) {
     // تبقى الملاحة الرئيسية في شريط الصفحة الرئيسية، ولا نكررها داخل القائمة الجانبية.
     $('menu-notes')?.remove();
@@ -41,6 +67,7 @@
     const scrollHeader=host.matches('.reader-header,.topbar')?host:host.closest('.topbar');
     scrollHeader?.classList.add('rq-scroll-header');
     document.body.append(menu);
+    applyGuestNavigation().catch(() => {});
     button.onclick=()=>menu.showModal();
     menu.querySelector('button').onclick=()=>menu.close();
     menu.addEventListener('click',e=>{

@@ -1,6 +1,6 @@
 /* شاشة المسار والترحيب */
 body.study-body { display: flex; flex-direction: column; }
-body.study-body > .study-card { width: min(100%, 690px); margin: auto; flex: none; }
+body.study-body > .study-card { width: min(100%, 690px); margin: auto; flex: none;margin-top:20px;margin-bottom:20px; }
 #study-form [data-study-restored][hidden], #study-retry[hidden], #image-pdf-download[hidden] { display: none; }
 #study-retry { min-height: 44px; }
 .study-access:not([hidden]), .study-card #study-complete:not([hidden]) {

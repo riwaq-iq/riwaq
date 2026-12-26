@@ -135,6 +135,10 @@
       $('auth-warning').textContent = 'هذه الصفحة متاحة للمسؤول فقط.';
       return;
     }
+    await loadEventOptions(window.RiwaqScheduleKind || '');
+    $('attach-save').onclick = save;
+  }
+  async function loadEventOptions(activeType = '') {
     const r = await db
       .from('schedule_events')
       .select('id,title,event_type,event_at,is_visible')
@@ -144,27 +148,20 @@
       $('auth-warning').textContent = 'تعذر تحميل المواعيد: ' + r.error.message;
       return;
     }
-    events = r.data || [];
-    $('auth-warning').hidden = true;
-    $('attachment-manager').hidden = false;
+    events = (r.data || []).filter((item) => !activeType || item.event_type === activeType);
     const select = $('event-select');
-    select.replaceChildren(new Option('اختر إعلانًا أو واجبًا أو امتحانًا', ''));
-    events.forEach((x) =>
-      select.add(
-        new Option(
-          x.title +
-            ' · ' +
-            (x.event_type || 'موعد') +
-            ' · ' +
-            new Date(x.event_at).toLocaleDateString('ar-IQ') +
-            (x.is_visible ? '' : ' · مسودة'),
-          x.id,
-        ),
-      ),
-    );
+    select.replaceChildren(new Option(activeType === 'exam' ? 'اختر امتحانًا' : activeType === 'assignment' ? 'اختر واجبًا' : activeType === 'lecture' ? 'اختر محاضرة' : 'اختر موعدًا', ''));
+    events.forEach((x) => select.add(new Option(
+      x.title + ' · ' + (x.event_type || 'موعد') + ' · ' +
+      new Date(x.event_at).toLocaleDateString('ar-IQ', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Baghdad'}) +
+      (x.is_visible ? '' : ' · مسودة'), x.id,
+    )));
     select.onchange = refresh;
-    $('attach-save').onclick = save;
+    await refresh();
   }
+  document.addEventListener('riwaq:attachments-open', () => {
+    if (db) loadEventOptions(window.RiwaqScheduleKind || '');
+  });
   start().catch((e) => {
     $('auth-warning').textContent = 'تعذر تشغيل الأداة: ' + e.message;
   });

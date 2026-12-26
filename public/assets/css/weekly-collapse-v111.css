@@ -1,0 +1,7 @@
+/* Riwaq v111 — student-controlled weekly timetable visibility. */
+.schedule-heading-actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;justify-content:flex-end}
+.schedule-collapse-button{border:1px solid var(--line,#39445c);border-radius:999px;padding:.45rem .8rem;background:var(--surface-2,#202a40);color:var(--text,#f4f5fb);font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.schedule-collapse-button:hover{border-color:var(--accent,#9285ff)}
+#student-weekly-table[hidden]{display:none!important}
+.schedule-week-card.weekly-table-collapsed{padding-bottom:.75rem}
+@media(max-width:560px){.schedule-heading-actions{width:100%;justify-content:space-between}.schedule-collapse-button{min-height:38px}}

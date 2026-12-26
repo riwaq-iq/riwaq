@@ -1,0 +1,32 @@
+/* v100: login and signup controls have independent visual scopes. */
+#auth-dialog .auth-form.auth-login-form { gap: 12px; }
+#auth-dialog .auth-form.auth-signup-form { gap: 12px; }
+#auth-dialog .auth-form.auth-login-form .auth-password-field { margin-block-start: 2px; }
+#auth-dialog .auth-form.auth-signup-form .auth-password-field { margin-block-start: 4px; }
+#auth-dialog[data-auth-mode="login"] .auth-identity-field,
+#auth-dialog[data-auth-mode="login"] .auth-password-field {
+  display: grid;
+  gap: 8px;
+  margin-block: 0 12px;
+}
+#auth-dialog[data-auth-mode="signup"] .auth-identity-field,
+#auth-dialog[data-auth-mode="signup"] .auth-password-field {
+  display: grid;
+  gap: 8px;
+  margin-block: 0 12px;
+}
+#auth-dialog[data-auth-mode="signup"] .auth-signup-fields {
+  display: grid;
+  gap: 12px;
+  margin-block: 0 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2, var(--surface));
+}
+#auth-dialog[data-auth-mode="signup"] .auth-signup-fields label {
+  display: grid;
+  gap: 7px;
+}
+#auth-dialog[data-auth-mode="login"] .auth-signup-fields { display: none !important; }
+.riwaq-contact-note { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.7; }

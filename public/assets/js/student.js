@@ -155,15 +155,25 @@
   function examTable(rows) {
     if (!rows.length) return '<p class="schedule-empty">لا توجد امتحانات منشورة لهذا الاختيار.</p>';
     const ordered = [...rows].sort((a,b) => new Date(a.event_at)-new Date(b.event_at));
-    let html = '<div class="riwaq-matrix-wrap v26-week-wrap exam-matrix-wrap"><table class="riwaq-week-matrix v26-exam-matrix"><thead><tr><th>التاريخ</th><th>الوقت</th><th>المادة</th><th>المجموعة</th><th>المكان / الملاحظة</th></tr></thead><tbody>';
-    for (const x of ordered) {
-      const dt = new Date(x.event_at);
-      const date = dt.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'numeric',year:'numeric',timeZone:'Asia/Baghdad'});
-      const time = isExamBreak(x) ? '—' : dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'});
-      const subject = isExamBreak(x) ? 'OFF' : x.subjects?.name || x.title || 'امتحان';
-      html += `<tr><th class="matrix-day exam-date-cell">${esc(date)}</th><td class="matrix-time" dir="ltr">${esc(time)}</td><td class="v26-event-subject"><strong>${esc(subject)}</strong>${x.description ? `<small>${esc(x.description)}</small>` : ''}${attachmentLinks(x.id)}</td><td class="v26-event-group">${esc(x.group_code || 'كل المجموعات')}</td><td>${esc(x.location || '—')}</td></tr>`;
+    const plans = new Map();
+    for (const row of ordered) {
+      const name = isExamBreak(row) ? 'مواعيد أخرى' : (String(row.title || '').trim() || 'جدول الامتحانات');
+      if (!plans.has(name)) plans.set(name, []);
+      plans.get(name).push(row);
     }
-    return html + '</tbody></table></div>';
+    let html = '';
+    for (const [planName, planRows] of plans) {
+      html += `<section class="exam-plan-public"><h3 class="exam-plan-public-title">${esc(planName)}</h3><div class="riwaq-matrix-wrap v26-week-wrap exam-matrix-wrap"><table class="riwaq-week-matrix v26-exam-matrix"><thead><tr><th>التاريخ</th><th>الوقت</th><th>المادة</th><th>المجموعة</th><th>المكان / الملاحظة</th></tr></thead><tbody>`;
+      for (const x of planRows) {
+        const dt = new Date(x.event_at);
+        const date = dt.toLocaleDateString('ar-IQ',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Baghdad'});
+        const time = isExamBreak(x) ? '—' : dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'});
+        const subject = isExamBreak(x) ? 'OFF' : x.subjects?.name || 'امتحان';
+        html += `<tr><th class="matrix-day exam-date-cell">${esc(date)}</th><td class="matrix-time" dir="ltr">${esc(time)}</td><td class="v26-event-subject"><strong>${esc(subject)}</strong>${x.description ? `<small>${esc(x.description)}</small>` : ''}${attachmentLinks(x.id)}</td><td class="v26-event-group">${esc(x.group_code || 'كل المجموعات')}</td><td>${esc(x.location || '—')}</td></tr>`;
+      }
+      html += '</tbody></table></div></section>';
+    }
+    return html;
   }
 
   function eventTable(rows, calendar = false) {
@@ -198,7 +208,7 @@
   function formatDate(x) {
     return new Date(x).toLocaleDateString('ar-IQ', {
       day: 'numeric',
-      month: 'short',
+      month: '2-digit',
       year: 'numeric',
     });
   }
@@ -429,7 +439,7 @@
           ? 'بيانات محفوظة بتاريخ ' + formatDate(cachedAt) + ' — ' + loadError
           : loadError
         : cachedAt
-          ? 'آخر تحديث: ' + new Date(cachedAt).toLocaleString('ar-IQ')
+          ? 'آخر تحديث: ' + new Date(cachedAt).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'})
           : 'جارٍ التحميل';
   }
   async function load() {

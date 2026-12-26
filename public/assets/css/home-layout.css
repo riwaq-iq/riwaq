@@ -47,6 +47,9 @@ body:has(.student-menu[open], .notification-panel[open]) {
   gap: 0.65rem;
 }
 
+
+
+
 .student-menu-header h2 {
   margin: 0;
   font-size: 1.25rem;
@@ -205,6 +208,10 @@ body:has(.student-menu[open], .notification-panel[open]) {
   padding: 7px 17px;
   border-radius: 18px;
   background: var(--surface);
+}
+
+.home-search-form{
+  margin-top: 1rem;
 }
 
 #home-search .search-box input { font-size: .875rem; }

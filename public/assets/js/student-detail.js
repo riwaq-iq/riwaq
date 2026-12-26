@@ -3,7 +3,7 @@
   const by = (id) => document.getElementById(id);
   const status = by('detail-status');
   const activityPageSize = 30;
-  const date = (value) => (value ? new Date(value).toLocaleString('ar-IQ') : 'غير متاح');
+  const date = (value) => (value ? new Date(value).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'}) : 'غير متاح');
 
   function element(tag, text = '', className = '') {
     const node = document.createElement(tag);

@@ -25,9 +25,11 @@
     rooms = [],
     siteSettings = {},
     suggestions = [],
+    contactMessages = [],
     editing = null,
     editType = null,
-    toastTimer;
+    toastTimer,
+    auditSearchTimer;
   const say = (m) => {
     const t = $('#admin-toast');
     t.textContent = m;
@@ -83,7 +85,7 @@
         const grants = await db
           .from('riwaq_delegations')
           .select(
-            'permission,enabled,expires_at,can_view,can_create,can_update,can_hide,can_delete,can_publish,university_id,department_id,stage_id,shift,group_code',
+            'permission,enabled,expires_at,can_view,can_create,can_update,can_hide,can_delete,can_publish,university_id,department_id,stage_id,shift,group_code,subject_id',
           )
           .eq('user_id', user.id)
           .eq('enabled', true);
@@ -134,6 +136,7 @@
   async function activateDashboard() {
     dashboardLoaded = false;
     const state = { db, owner: supervisorOwner, user: adminUser, grants: supervisorGrants };
+    window.RiwaqAdminState = state;
     document.dispatchEvent(new CustomEvent('riwaq:admin-ready', { detail: state }));
     const title = $('#admin-job-title');
     if (title) {
@@ -171,7 +174,7 @@
       const result = await db
         .from('riwaq_delegations')
         .select(
-          'permission,enabled,expires_at,can_view,can_create,can_update,can_hide,can_delete,can_publish,university_id,department_id,stage_id,shift,group_code',
+          'permission,enabled,expires_at,can_view,can_create,can_update,can_hide,can_delete,can_publish,university_id,department_id,stage_id,shift,group_code,subject_id',
         )
         .eq('user_id', adminUser.id)
         .eq('enabled', true);
@@ -206,6 +209,7 @@
     rooms: 'rooms',
     reports: 'reports',
     suggestions: 'reports',
+    'change-log': 'change-log',
   };
   const eventPermission = (type) =>
     ({ exam: 'exams', assignment: 'assignments' })[type] || 'timetable';
@@ -239,6 +243,7 @@
         // Browsing a panel is separate; row-specific writes must match the grant's group.
         if (row || key === 'schedule') return false;
       }
+      if (permission === 'notes' && g.subject_id && g.subject_id !== context.subject_id) return false;
       if (key === 'schedule' && g.group_code && !group) return false;
       return true;
     });
@@ -353,7 +358,6 @@
       ['[data-announcement-edit]', 'legacy-announcements', 'update'],
       ['[data-announcement-delete]', 'legacy-announcements', 'delete'],
       ['#add-schedule-event', 'schedule', 'create'],
-      ['#add-exam-row, #save-exam-plan, #save-exam-draft', 'exams', 'create'],
       ['#delete-selected-events', 'schedule', 'delete'],
       ['[data-event-check]', 'schedule', 'delete'],
     ];
@@ -397,7 +401,7 @@
       const page = await db
         .from('profiles')
         .select(
-          'id,display_name,email,department,stage,group_code,last_seen_at,created_at,role,avatar_url,academic_stage_id,academic_group_id,account_active',
+          'id,display_name,email,username,is_anonymous,department,stage,group_code,last_seen_at,created_at,role,avatar_url,academic_stage_id,academic_group_id,account_active',
         )
         .order('created_at', { ascending: false })
         .order('id')
@@ -410,7 +414,7 @@
 
   async function loadAll() {
     const ownerData = (query) => (supervisorOwner ? query : Promise.resolve({ data: [] }));
-    const [s, n, r, u, a, settings, c, ev, wk, sug, rm] = await Promise.all([
+    const [s, n, r, u, a, settings, c, ev, wk, sug, rm, cm] = await Promise.all([
       db.from('subjects').select('*').order('semester').order('sort_order'),
       db.from('notes').select('*, subjects(name, semester)').order('sort_order'),
       mayHandleFeedback('view')
@@ -443,6 +447,7 @@
         .from('riwaq_rooms')
         .select('id,name,university_id,department_id,active')
         .eq('active', true),
+      ownerData(db.from('riwaq_contact_messages').select('*').order('created_at', { ascending: false }).limit(200)),
     ]);
     if ((s.error || n.error || r.error) && supervisorOwner) {
       say(errorText(s.error || n.error || r.error));
@@ -464,6 +469,7 @@
       if (status) status.textContent = 'تعذّر تحميل بيانات الجدول: ' + errorText(wk.error);
     }
     suggestions = sug.error ? [] : sug.data || [];
+    contactMessages = cm.error ? [] : cm.data || [];
     renderSuggestions();
     const activitySummary = $('#admin-activity-summary');
     if (activitySummary)
@@ -486,7 +492,6 @@
       await loadLegacyAnnouncements().catch(legacyError);
     if (!weeklyEditorDirty) renderWeeklyEditor(weeklyDraft);
     reportWeeklyScope();
-    renderExamCourseOptions();
     fillSettings();
     if (u.error) say('تعذر تحميل قائمة المستخدمين: ' + errorText(u.error));
   }
@@ -1086,71 +1091,6 @@
     showEditorDay(activeWeekDay);
     refineDelegatedButtons(document);
   }
-  function renderExamCourseOptions() {
-    const sel = $('#exam-plan-course');
-    if (!sel) return;
-    sel.innerHTML =
-      '<option value="all">كل الفصول</option>' +
-      courses.map((c) => `<option value="${c.id}">${esc(academicLabel(c.name))}</option>`).join('');
-  }
-  function addExamRow(source = null) {
-    const host = $('#exam-plan-rows');
-    if (!host) return;
-    const tr = document.createElement('tr');
-    const chosenCourse = $('#exam-plan-course')?.value || 'all';
-    const group = $('#exam-plan-group')?.value || '';
-    const examSubjects = scopeSubjects().filter(
-      (subject) => chosenCourse === 'all' || String(subject.semester) === chosenCourse,
-    );
-    const opts = '<option value="">اختر المادة</option>' +
-      examSubjects.map((subject) => `<option value="${esc(subject.id)}">${esc(subject.name)}</option>`).join('');
-    const groups = ['<option value="">كل المجموعات</option>', ...['A','B','C','D'].map((g) => `<option value="${g}" ${g === group ? 'selected' : ''}>المجموعة ${g}</option>`)].join('');
-    tr.innerHTML = `<td><input type="date" class="exam-date" required></td><td><select class="exam-kind"><option value="exam">امتحان</option><option value="off">OFF</option></select></td><td><select class="exam-subject">${opts}</select></td><td><select class="exam-row-group" aria-label="المجموعة المستهدفة">${groups}</select></td><td><input type="time" class="exam-time" value="09:00"></td><td><input class="exam-room" maxlength="80" placeholder="اسم القاعة"></td><td><input class="exam-note" maxlength="120" placeholder="ملاحظة اختيارية"></td><td><button type="button" class="small-action clone-exam-row">نسخ لمجموعة أخرى</button><button type="button" class="small-action danger remove-exam-row">حذف</button></td>`;
-    if (source) {
-      for (const field of ['exam-date','exam-kind','exam-subject','exam-time','exam-room','exam-note']) {
-        tr.querySelector('.' + field).value = source.querySelector('.' + field).value;
-      }
-      tr.querySelector('.exam-row-group').value = '';
-    }
-    host.appendChild(tr);
-    const syncKind = () => {
-      const off = tr.querySelector('.exam-kind').value === 'off';
-      tr.querySelector('.exam-subject').disabled = off;
-      tr.querySelector('.exam-time').disabled = off;
-    };
-    tr.querySelector('.exam-kind').addEventListener('change', syncKind);
-    syncKind();
-    tr.querySelector('.remove-exam-row').onclick = () => tr.remove();
-    tr.querySelector('.clone-exam-row').onclick = () => {
-      addExamRow(tr);
-      host.lastElementChild?.querySelector('.exam-row-group')?.focus();
-    };
-  }
-  function addExamRowsForAllGroups() {
-    const host = $('#exam-plan-rows');
-    if (!host) return;
-    if (!host.querySelector('tr')) addExamRow();
-    const template = host.querySelector('tr');
-    if (!template) return;
-    const groups = ['A', 'B', 'C', 'D'];
-    for (const groupCode of groups) {
-      let row = [...host.querySelectorAll('tr')].find((tr) => tr.querySelector('.exam-row-group')?.value === groupCode);
-      if (!row) {
-        const unassigned = [...host.querySelectorAll('tr')].find((tr) => !tr.querySelector('.exam-row-group')?.value);
-        if (unassigned) {
-          row = unassigned;
-          row.querySelector('.exam-row-group').value = groupCode;
-        } else {
-          addExamRow(template);
-          row = host.lastElementChild;
-          if (row) row.querySelector('.exam-row-group').value = groupCode;
-        }
-      }
-    }
-    const message = $('#exam-plan-message');
-    if (message) message.textContent = 'تم تجهيز صف مستقل لكل مجموعة. عدّل وقت وقاعة كل مجموعة قبل الحفظ.';
-  }
-
   function readWeeklySlot(card, day, index) {
     const input = (name) => card.querySelector('.weekly-' + name);
     const kind = input('slot-kind').value;
@@ -1301,7 +1241,7 @@
       const row = document.createElement('div');
       row.className = 'admin-row';
       const date = document.createElement('span');
-      date.textContent = new Date(version.saved_at).toLocaleString('ar-IQ');
+      date.textContent = new Date(version.saved_at).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'});
       const restore = document.createElement('button');
       restore.type = 'button';
       restore.className = 'small-action';
@@ -1347,59 +1287,47 @@
     }
   }
   async function loadAdminAudit() {
-    const host = $('#rv58-audit-rows');
-    if (!supervisorOwner) return;
-    host.textContent = 'جارٍ تحميل السجل…';
-    const result = await db
-      .from('riwaq_audit_entries')
+    const host = $('#change-log-rows') || $('#rv58-audit-rows');
+    if (!supervisorOwner || !host) return;
+    host.textContent = 'جارٍ تحميل سجل التغييرات…';
+    const result = await db.from('riwaq_audit_entries')
       .select('id,actor_id,table_name,operation,happened_at,before_value,after_value')
-      .order('id', { ascending: false })
-      .limit(50);
-    if (result.error) {
-      host.textContent = 'تعذّر قراءة السجل.';
-      return;
-    }
+      .order('id', { ascending: false }).limit(200);
+    if (result.error) { host.textContent = 'تعذّر قراءة السجل. تأكد من تطبيق ترقية قاعدة البيانات v106.'; return; }
     const accountNames = new Map(users.map((user) => [user.id, user.display_name || user.email]));
     const modules = {
-      subjects: 'المواد',
-      notes: 'الملازم',
-      weekly_schedule_slots: 'الجدول الأسبوعي',
-      schedule_events: 'المواعيد',
-      riwaq_delegations: 'الصلاحيات',
-      riwaq_posts: 'الأحداث والمصادر',
-      riwaq_overlays: 'الإعلانات الطارئة',
-      riwaq_rooms: 'القاعات',
-      riwaq_notifications: 'الإشعارات',
-      riwaq_study_content: 'مركز الدراسة',
+      subjects:'المواد', notes:'الملازم', weekly_schedule_slots:'الجدول الأسبوعي',
+      schedule_events:'الامتحانات والمواعيد', riwaq_delegations:'الصلاحيات',
+      riwaq_posts:'الأحداث والمصادر', riwaq_overlays:'الإعلانات الطارئة',
+      riwaq_rooms:'القاعات', riwaq_notifications:'الإشعارات',
+      riwaq_study_content:'مركز الدراسة', courses:'الفصول الدراسية',
+      riwaq_celebrations:'أعياد الميلاد والاحتفالات', riwaq_universities:'الجامعات',
+      academic_departments:'الأقسام', academic_stages:'المراحل', academic_groups:'المجموعات',
     };
+    const opFilter = $('#change-log-operation')?.value || 'all';
+    const search = ($('#change-log-search')?.value || '').trim().toLocaleLowerCase('ar');
     host.replaceChildren();
     for (const entry of result.data || []) {
-      const row = document.createElement('div');
-      row.className = 'admin-row';
-      const who =
-        accountNames.get(entry.actor_id) || (entry.actor_id ? 'حساب إداري سابق' : 'النظام');
-      const action =
-        { INSERT: 'إضافة', UPDATE: 'تعديل', DELETE: 'حذف' }[entry.operation] || entry.operation;
-      row.textContent = [
-        who,
-        action,
-        modules[entry.table_name] || entry.table_name,
-        new Date(entry.happened_at).toLocaleString('ar-IQ'),
-      ].join(' · ');
-      const changeKeys=['title','start_time','end_time','room','status','is_visible'];
-      const before=entry.before_value||{}, after=entry.after_value||{};
-      const changes=changeKeys.filter((key)=>before[key]!==after[key]&&(before[key]!=null||after[key]!=null));
-      if(changes.length){
-        const info=document.createElement('details');
-        const label=document.createElement('summary');label.textContent='قبل وبعد';
-        const text=document.createElement('p');
-        const fields={title:'العنوان',start_time:'البداية',end_time:'النهاية',room:'القاعة',status:'الحالة',is_visible:'الظهور'};
-        text.textContent=changes.map((key)=>fields[key]+' '+(before[key]??'—')+' ← '+(after[key]??'—')).join(' · ');
-        info.append(label,text);row.append(info);
-      }
+      const moduleName = modules[entry.table_name] || entry.table_name;
+      const who = accountNames.get(entry.actor_id) || (entry.actor_id ? 'حساب إداري (' + entry.actor_id.slice(0,8) + ')' : 'النظام');
+      const operation = ({INSERT:'إضافة',UPDATE:'تعديل',DELETE:'حذف'})[entry.operation] || entry.operation;
+      if (opFilter !== 'all' && entry.operation !== opFilter) continue;
+      if (search && !(moduleName + ' ' + entry.table_name + ' ' + who).toLocaleLowerCase('ar').includes(search)) continue;
+      const row = document.createElement('article'); row.className = 'change-log-entry';
+      const head = document.createElement('div'); head.className = 'change-log-entry-head';
+      const title = document.createElement('strong'); title.textContent = moduleName + ' · ' + operation;
+      const actor = document.createElement('span'); actor.textContent = 'بواسطة: ' + who;
+      const date = document.createElement('time'); date.dateTime = entry.happened_at;
+      date.textContent = new Date(entry.happened_at).toLocaleString('ar-IQ',{timeZone:'Asia/Baghdad',dateStyle:'medium',timeStyle:'short'});
+      head.append(title, actor, date); row.append(head);
+      const before = entry.before_value || {}, after = entry.after_value || {};
+      const keys = ['title','name','description','event_at','start_time','end_time','room','status','is_visible','active','exam_plan_type'];
+      const labels = {title:'العنوان',name:'الاسم',description:'الوصف',event_at:'الموعد',start_time:'البداية',end_time:'النهاية',room:'القاعة',status:'الحالة',is_visible:'الظهور',active:'التفعيل',exam_plan_type:'نوع الجدول'};
+      const changed = keys.filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]) && (before[key] != null || after[key] != null));
+      if (changed.length) { const detail = document.createElement('details'); const summary = document.createElement('summary'); summary.textContent='تفاصيل التغيير'; const text = document.createElement('p'); text.textContent=changed.map((key)=>labels[key]+': '+String(before[key] ?? '—')+' ← '+String(after[key] ?? '—')).join(' · '); detail.append(summary,text); row.append(detail); }
       host.append(row);
     }
-    if (!host.children.length) host.textContent = 'ماكو تغييرات مسجّلة.';
+    if (!host.children.length) host.textContent = 'لا توجد تغييرات تطابق البحث.';
   }
   function clearWeeklyRoomConflicts() {
     const warning = $('#weekly-room-conflicts');
@@ -1509,17 +1437,16 @@
       }
       for(const original of originals.filter((item)=>!rows.some((row)=>row.id===item.id&&row.slot_type==='lecture')))
         summaries.push('إلغاء '+(original.title||original.subjects?.name||'محاضرة')+' · '+weekDays[original.day_of_week]);
-      if(summaries.length && !confirm('معاينة إشعار المجموعة '+group+'\n'+summaries.slice(0,12).join('\n')+
-        (summaries.length>12?'\nوتغييرات أخرى.':'')+'\nنشر جدول المجموعة؟')){
-        msg.textContent='بقي الجدول بدون نشر.';
+      const notifyStudents = !$('#weekly-silent-publish')?.checked;
+      if(notifyStudents && summaries.length && !confirm('سيصل إشعار إلى المجموعة '+group+' بالتغييرات التالية:\n'+summaries.slice(0,12).join('\n')+
+        (summaries.length>12?'\nوتغييرات أخرى.':'')+'\nهل تريد النشر وإرسال الإشعار؟')){
+        msg.textContent='لم يُنشر الجدول.';
         return;
       }
       msg.textContent = 'جارٍ حفظ جدول المجموعة…';
-      const result = await db.rpc('riwaq_publish_weekly_v58', {
-        p_group: groupId,
-        p_rows: rows,
-        p_expected: expected,
-        p_draft_revision: draftRevision,
+      const result = await db.rpc('riwaq_publish_weekly_v106', {
+        p_group: groupId, p_rows: rows, p_expected: expected,
+        p_draft_revision: draftRevision, p_notify: notifyStudents,
       });
       if (result.error) {
         if (['PGRST202', '42883'].includes(result.error.code))
@@ -1542,85 +1469,11 @@
       weeklyRows = data || [];
       if ($('#weekly-group')?.value === group) renderWeeklyEditor();
       reportWeeklyScope();
-      msg.textContent = result.data ? `تم حفظ جدول المجموعة ${group}.` : 'الجدول محفوظ بالفعل.';
+      msg.textContent = (result.data ? `تم حفظ جدول المجموعة ${group}.` : 'الجدول محفوظ بالفعل.') + (notifyStudents && summaries.length ? ' تم إرسال إشعار التحديث.' : ' نُشر بصمت دون إشعار للطلاب.');
     } catch (error) {
       msg.textContent = errorText(error);
     } finally {
       button.disabled = false;
-    }
-  }
-  async function saveExamPlan(publish = true) {
-    const scope = window.RiwaqAdminScope?.get();
-    if (!scope) {
-      const e = $('#exam-plan-message');
-      if (e) e.textContent = 'اختر القسم والمرحلة والدوام أولًا.';
-      return;
-    }
-    const msg = $('#exam-plan-message'),
-      btn = publish ? $('#save-exam-plan') : $('#save-exam-draft');
-    const title = $('#exam-plan-title').value.trim() || 'جدول الامتحانات';
-    const rows = [...document.querySelectorAll('#exam-plan-rows tr')];
-    if (!rows.length) {
-      msg.textContent = 'أضف يومًا واحدًا على الأقل.';
-      return;
-    }
-    const payload = [];
-    for (const tr of rows) {
-      const date = tr.querySelector('.exam-date').value,
-        kind = tr.querySelector('.exam-kind').value;
-      if (!date) {
-        msg.textContent = 'اختر تاريخ كل صف.';
-        return;
-      }
-      const subject = tr.querySelector('.exam-subject').value;
-      if (kind === 'exam' && !subject) {
-        msg.textContent = 'اختر مادة لكل امتحان.';
-        return;
-      }
-      const time = kind === 'off' ? '12:00' : tr.querySelector('.exam-time').value;
-      const rowGroupValue = tr.querySelector('.exam-row-group')?.value ?? '';
-      const rowGroup = rowGroupValue === '' ? null : rowGroupValue;
-      if (!supervisorAllows('schedule', 'create', { ...scope, group_code: rowGroup, event_type: 'exam' })) {
-        msg.textContent = `لا تملك صلاحية إضافة امتحان للمجموعة ${rowGroup || 'كل المجموعات'}.`;
-        return;
-      }
-      if (!time) {
-        msg.textContent = 'حدد وقت كل امتحان.';
-        return;
-      }
-      const stamp = new Date(`${date}T${time}:00+03:00`);
-      payload.push({
-        ...scope,
-        academic_group_id: rowGroup
-          ? window.RiwaqAdminScope?.groupId(rowGroup) || null
-          : null,
-        title: kind === 'off' ? 'OFF' : title,
-        event_type: 'exam',
-        subject_id: kind === 'off' ? null : subject,
-        event_at: stamp.toISOString(),
-        location: tr.querySelector('.exam-room')?.value.trim() || '',
-        description: tr.querySelector('.exam-note').value.trim(),
-        group_code: rowGroup,
-        is_visible: Boolean(publish && supervisorAllows('schedule', 'publish', {
-          ...scope, group_code: rowGroup, event_type: 'exam',
-        })),
-      });
-    }
-    btn.disabled = true;
-    msg.textContent = 'جارٍ حفظ الجدول...';
-    try {
-      const { error } = await db.from('schedule_events').insert(payload);
-      if (error) throw error;
-      await loadAll();
-      msg.textContent = publish && payload.some((row) => row.is_visible)
-        ? `تم نشر ${payload.length} سجلات في جدول الامتحانات.`
-        : `تم حفظ ${payload.length} سجلات كمسودة مخفية عن الطلاب.`;
-      $('#exam-plan-rows').innerHTML = '';
-      say(publish ? 'تم حفظ جدول الامتحانات.' : 'تم حفظ مسودة جدول الامتحانات.');
-    } catch (e) {
-      msg.textContent = errorText(e);
-    } finally {
-      btn.disabled = false;
     }
   }
   const scheduleSections = {
@@ -1634,13 +1487,16 @@
     if (!key) return;
     const [kind, title, hint, rows, add] = scheduleSections[key];
     scheduleKind = kind;
+    window.RiwaqScheduleKind = kind;
     $('#rv72-schedule-title').textContent = title;
     $('#rv72-schedule-hint').textContent = hint;
     $('#rv72-schedule-list-title').textContent = rows;
     $('#add-schedule-event').textContent = add;
+    const attachmentButton = document.querySelector('#schedule-events-mode .riwaq-attachments-open');
+    if (attachmentButton) attachmentButton.textContent = kind === 'exam' ? 'مرفقات الامتحانات' : kind === 'assignment' ? 'مرفقات الواجبات' : 'مرفقات المحاضرات';
     $('#schedule-weekly-mode').hidden = kind !== 'lecture';
-    $('#schedule-exams-mode').hidden = kind !== 'exam' || !hasAction('exams', 'create');
-    $('#schedule-events-mode').hidden = false;
+    $('#schedule-exams-mode').hidden = kind !== 'exam' || !['view', 'create', 'update'].some((action) => hasAction('exams', action));
+    $('#schedule-events-mode').hidden = kind === 'exam';
     renderSchedule();
     refineDelegatedButtons();
   }
@@ -1652,12 +1508,8 @@
         row.event_type === scheduleKind && canSee('schedule', row),
     );
     const labels = { lecture: 'محاضرة', exam: 'امتحان', assignment: 'واجب', other: 'تنبيه' };
-    if (scheduleKind === 'exam') {
-      host.innerHTML = rows.length ? `<div class="table-scroll"><table class="week-editor"><thead><tr><th>التاريخ</th><th>المادة</th><th>المجموعة</th><th>الوقت</th><th>القاعة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>${rows.map((x) => {
-        const dt = new Date(x.event_at);
-        return `<tr><td>${esc(dt.toLocaleDateString('en-GB'))}</td><td>${esc(x.subjects?.name || x.title || '—')}</td><td>${x.group_code ? 'المجموعة ' + esc(x.group_code) : 'كل المجموعات'}</td><td>${esc(dt.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'}))}</td><td>${esc(x.location || '—')}</td><td>${x.is_visible ? 'منشور' : 'مسودة'}</td><td><div class="row-actions"><button class="small-action" data-edit-event="${esc(x.id)}">تعديل</button><button class="small-action" data-toggle-event="${esc(x.id)}">${x.is_visible ? 'إخفاء' : 'نشر'}</button><button class="small-action danger" data-delete-event="${esc(x.id)}">حذف</button></div></td></tr>`;
-      }).join('')}</tbody></table></div>` : '<div class="admin-empty">لا توجد امتحانات محفوظة لهذا المسار.</div>';
-    } else host.innerHTML = rows.length
+    if (scheduleKind === 'exam') host.replaceChildren();
+    else host.innerHTML = rows.length
       ? rows
           .map(
             (x) =>
@@ -1672,7 +1524,7 @@
                   <strong>${esc(x.title)}</strong
                   ><small
                     >${labels[x.event_type] || 'موعد'} · ${esc(x.subjects?.name || 'بدون مادة')} ·
-                    ${new Date(x.event_at).toLocaleString('ar-IQ')}
+                    ${new Date(x.event_at).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'})}
                     ${x.location ? '· ' + esc(x.location) : ''} ·
                     ${x.group_code ? 'المجموعة ' + esc(x.group_code) : 'كل المجموعات'} ·
                     ${x.is_visible ? 'ظاهر للطلاب' : 'مخفي'}</small
@@ -1847,7 +1699,58 @@
       );
     };
     populateGroups();
-    field('event_type').addEventListener('change', populateGroups);
+    const multiToggle = host.querySelector('[name="multi_group_times"]');
+    const multiPanel = host.querySelector('[data-exam-multi-groups]');
+    const groupLabel = host.querySelector('[data-single-event-group]');
+    const timeLabel = host.querySelector('[data-single-event-time]');
+    const locationLabel = host.querySelector('[data-single-event-location]');
+    const attachDetails = host.querySelector('details');
+    const multiToggleLabel = host.querySelector('[data-exam-multi-toggle]');
+    multiToggleLabel.hidden = Boolean(item) || !visibleTypes.includes('exam');
+    function buildMultiGroupRows() {
+      if (multiPanel.childElementCount) return;
+      for (const code of ['A', 'B', 'C', 'D']) {
+        const card = document.createElement('div');
+        card.className = 'exam-multi-group-row';
+        card.dataset.groupCode = code;
+        const title = document.createElement('strong');
+        title.textContent = 'المجموعة ' + code;
+        const timeLabel = document.createElement('label');
+        timeLabel.textContent = 'تاريخ ووقت الامتحان';
+        const timeInput = document.createElement('input');
+        timeInput.type = 'datetime-local';
+        timeInput.className = 'exam-multi-time';
+        timeInput.required = true;
+        timeLabel.append(timeInput);
+        const roomLabel = document.createElement('label');
+        roomLabel.textContent = 'المكان أو القاعة';
+        const roomInput = document.createElement('input');
+        roomInput.type = 'text';
+        roomInput.className = 'exam-multi-room';
+        roomInput.maxLength = 120;
+        roomInput.placeholder = 'اسم القاعة أو المكان';
+        roomLabel.append(roomInput);
+        card.append(title, timeLabel, roomLabel);
+        multiPanel.append(card);
+      }
+    }
+    const syncMultiGroupMode = () => {
+      const enabled = !item && field('event_type').value === 'exam' && multiToggle.checked;
+      if (enabled) buildMultiGroupRows();
+      multiPanel.hidden = !enabled;
+      groupLabel.hidden = enabled;
+      timeLabel.hidden = enabled;
+      locationLabel.hidden = enabled;
+      field('event_at').required = !enabled;
+      multiPanel.querySelectorAll('.exam-multi-time').forEach((input) => { input.required = enabled; });
+      if (attachDetails) attachDetails.hidden = enabled;
+      if (enabled) multiPanel.querySelector('.exam-multi-time')?.focus({ preventScroll: true });
+    };
+    multiToggle?.addEventListener('change', syncMultiGroupMode);
+    field('event_type').addEventListener('change', () => {
+      populateGroups();
+      syncMultiGroupMode();
+    });
     configureVisibility(field('is_visible'), 'schedule', item, () => ({
       ...currentScope(), group_code: field('group_code').value || null,
       event_type: field('event_type').value,
@@ -2160,7 +2063,9 @@
           return;
         }
       }
-      if (['schedule', 'announcement'].includes(editType) && (!payload.title || !val('event_at'))) {
+      const multiExamMode = editType === 'schedule' && form.has('multi_group_times');
+      if (['schedule', 'announcement'].includes(editType) &&
+          (!payload.title || (!multiExamMode && !val('event_at')))) {
         $('#edit-message').textContent = 'أدخل عنوان الموعد والتاريخ والوقت.';
         return;
       }
@@ -2196,7 +2101,7 @@
             .getPublicUrl(filename).data.publicUrl;
         }
       }
-      if (!supervisorOwner) {
+      if (!supervisorOwner && !multiExamMode) {
         const key = {
           subject: 'subjects',
           note: 'notes',
@@ -2214,6 +2119,37 @@
           !supervisorAllows(key, editing ? 'update' : 'create', payload)
         )
           throw new Error('العملية خارج صلاحية المشرف أو نطاق مجموعته.');
+      }
+      if (multiExamMode) {
+        if (editing || payload.event_type !== 'exam')
+          throw new Error('توزيع الأوقات المستقلة متاح عند إضافة امتحان جديد فقط.');
+        const multiCards = [...$('#edit-fields').querySelectorAll('.exam-multi-group-row')];
+        const inserts = [];
+        for (const card of multiCards) {
+          const groupCode = card.dataset.groupCode;
+          const localTime = card.querySelector('.exam-multi-time').value;
+          const location = card.querySelector('.exam-multi-room').value.trim();
+          if (!localTime) throw new Error('حدد تاريخ ووقت المجموعة ' + groupCode + '.');
+          const row = {
+            ...payload,
+            group_code: groupCode,
+            academic_group_id: window.RiwaqAdminScope?.groupId(groupCode) || null,
+            event_at: new Date(localTime + '+03:00').toISOString(),
+            location,
+          };
+          if (!supervisorOwner && !supervisorAllows('schedule', 'create', row))
+            throw new Error('لا تملك صلاحية إضافة امتحان للمجموعة ' + groupCode + '.');
+          if (row.is_visible && !supervisorOwner && !supervisorAllows('schedule', 'publish', row))
+            row.is_visible = false;
+          inserts.push(row);
+        }
+        if (!inserts.length) throw new Error('لم تُنشأ صفوف المجموعات.');
+        const { error: multiError } = await db.from('schedule_events').insert(inserts).select('id');
+        if (multiError) throw multiError;
+        await loadAll();
+        $('#edit-dialog').close();
+        say('تم حفظ امتحانات المجموعات الأربع، ولكل مجموعة وقتها وقاعتها.');
+        return;
       }
       const table = ['schedule', 'announcement'].includes(editType)
         ? 'schedule_events'
@@ -2440,23 +2376,12 @@
   $('#rv58-weekly-history').addEventListener('toggle', (event) => {
     if (event.target.open) loadWeeklyHistory();
   });
-  $('#rv58-audit').addEventListener('toggle', (event) => {
-    if (event.target.open) loadAdminAudit();
-  });
+  $('#refresh-change-log')?.addEventListener('click', loadAdminAudit);
+  $('#change-log-operation')?.addEventListener('change', loadAdminAudit);
+  $('#change-log-search')?.addEventListener('input', () => { clearTimeout(auditSearchTimer); auditSearchTimer = setTimeout(loadAdminAudit, 180); });
   $('#add-weekly-slot-all')?.addEventListener('click', () => {
     for (let d = 0; d < 7; d++) addWeeklySlot(d);
   });
-  $('#add-exam-row')?.addEventListener('click', addExamRow);
-  $('#add-exam-all-groups')?.addEventListener('click', addExamRowsForAllGroups);
-  $('#save-exam-draft')?.addEventListener('click', () => saveExamPlan(false));
-  $('#exam-plan-course')?.addEventListener('change', () => {
-    const host = $('#exam-plan-rows');
-    if (host) {
-      host.innerHTML = '';
-      addExamRow();
-    }
-  });
-  $('#save-exam-plan')?.addEventListener('click', saveExamPlan);
   $('#filter-semester')?.addEventListener('change', renderSubjects);
   $('#subject-filter')?.addEventListener('input', renderSubjects);
   $('#note-filter')?.addEventListener('input', renderNotes);
@@ -2464,28 +2389,42 @@
     const host = $('#admin-suggestions');
     if (!host) return;
     const messages = suggestions.filter((entry) => !isReport(entry));
-    host.innerHTML = messages.length
-      ? messages
-          .map(
-            (x) =>
-              /* HTML */ `<article class="admin-row">
-                <span class="file-icon">✎</span>
-                <div class="admin-row-main">
-                  <strong>${esc(x.category || 'اقتراح')}</strong
-                  ><small>${esc(x.message || '')}</small
-                  ><small
-                    >${x.created_at ? new Date(x.created_at).toLocaleString('ar-IQ') : ''}</small
-                  >${x.screenshot_path ? `<button type="button" class="small-action" data-open-feedback-photo="${esc(x.screenshot_path)}">عرض الصورة المرفقة</button>` : ''}
-                </div>
-              </article>`,
-          )
-          .join('')
-      : '<div class="admin-empty">لا توجد اقتراحات جديدة.</div>';
-    host
-      .querySelectorAll('[data-open-feedback-photo]')
-      .forEach((button) =>
-        button.addEventListener('click', () => openFeedbackPhoto(button.dataset.openFeedbackPhoto)),
-      );
+    const suggestionsHtml = messages.map((x) => `
+      <article class="admin-row">
+        <span class="file-icon">✎</span>
+        <div class="admin-row-main">
+          <strong>${esc(x.category || 'اقتراح')}</strong>
+          <small>${esc(x.message || '')}</small>
+          <small>${x.created_at ? new Date(x.created_at).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'}) : ''}</small>
+          ${x.screenshot_path ? `<button type="button" class="small-action" data-open-feedback-photo="${esc(x.screenshot_path)}">عرض الصورة المرفقة</button>` : ''}
+        </div>
+      </article>`).join('');
+    const contactHtml = supervisorOwner ? contactMessages.map((x) => `
+      <article class="admin-row">
+        <span class="file-icon">✉</span>
+        <div class="admin-row-main">
+          <strong>${esc(x.subject || 'رسالة تواصل')}</strong>
+          <small>${esc(x.name || '')} · <a href="mailto:${esc(x.email || '')}">${esc(x.email || '')}</a></small>
+          <small>${esc(x.category || 'استفسار')} · ${x.created_at ? new Date(x.created_at).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'}) : ''} · ${x.is_read ? 'مقروءة' : 'جديدة'}</small>
+          <p>${esc(x.message || '')}</p>
+          ${!x.is_read ? `<button type="button" class="small-action" data-contact-read="${esc(x.id)}">وضع علامة مقروءة</button>` : ''}
+        </div>
+      </article>`).join('') : '';
+    host.innerHTML = `
+      <h3 class="admin-subsection-title">اقتراحات الطلاب</h3>
+      ${suggestionsHtml || '<div class="admin-empty">لا توجد اقتراحات جديدة.</div>'}
+      ${supervisorOwner ? `<h3 class="admin-subsection-title">رسائل التواصل من مركز المساعدة</h3>${contactHtml || '<div class="admin-empty">لا توجد رسائل تواصل محفوظة.</div>'}` : ''}`;
+    host.querySelectorAll('[data-open-feedback-photo]').forEach((button) =>
+      button.addEventListener('click', () => openFeedbackPhoto(button.dataset.openFeedbackPhoto)));
+    host.querySelectorAll('[data-contact-read]').forEach((button) =>
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        const { error } = await db.from('riwaq_contact_messages').update({ is_read: true })
+          .eq('id', button.dataset.contactRead).select('id').single();
+        if (error) { button.disabled = false; say(errorText(error)); return; }
+        contactMessages = contactMessages.map((item) => String(item.id) === String(button.dataset.contactRead) ? { ...item, is_read: true } : item);
+        renderSuggestions();
+      }));
   }
   document.addEventListener('riwaq:scope-changed', () => {
     if (!dashboardLoaded || !db || $('#dashboard')?.hidden) return;
@@ -2494,10 +2433,7 @@
     renderSchedule();
     renderAnnouncements();
     renderWeeklyEditor();
-    renderExamCourseOptions();
     refineDelegatedButtons(document);
-    const rows = $('#exam-plan-rows');
-    if (rows) rows.innerHTML = '';
   });
   const panelId = (key) => {
     if (window.RiwaqCampus?.areas[key]) return 'campus';
@@ -2523,6 +2459,7 @@
     });
     history.replaceState(null, '', '#' + key);
     if (key === 'legacy-announcements') loadLegacyAnnouncements().catch(legacyError);
+    if (key === 'change-log') loadAdminAudit();
     document.dispatchEvent(
       new CustomEvent('riwaq:admin-panel', {
         detail: {
@@ -2558,9 +2495,13 @@
       if (!weeklyEditorDirty) renderWeeklyEditor(weeklyDraft);
     }
   });
-  document
-    .querySelectorAll('[data-admin-tab]')
-    .forEach((b) => (b.onclick = () => showPanel(b.dataset.adminTab)));
+  // Delegated navigation survives tab markup updates and prevents stale per-button handlers.
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-admin-tab]');
+    if (!button || button.disabled || button.hidden) return;
+    event.preventDefault();
+    showPanel(button.dataset.adminTab);
+  }, true);
   document.querySelectorAll('[data-jump]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -2572,6 +2513,8 @@
       }),
   );
   function fillSettings() {
+    const activeSemester = $('#riwaq-active-semester');
+    if (activeSemester) activeSemester.value = String(siteSettings.active_semester || 1);
     const f = $('#site-settings-form');
     if (!f) return;
     for (const key of [
@@ -2587,6 +2530,26 @@
         f.elements[key].value = siteSettings[key];
     }
   }
+  $('#save-active-semester')?.addEventListener('click', async () => {
+    const select = $('#riwaq-active-semester');
+    const message = $('#active-semester-message');
+    const button = $('#save-active-semester');
+    if (!select || !['1','2'].includes(select.value)) return;
+    button.disabled = true;
+    message.textContent = 'جارٍ حفظ الفصل النشط…';
+    try {
+      const next = { ...siteSettings, active_semester: Number(select.value) };
+      const { error } = await db.from('site_settings').upsert({
+        id: 1, settings: next, updated_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+      siteSettings = next;
+      message.textContent = `تم تعيين الفصل الدراسي ${select.value} كفصل افتراضي للواجهة الرئيسية.`;
+      say('تم تحديث الفصل الدراسي النشط.');
+    } catch (error) {
+      message.textContent = errorText(error);
+    } finally { button.disabled = false; }
+  });
   $('#site-settings-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.currentTarget;

@@ -176,7 +176,7 @@
           [
             r.kind_label || kindNames[r.kind] || 'إشعار',
             publicationState(r),
-            r.created_at && new Date(r.created_at).toLocaleDateString('ar-IQ'),
+            r.created_at && new Date(r.created_at).toLocaleDateString('ar-IQ', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Baghdad'}),
           ].filter(Boolean).join(' · '),
         ),
       );

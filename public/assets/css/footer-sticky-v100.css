@@ -1,0 +1,28 @@
+/* رِواق v100 — تذييل HTML ثابت في أسفل الصفحات القصيرة دون تثبيت فوق المحتوى.
+   يعمل على الهاتف واللوحي والحاسوب، ويبقى بعد المحتوى في الصفحات الطويلة. */
+html { min-height: 100%; }
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+body > .site-footer {
+  margin-block-start: auto !important;
+  flex: 0 0 auto;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+body > main,
+body > .study-card,
+body > .settings-layout,
+body > .v90-shell,
+body > .page-shell,
+body > .reader-shell {
+  flex: 0 0 auto;
+}
+@supports (min-height: 100dvh) {
+  body { min-height: 100dvh; }
+}

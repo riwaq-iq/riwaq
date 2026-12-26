@@ -11,7 +11,7 @@
   const kinds = { assignment: 'واجب', report: 'تقرير', research: 'بحث', software: 'برنامج المادة' };
   const icons = { assignment: 'list', report: 'file-text', research: 'book-open', software: 'download' };
   const date = new Intl.DateTimeFormat('ar-IQ', {
-    timeZone: 'Asia/Baghdad', dateStyle: 'medium', timeStyle: 'short',
+    timeZone: 'Asia/Baghdad', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
   const params = new URLSearchParams(location.search);
   let client;

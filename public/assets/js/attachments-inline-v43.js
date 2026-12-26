@@ -5,6 +5,7 @@
   document.querySelectorAll('.riwaq-attachments-open').forEach((btn) =>
     btn.addEventListener('click', () => {
       if (!dialog.open) dialog.showModal();
+      document.dispatchEvent(new Event('riwaq:attachments-open'));
     }),
   );
   document

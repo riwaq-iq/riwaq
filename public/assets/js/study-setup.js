@@ -8,6 +8,8 @@
     university = null,
     authMode = null,
     pendingUser = null;
+  let guestFlow = false;
+  let guestDraft = null;
   const key = 'riwaq-study-preferences';
   let submitting = false;
   let edited = false;
@@ -29,8 +31,9 @@
       else marker.removeAttribute('aria-current');
     });
     finalButton.textContent = index !== wizardSteps.at(-1) ? 'التالي' : signup
-      ? 'حفظ المسار وإنشاء الحساب' : 'حفظ مساري والدخول';
-    $('study-back').hidden = index === wizardSteps[0] && Boolean(pendingUser || !firstSetup);
+      ? 'حفظ المسار وإنشاء الحساب' : guestFlow ? 'متابعة' : 'حفظ مساري والدخول';
+    $('study-back').hidden = index === wizardSteps[0] && !guestFlow;
+    $('study-back').textContent = index === wizardSteps[0] ? 'العودة إلى خيارات الدخول' : 'السابق';
     if (focus) panes[index].querySelector('h2').focus({ preventScroll:true });
     message('');
   }
@@ -44,16 +47,27 @@
   function openAccess() {
     authMode = null;
     signup = null;
+    guestFlow = false;
+    guestDraft = null;
+    $('study-guest-confirm').hidden = true;
+    $('study-form').hidden = false;
     wizardSteps = [0, 1, 2];
     for (const field of document.querySelectorAll('[data-study-restored]')) {
       field.hidden = false;
       field.removeAttribute('data-study-restored');
     }
     $('study-password').value = '';
+    $('study-username').value = '';
+    $('study-email').value = '';
+    $('study-login-identity').value = '';
+    $('study-login-password').value = '';
+    $('study-birth-date').value = '';
+    $('study-phone').value = '';
     $('study-wizard').hidden = true;
     $('study-access').hidden = false;
     $('study-access-actions').hidden = false;
-    $('study-auth-form').hidden = true;
+    $('study-login-form').hidden = true;
+    $('study-signup-form').hidden = true;
     $('study-access-title').textContent = 'كيف تحب تبدأ؟';
     $('study-access-hint').hidden = false;
     $('study-access-title').focus({preventScroll:true});
@@ -74,15 +88,47 @@
     return true;
   }
 
+  async function returnGuestToAccess() {
+    try {
+      if (pendingUser?.is_anonymous) {
+        const result = await db.auth.signOut();
+        if (result.error) throw result.error;
+      }
+      pendingUser = null;
+      guestFlow = false;
+      guestDraft = null;
+      openAccess();
+      message('اختر الآن تسجيل الدخول أو إنشاء حساب، أو يمكنك متابعة التصفح كزائر مرة أخرى.');
+    } catch (error) {
+      window.RiwaqDebug?.warn('Unable to close guest session', error);
+      message('تعذّر إنهاء جلسة الزائر. حاول مرة أخرى.');
+    }
+  }
   $('study-back').onclick = () => {
+    if (step === wizardSteps[0] && guestFlow) { returnGuestToAccess(); return; }
     const previous = wizardSteps[wizardSteps.indexOf(step) - 1];
     if (previous === undefined) openAccess();
     else setStep(previous);
   };
-  $('study-guest').onclick = () => { signup = null; openWizard(); };
+  $('study-guest').onclick = () => {
+    signup = null;
+    if (!db) { message('تعذّر تحميل المسار الدراسي. تحقق من الاتصال ثم حاول مجدداً.'); return; }
+    pendingUser = null;
+    guestFlow = true;
+    guestDraft = null;
+    $('study-guest-confirm').hidden = true;
+    $('study-form').hidden = false;
+    openWizard();
+    message('أكمل بياناتك الدراسية. يمكنك العودة إلى خيارات الدخول من الزر أسفل النموذج.');
+  };
   db = window.RiwaqDb.get();
   const accountReady = db
-    ? db.auth.getUser().then(({ data }) => data?.user || null).catch(() => null)
+    ? db.auth.getUser().then(async ({ data }) => {
+        const user = data?.user || null;
+        // جلسات الزائر القديمة كانت تستخدم anonymous auth؛ أغلقها حتى يكون التصفح الجديد بلا جلسة دخول فعلاً.
+        if (user?.is_anonymous) { await db.auth.signOut().catch(() => {}); return null; }
+        return user;
+      }).catch(() => null)
     : Promise.resolve(null);
   const retryButton = $('study-retry');
   const message = (text, retry = null) => {
@@ -370,7 +416,7 @@
           localStorage.setItem('riwaq-teacher-hint', teaching ? '1' : '0');
         } catch {}
         if (!allowRedirect()) { message('تم إيقاف التحويل التلقائي لحماية الصفحة من التكرار. افتح الرئيسية من الأعلى.'); return; }
-        location.replace(owner.data !== true && teaching ? 'attendance.html?view=teacher' : 'index.html');
+        location.replace('index.html');
         return;
       }
       await catalog();
@@ -392,7 +438,7 @@
       $('study-wizard').hidden = true;
       $('study-access').hidden = false;
       $('study-access-actions').hidden = true;
-      $('study-auth-form').hidden = true;
+      $('study-login-form').hidden = true; $('study-signup-form').hidden = true;
       $('study-access-title').textContent = 'استرجاع المسار الدراسي';
       $('study-access-hint').hidden = true;
       message('تم تسجيل الدخول. تعذّر تحميل مسارك المحفوظ.', () => restoreAccount(user, { edit }));
@@ -409,6 +455,14 @@
     }
     const prefs = prefsFromForm();
     if (!prefs) return;
+    if (guestFlow && !guestDraft) {
+      guestDraft = prefs;
+      $('study-form').hidden = true;
+      $('study-guest-confirm').hidden = false;
+      $('study-guest-confirm-title').focus?.({ preventScroll: true });
+      message('راجع بياناتك، ثم اختر إن كنت تريد المتابعة كزائر أو العودة إلى خيارات الدخول.');
+      return;
+    }
     submitting = true;
     finalButton.disabled = true;
     message('');
@@ -420,7 +474,7 @@
           password: signup.password,
           options: {
             emailRedirectTo: new URL('study-setup.html', location.href).href,
-            data: { ...toProfile(prefs), group_code:prefs.group_code },
+            data: { ...toProfile(prefs), group_code:prefs.group_code, username:signup.username, birth_date:signup.birthDate || null, phone:signup.phone || '' },
           },
         });
         if (result.error) throw result.error;
@@ -428,7 +482,7 @@
         if (!result.data.session) {
           persist(prefs);
           openAccess();
-          message('تم طلب إنشاء الحساب. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.');
+          message('تم إنشاء الحساب. افتح رسالة التأكيد التي أُرسلت إلى بريدك، ثم سجّل الدخول.');
           return;
         }
         pendingUser = result.data.user;
@@ -452,52 +506,122 @@
     }
   });
 
+  $('study-guest-confirm-return').addEventListener('click', returnGuestToAccess);
+  $('study-guest-confirm-continue').addEventListener('click', async () => {
+    if (!guestDraft || submitting) return;
+    const button = $('study-guest-confirm-continue');
+    button.disabled = true;
+    message('جارٍ إنهاء جلسة الزائر وحفظ اختياراتك على هذا الجهاز…');
+    try {
+      if (pendingUser?.is_anonymous) {
+        const result = await db.auth.signOut();
+        if (result.error) throw result.error;
+      }
+      const prefs = guestDraft;
+      pendingUser = null;
+      guestFlow = false;
+      guestDraft = null;
+      $('study-guest-confirm').hidden = true;
+      persist(prefs);
+      await completed(prefs, null, firstSetup);
+    } catch (error) {
+      window.RiwaqDebug?.warn('Guest confirmation failed', error);
+      message('تعذّر إكمال التصفح كزائر. حاول مرة أخرى.');
+    } finally { button.disabled = false; }
+  });
+
   function showAuth(mode) {
     authMode = mode;
     $('study-access-actions').hidden = true;
-    $('study-auth-form').hidden = false;
+    $('study-login-form').hidden = mode !== 'login';
+    $('study-signup-form').hidden = mode !== 'signup';
     $('study-access-title').textContent = mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب';
-    $('study-auth-heading').hidden = true;
     $('study-access-hint').hidden = true;
-    $('study-auth-submit').textContent = mode === 'login' ? 'تسجيل الدخول' : 'التالي';
-    $('study-password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
-    $('study-password').minLength = mode === 'signup' ? 8 : 1;
-    $('study-email').focus();
+    if (mode === 'login') $('study-login-identity').focus();
+    else $('study-email').focus();
     message('');
   }
 
   $('study-login-tab').onclick = () => showAuth('login');
   $('study-signup-tab').onclick = () => showAuth('signup');
-  $('study-auth-cancel').onclick = openAccess;
-  $('study-auth-form').addEventListener('submit', async (event) => {
+  $('study-login-cancel').onclick = openAccess;
+  $('study-signup-cancel').onclick = openAccess;
+
+  // مقياس إرشادي لقوة كلمة المرور في نموذج إنشاء الحساب فقط.
+  $('study-password').addEventListener('input', () => {
+    const value = $('study-password').value;
+    let score = 0;
+    if (value.length >= 8) score++;
+    if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++;
+    if (/\d/.test(value)) score++;
+    if (/[^A-Za-z0-9]/.test(value)) score++;
+    const labels = ['ضعيفة جداً', 'ضعيفة', 'متوسطة', 'جيدة', 'قوية'];
+    $('study-password-strength-fill').style.width = `${score * 25}%`;
+    $('study-password-strength').dataset.strength = String(score);
+    $('study-password-strength-label').textContent = value ? labels[score] : 'قوة كلمة المرور';
+  });
+
+  $('study-login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (submitting || !authMode) return;
-    if (!db) return message('تعذّر الاتصال بخدمة الحسابات.');
-    const email = $('study-email').value.trim().toLowerCase();
-    const password = $('study-password').value;
-    if (authMode === 'signup') {
-      signup = { email, password };
-      $('study-password').value = '';
-      openWizard();
-      return;
-    }
-    const button = $('study-auth-submit');
+    if (submitting || !db) return;
+    const identity = $('study-login-identity').value.trim();
+    const password = $('study-login-password').value;
+    if (!identity || !password) return message('أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور.');
+    const button = $('study-login-form').querySelector('button[type="submit"]');
     submitting = true;
-    button.disabled = $('study-auth-cancel').disabled = true;
+    button.disabled = true;
     message('جارٍ تسجيل الدخول…');
     try {
-      const result = await db.auth.signInWithPassword({ email, password });
-      if (result.error) throw result.error;
-      $('study-password').value = '';
+      let user;
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity)) {
+        const result = await db.auth.signInWithPassword({ email: identity.toLowerCase(), password });
+        if (result.error) throw result.error;
+        user = result.data.user;
+      } else {
+        if (!/^[A-Za-z0-9_.-]{4,30}$/.test(identity)) throw Error('اسم المستخدم غير صالح.');
+        const response = await db.functions.invoke('riwaq-login-username', {
+          body: { username: identity, password }
+        });
+        if (response.error || !response.data?.access_token || !response.data?.refresh_token) {
+          throw response.error || Error('تعذّر تسجيل الدخول باسم المستخدم.');
+        }
+        const session = await db.auth.setSession({
+          access_token: response.data.access_token,
+          refresh_token: response.data.refresh_token
+        });
+        if (session.error) throw session.error;
+        user = session.data.user;
+      }
+      $('study-login-password').value = '';
       authMode = null;
-      await restoreAccount(result.data.user);
+      await restoreAccount(user);
     } catch (error) {
-      window.RiwaqDebug?.warn('Unable to sign in',error);
-      message('تعذّر تسجيل الدخول. تأكد من البريد وكلمة المرور ثم حاول ثانية.');
+      window.RiwaqDebug?.warn('Unable to sign in', error);
+      message('تعذّر تسجيل الدخول. تحقق من البيانات وحاول مجدداً.');
     } finally {
       submitting = false;
-      button.disabled = $('study-auth-cancel').disabled = false;
+      button.disabled = false;
     }
+  });
+
+  $('study-signup-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submitting || !db) return;
+    const email = $('study-email').value.trim().toLowerCase();
+    const username = $('study-username').value.trim();
+    const password = $('study-password').value;
+    const birthDate = $('study-birth-date').value || '';
+    const phone = $('study-phone').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message('أدخل بريداً إلكترونياً صحيحاً.');
+    if (!/^[A-Za-z0-9_.-]{4,30}$/.test(username) || username.toLowerCase() === 'jafar') {
+      return message('اسم المستخدم يجب أن يكون من 4 أحرف على الأقل، واسم jafar محجوز.');
+    }
+    if (password.length < 8) return message('كلمة المرور يجب ألا تقل عن 8 أحرف.');
+    if (birthDate && birthDate > new Date().toISOString().slice(0, 10)) return message('تاريخ الميلاد لا يمكن أن يكون في المستقبل.');
+    if (phone && !/^\+?[0-9\s()-]{7,20}$/.test(phone)) return message('تحقق من رقم الهاتف أو اتركه فارغاً.');
+    signup = { email, password, username, birthDate, phone };
+    $('study-password').value = '';
+    openWizard();
   });
 
   $('study-form').addEventListener('input', () => { edited = true; });

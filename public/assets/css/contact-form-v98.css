@@ -1,0 +1,10 @@
+.riwaq-contact-form { display:grid; gap:1rem; max-width:680px; margin-block:1.25rem; padding:clamp(1rem,3vw,1.4rem); border:1px solid var(--line); border-radius:18px; background:var(--surface); }
+.riwaq-contact-form label { display:grid; gap:.45rem; color:var(--text); font-weight:600; }
+.riwaq-contact-form :is(input,select,textarea) { width:100%; min-width:0; box-sizing:border-box; padding:.75rem .85rem; border:1px solid var(--line); border-radius:11px; background:var(--surface-raised,var(--surface)); color:var(--text); font:inherit; }
+.riwaq-contact-form textarea { resize:vertical; }
+.riwaq-contact-form button { justify-self:start; min-width:150px; }
+.riwaq-contact-trap { position:absolute!important; width:1px!important; height:1px!important; overflow:hidden!important; clip-path:inset(50%)!important; white-space:nowrap!important; }
+#riwaq-contact-status { min-height:1.4em; margin:0; color:var(--muted); }
+
+.riwaq-turnstile{min-height:66px;display:flex;align-items:center;justify-content:flex-start;overflow:visible}
+#riwaq-contact-status[data-state="error"]{color:var(--danger,#ef7777)}

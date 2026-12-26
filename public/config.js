@@ -9,5 +9,6 @@ window.PORTAL_CONFIG = {
   TELEGRAM_URL: '',   // مثال: https://t.me/اسم_القناة
   WHATSAPP_URL: '',   // مثال: https://whatsapp.com/channel/XXXXXXXX
   CONTACT_EMAIL: '',  // مثال: support@example.com
+  WEB3FORMS_ACCESS_KEY: '65d1f561-884b-4e7a-8e33-142496bf6caf', // مفتاح عام من Web3Forms لإشعارات البريد المجانية (250 رسالة شهرياً)
   DEBUG: false
 };

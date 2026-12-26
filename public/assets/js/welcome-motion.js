@@ -46,7 +46,7 @@
 
     const tl = g.timeline({ defaults: { ease: 'power3.out' } });
     tl.from(['.welcome-glow-one', '.welcome-glow-two'].map($), { scale: .6, autoAlpha: 0, duration: 1.6, stagger: .2 }, 0)
-      .from(book, { y: 40, scale: .86, autoAlpha: 0, rotate: -4, duration: 1.1, ease: 'back.out(1.6)' }, .1)
+      .from(book, { y: 40, scale: .86, rotate: -4, duration: 1.1, ease: 'back.out(1.6)' }, .1)
       .to(lines, { strokeDashoffset: 0, duration: 1.1, stagger: .12, ease: 'power2.inOut' }, .5)
       .from(cs, { scale: 0, autoAlpha: 0, duration: .7, stagger: .1, ease: 'back.out(2)' }, .7)
       .from($('.riwaq-welcome-eyebrow'), { y: 16, autoAlpha: 0, duration: .6 }, .6)

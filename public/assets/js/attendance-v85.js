@@ -5,7 +5,7 @@
   const params = new URLSearchParams(location.search);
   const token = params.get('session'), teacher = params.get('view') === 'teacher';
   const tz = 'Asia/Baghdad';
-  const localDate = new Intl.DateTimeFormat('ar-IQ',{timeZone:tz,dateStyle:'medium',timeStyle:'short'});
+  const localDate = new Intl.DateTimeFormat('ar-IQ',{timeZone:tz,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const localTime = new Intl.DateTimeFormat('ar-IQ',{timeZone:tz,hour:'numeric',minute:'2-digit'});
   const nums = new Intl.NumberFormat('ar-IQ');
   let assignments = [], sessions = [], roll = [], selected = null, lecture = null;

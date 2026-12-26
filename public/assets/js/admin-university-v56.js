@@ -273,7 +273,7 @@
       }
     }
     [accounts, grants] = await Promise.all([
-      readPages('profiles', 'id,display_name,email,role,job_title'),
+      readPages('profiles', 'id,display_name,email,username,is_anonymous,role,job_title'),
       readPages('riwaq_delegations', '*'),
     ]);
     accounts.sort((a, b) => (a.display_name || '').localeCompare(b.display_name || '', 'ar'));
@@ -359,7 +359,7 @@
     host.replaceChildren();
     for (const item of batches) {
       const row = node('div', '', 'admin-row');
-      row.append(node('span', new Date(item.created_at).toLocaleString('ar-IQ')));
+      row.append(node('span', new Date(item.created_at).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'})));
       if (item.undone_at) row.append(node('small', 'تم التراجع'));
       else
         row.append(

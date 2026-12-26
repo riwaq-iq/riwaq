@@ -38,7 +38,9 @@ function datePair() {
 }
 function accountLabel(account) {
   const name=account.display_name || account.email || 'حساب';
-  return (account.display_name && account.email ? name+' · '+account.email : name+' · '+account.id.slice(-6));
+  const kind=account.is_anonymous ? 'زائر' : 'حساب';
+  const handle=account.username ? '@'+account.username : (account.email || account.id.slice(-6));
+  return `${name} · ${kind} · ${handle}`;
 }
 function selectedGroup() { return catalog.groups.find(row=>row.id===value('group')); }
 function lockScope(on) {
@@ -268,7 +270,7 @@ async function start() {
     ['groups','academic_groups','id,code,stage_id,shift,active,sort_order'],
     ['schools','riwaq_universities','id,name'],
     ['subjects','subjects','id,name,university_id,academic_department_id,academic_stage_id,group_code,study_shift'],
-    ['accounts','profiles','id,display_name,email,job_title']
+    ['accounts','profiles','id,display_name,email,username,is_anonymous,job_title']
   ];
   await Promise.all(lists.map(async([key,table,fields])=>{
     catalog[key]=(await pages(()=>db.from(table).select(fields).order('id'))).filter(r=>r.active!==false);

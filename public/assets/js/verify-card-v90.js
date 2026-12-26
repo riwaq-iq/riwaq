@@ -14,7 +14,7 @@
     if(!data?.valid) { status.textContent='هذه البطاقة غير صالحة أو تم إيقافها.'; status.dataset.state='invalid'; return; }
     field('verified-name',data.name);field('verified-department',data.department);field('verified-stage',data.stage);
     field('verified-shift',data.shift);field('verified-group',data.group_code);
-    field('verified-issued',data.issued_at?new Date(data.issued_at).toLocaleDateString('ar-IQ'):'');
+    field('verified-issued',data.issued_at?new Date(data.issued_at).toLocaleDateString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Baghdad'}):'');
     result.hidden=false;status.textContent='البطاقة صالحة وفق بيانات رواق.';status.dataset.state='valid';
   }
   verify().catch(()=>{status.textContent='تعذّر التحقق من البطاقة. حاول عند توفر اتصال بالإنترنت.';status.dataset.state='invalid';});

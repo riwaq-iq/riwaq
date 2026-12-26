@@ -13,10 +13,11 @@
     <script defer src="assets/js/security.js?v=80"></script>
     <script defer src="assets/js/supabase-client.js?v=80"></script>
     <script defer src="assets/js/student-guide.js?v=77"></script>
-    <script defer src="assets/js/study-setup.js?v=93"></script>
+    <script defer src="assets/js/study-setup.js?v=110"></script>
     <script defer="" src="assets/js/release-public-v43.js?v=77"></script>
     <script src="assets/js/theme.js?v=77"></script>
-    <link href="assets/css/study-setup.css?v=86" rel="stylesheet" />
+    <link href="assets/css/study-setup.css?v=101" rel="stylesheet" />
+    <link href="assets/css/study-setup-v110.css?v=110" rel="stylesheet" />
     <link href="assets/css/typography.css?v=81" rel="stylesheet" />
     <link href="assets/css/launch-polish.css?v=77" rel="stylesheet" />
     <link href="assets/css/welcome.css?v=77" rel="stylesheet" />
@@ -38,13 +39,15 @@
     <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
   <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
 <link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
-<script defer src="assets/js/site-chrome.js?v=93"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<script defer src="assets/js/site-chrome.js?v=101"></script><script defer src="assets/js/site-nav.js?v=102"></script>
 <link rel="stylesheet" href="assets/css/layout-v88.css">
   <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
 <link rel="stylesheet" href="assets/css/site-footer.css?v=91">
 <link rel="stylesheet" href="assets/css/site-header.css?v=93">
 <link rel="stylesheet" href="assets/css/riwaq-v91.css?v=93">
-<link rel="stylesheet" href="assets/css/v96-mobile-fixes.css?v=96">
+<link rel="stylesheet" href="assets/css/v96-mobile-fixes.css?v=97">
+    <link rel="stylesheet" href="assets/css/mobile-footer-v99.css?v=99" />
+<link rel="stylesheet" href="assets/css/footer-sticky-v100.css?v=101">
 </head>
   <body class="study-body">
     <div
@@ -165,19 +168,53 @@
             <button class="study-save" id="study-signup-tab" type="button">إنشاء حساب</button>
             <button class="study-link" id="study-guest" type="button">متابعة بدون تسجيل الدخول</button>
           </div>
-          <!-- قالب الدخول قابل للتبديل. أبقِ معرّفات النموذج والحقول والأزرار. -->
-          <form data-access-design class="study-auth-form riwaq-ui ui-form" hidden id="study-auth-form">
-            <h2 id="study-auth-heading">تسجيل الدخول</h2>
-            <label class="ui-field">البريد الإلكتروني
-              <input autocomplete="email" id="study-email" required type="email" />
+          <!-- نموذج تسجيل الدخول مستقل ومكتوب مباشرة في HTML -->
+          <form class="study-auth-form riwaq-ui ui-form" hidden id="study-login-form" novalidate>
+            <h2>تسجيل الدخول</h2>
+            <label class="ui-field" for="study-login-identity">البريد الإلكتروني أو اسم المستخدم
+              <input id="study-login-identity" name="identity" type="text" autocomplete="username"
+                required maxlength="254" placeholder="البريد الإلكتروني أو اسم المستخدم" />
             </label>
-            <label class="ui-field">كلمة المرور
-              <input autocomplete="current-password" id="study-password" required type="password" />
+            <label class="ui-field" for="study-login-password">كلمة المرور
+              <input id="study-login-password" name="password" type="password"
+                autocomplete="current-password" required />
             </label>
-            <button class="study-save ui-button" id="study-auth-submit" type="submit">تسجيل الدخول</button>
-            <button class="study-link" id="study-auth-cancel" type="button">العودة إلى خيارات الدخول</button>
+            <button class="study-save ui-button" type="submit">تسجيل الدخول</button>
+            <button class="study-link" id="study-login-cancel" type="button">العودة إلى خيارات الدخول</button>
           </form>
-          <!-- نهاية قالب الدخول -->
+
+          <!-- نموذج إنشاء الحساب مستقل عن نموذج تسجيل الدخول -->
+          <form class="study-auth-form riwaq-ui ui-form" hidden id="study-signup-form" novalidate>
+            <h2>إنشاء حساب جديد</h2>
+            <label class="ui-field" for="study-email">البريد الإلكتروني
+              <input id="study-email" name="email" type="email" autocomplete="email"
+                required placeholder="example@email.com" />
+            </label>
+            <label class="ui-field" for="study-username">اسم المستخدم
+              <input id="study-username" name="username" type="text" autocomplete="username"
+                minlength="4" maxlength="30" pattern="[A-Za-z0-9_.-]{4,30}"
+                required placeholder="من 4 إلى 30 حرفاً" />
+            </label>
+            <div class="study-grid">
+              <label class="ui-field" for="study-birth-date">تاريخ الميلاد (اختياري)
+                <input id="study-birth-date" name="birth_date" type="date" autocomplete="bday" />
+              </label>
+              <label class="ui-field" for="study-phone">رقم الهاتف (اختياري)
+                <input id="study-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" />
+              </label>
+            </div>
+            <label class="ui-field" for="study-password">كلمة المرور
+              <input id="study-password" name="password" type="password" autocomplete="new-password"
+                minlength="8" required />
+            </label>
+            <div class="password-strength" id="study-password-strength" aria-live="polite">
+              <span class="password-strength-track"><span id="study-password-strength-fill"></span></span>
+              <span id="study-password-strength-label">قوة كلمة المرور</span>
+            </div>
+            <button class="study-save ui-button" type="submit">التالي</button>
+            <button class="study-link" id="study-signup-cancel" type="button">العودة إلى خيارات الدخول</button>
+          </form>
+          <!-- نهاية نماذج المصادقة المستقلة -->
         </section>
 
         <section id="study-wizard" hidden>
@@ -204,7 +241,7 @@
                   <select id="study-department" required><option value="">جارٍ تحميل الأقسام…</option></select>
                 </label>
                 <label class="ui-field">المرحلة الدراسية
-                  <select id="study-stage" disabled required><option value="">اختر القسم أولًا</option></select>
+                  <select id="study-stage" required><option value="">اختر القسم أولًا</option></select>
                 </label>
               </div>
             </section>
@@ -213,13 +250,13 @@
               <div class="study-grid">
                 <label class="ui-field">نوع الدراسة
                   <select id="study-shift" required>
-                    <option value="" disabled>اختر الدوام</option>
+                    <option value="">اختر الدوام</option>
                     <option value="morning" selected>صباحي</option>
                     <option value="evening">مسائي</option>
                   </select>
                 </label>
                 <label class="ui-field">المجموعة الدراسية
-                  <select id="study-group" disabled required><option value="">اختر المرحلة والدوام أولًا</option></select>
+                  <select id="study-group" required><option value="">اختر المرحلة والدوام أولًا</option></select>
                 </label>
               </div>
             </section>
@@ -228,6 +265,15 @@
               <button class="study-save ui-button" id="study-continue" type="submit">التالي</button>
             </div>
           </form>
+          <section class="study-guest-confirm" id="study-guest-confirm" hidden aria-labelledby="study-guest-confirm-title">
+            <div class="study-guest-confirm-icon" aria-hidden="true">👋</div>
+            <h2 id="study-guest-confirm-title" tabindex="-1">هل أنت متأكد من تصفح رِواق بدون تسجيل دخول؟</h2>
+            <p>يمكنك متابعة التصفح كزائر، أو العودة إلى خيارات الدخول وإنشاء حساب للاستفادة من خدمات الحساب وحفظ بياناتك.</p>
+            <div class="study-guest-confirm-actions">
+              <button class="study-link" id="study-guest-confirm-return" type="button">العودة إلى خيارات الدخول</button>
+              <button class="study-save ui-button" id="study-guest-confirm-continue" type="button">متابعة إلى رِواق بدون تسجيل دخول</button>
+            </div>
+          </section>
         </section>
         <p aria-live="polite" id="study-message" role="status"></p>
         <button class="study-link" id="study-retry" type="button" hidden>إعادة المحاولة</button>
@@ -248,7 +294,6 @@
           <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"></path></svg></span>
           <span>
             <strong>رواق</strong>
-            <small id="footer-tagline">مرجعك الدراسي، مرتب وبسيط.</small>
           </span>
         </a>
         <p class="site-footer-credit">تم تطوير الموقع بواسطة جعفر</p>
@@ -257,6 +302,9 @@
           <a href="settings.html">الإعدادات</a>
           <a id="footer-contact-link" href="help.html#contact">تواصل معنا</a>
         </nav>
+        <small class="site-footer-copyright-1"></small>
+        <small class="site-footer-copyright">جميع الحقوق محفوظة © 2026 رِواق</small>
+
         <details class="site-footer-more" id="campus-footer-more" hidden>
           <summary>روابط إضافية</summary>
           <nav id="campus-footer-study" aria-label="روابط دراسية إضافية"></nav>

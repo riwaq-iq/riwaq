@@ -38,9 +38,29 @@
 @media (max-width: 640px) {
   html, body { max-width: 100%; overflow-x: clip; }
   .home-page main, .home-page section, .admin-body main, .study-body main { min-width: 0; }
-  .subjects-grid, .subjects-grid.list-view { grid-template-columns: minmax(0, 1fr); }
+  .subjects-grid.list-view { grid-template-columns: minmax(0, 1fr); }
   .subjects-grid > *, .subjects-grid.list-view > * { min-width: 0; max-width: 100%; }
   .admin-body .admin-content, .admin-body .admin-panel, .admin-body .panel-heading { min-width: 0; }
   .study-card { width: 100%; max-width: 420px; margin-inline: auto; }
   .study-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* v97: mobile footer layout — no cramped inline columns or clipped contact links. */
+.site-footer { box-sizing:border-box; width:100%; min-width:0; }
+.site-footer-inner { box-sizing:border-box; min-width:0; }
+.site-footer-brand, .site-footer-primary, .site-footer-credit { min-width:0; max-width:100%; }
+.site-footer-brand small { overflow-wrap:anywhere; }
+@media (max-width: 640px) {
+  .site-footer { padding:10px!important; }
+  .site-footer .site-footer-inner, .rq-footer .site-footer-inner { display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:.35rem !important; padding:15px !important; text-align:center; }
+  .site-footer-brand { width:100%; justify-content:center; flex-basis:auto !important; }
+  .site-footer-primary { width:100%; justify-content:center !important; align-items:center; gap:.15rem .85rem !important; }
+  .site-footer-primary a { min-height:40px; padding-inline:.25rem; white-space:normal; text-align:center; }
+  .site-footer .site-footer-credit { white-space:normal !important; overflow-wrap:anywhere; line-height:1.6; }
+  .site-footer-more { width:100%; text-align:center; }
+}
+
+.exam-plan-public { margin-block:1rem 1.35rem; min-width:0; }
+.exam-plan-public-title { margin:0 0 .65rem; padding:.65rem .9rem; border:1px solid var(--line); border-radius:.85rem; background:var(--surface); font-size:1rem; font-weight:700; }
+.exam-plan-guidance { padding:.75rem .9rem; border:1px solid var(--line); border-radius:.8rem; background:var(--surface); line-height:1.8; }

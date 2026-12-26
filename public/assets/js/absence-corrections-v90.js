@@ -3,7 +3,7 @@
   const db=window.RiwaqDb?.get();
   const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;return n;};
   const statusLabel={pending:'بانتظار المراجعة',approved:'تم قبول الطلب وتصحيح الحضور',rejected:'تم رفض الطلب'};
-  const date=value=>value?new Date(value).toLocaleString('ar-IQ'):'—';
+  const date=value=>value?new Date(value).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'}):'—';
   async function student(){
     const anchor=document.getElementById('absence');
     if(!anchor||document.getElementById('absence-corrections-v90'))return;

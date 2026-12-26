@@ -58,12 +58,13 @@
   }
 
   async function readCatalog(db) {
-    const [departments, stages, groups] = await Promise.all([
+    const [departments, stages, groups, subjects] = await Promise.all([
       data(db.from('academic_departments').select('id,name,university_id,active').order('name')),
       data(db.from('academic_stages').select('id,name,department_id,active').order('sort_order')),
       data(db.from('academic_groups').select('id,code,stage_id,shift,active').order('sort_order')),
+      data(db.from('subjects').select('id,name,semester,university_id,academic_department_id,academic_stage_id,study_shift,group_code').order('name')),
     ]);
-    return { departments, stages, groups };
+    return { departments, stages, groups, subjects };
   }
 
   function scopeLabel(rule, catalog) {
@@ -228,6 +229,7 @@
       }
       fields.stage_id.disabled ||= !department;
       fields.group_code.disabled ||= !stage || !fields.shift.value || !groups.length;
+      refreshNoteSubjectOptions();
     }
 
     function currentScope() {
@@ -247,6 +249,30 @@
       };
     }
 
+    function refreshNoteSubjectOptions() {
+      const row = rows.get('notes');
+      if (!row?.subjectSelect) return;
+      const catalog = getCatalog();
+      const scope = currentScope();
+      const selected = new Set([...row.subjectSelect.selectedOptions].map((option) => option.value).filter(Boolean));
+      const available = (catalog.subjects || []).filter((subject) =>
+        (!scope.university_id || !subject.university_id || subject.university_id === scope.university_id) &&
+        (!scope.department_id || !subject.academic_department_id || subject.academic_department_id === scope.department_id) &&
+        (!scope.stage_id || !subject.academic_stage_id || subject.academic_stage_id === scope.stage_id) &&
+        (!scope.shift || !subject.study_shift || subject.study_shift === scope.shift) &&
+        (!scope.group_code || !subject.group_code || subject.group_code === scope.group_code)
+      );
+      const next = available.map((subject) => {
+        const option = new Option(`${subject.name}${subject.semester ? ' · الفصل ' + subject.semester : ''}`, subject.id);
+        option.selected = selected.has(subject.id);
+        return option;
+      });
+      for (const id of selected) {
+        if (!next.some((option) => option.value === id)) next.push(new Option('مادة محفوظة خارج النطاق الحالي', id, false, true));
+      }
+      row.subjectSelect.replaceChildren(...next);
+    }
+
     function refreshModules() {
       const scope = currentScope();
       let selected = 0;
@@ -262,6 +288,8 @@
     }
 
     function addModule(key, previous) {
+      const previousRows = key === 'notes' ? (Array.isArray(previous) ? previous : previous ? [previous] : []) : (previous ? [previous] : []);
+      const previousPrimary = previousRows[0] || null;
       const row = element('div', '', 'rv59-module');
       const label = element('label', '', 'rv59-module-label');
       const choice = document.createElement('input');
@@ -279,7 +307,7 @@
         const title = operations[action];
         const input = document.createElement('input');
         input.type = 'checkbox';
-        input.checked = previous ? Boolean(previous[action]) : action === 'can_view';
+        input.checked = previousPrimary ? Boolean(previousPrimary[action]) : action === 'can_view';
         input.setAttribute('aria-label', title + ' — ' + moduleLabel(key));
         const actionLabel = element('label');
         const displayTitle = ['campus_summary','campus_session','campus_missing','campus_term_request'].includes(key)
@@ -287,6 +315,36 @@
         actionLabel.append(input, element('span', displayTitle));
         controls.append(actionLabel);
         inputs[action] = input;
+      }
+      let subjectSelect = null;
+      if (key === 'notes') {
+        const subjectLabel = element('label', 'المواد المسموح بها (اختر مادة أو أكثر؛ اترك الاختيار فارغاً للسماح بكل المواد)', 'rv59-subject-scope');
+        subjectSelect = document.createElement('select');
+        subjectSelect.multiple = true;
+        subjectSelect.size = 7;
+        subjectSelect.setAttribute('aria-label', 'المواد المسموح للمشرف بإدارة ملازمها');
+        const catalog = getCatalog();
+        const selectedIds = new Set(previousRows.map((item) => item.subject_id).filter(Boolean));
+        const scope = currentScope();
+        const inScopeSubjects = (catalog.subjects || []).filter((subject) =>
+          (!scope.university_id || !subject.university_id || subject.university_id === scope.university_id) &&
+          (!scope.department_id || !subject.academic_department_id || subject.academic_department_id === scope.department_id) &&
+          (!scope.stage_id || !subject.academic_stage_id || subject.academic_stage_id === scope.stage_id) &&
+          (!scope.shift || !subject.study_shift || subject.study_shift === scope.shift) &&
+          (!scope.group_code || !subject.group_code || subject.group_code === scope.group_code)
+        );
+        const optionsList = inScopeSubjects.map((subject) => {
+          const option = new Option(`${subject.name}${subject.semester ? ' · الفصل ' + subject.semester : ''}`, subject.id);
+          option.selected = selectedIds.has(subject.id);
+          return option;
+        });
+        for (const item of previousRows) {
+          if (item.subject_id && !optionsList.some((option) => option.value === item.subject_id))
+            optionsList.push(new Option('مادة محفوظة', item.subject_id, false, true));
+        }
+        subjectSelect.replaceChildren(...optionsList);
+        subjectLabel.append(subjectSelect);
+        controls.append(subjectLabel);
       }
       const notice = element(
         'p',
@@ -297,7 +355,7 @@
       );
       row.append(controls, notice);
       choice.addEventListener('change', refreshModules);
-      rows.set(key, { choice, controls, inputs, previous, notice });
+      rows.set(key, { choice, controls, inputs, previous: key === 'notes' ? previousRows : previousPrimary, subjectSelect, notice });
       (campusModules[key] ? campusContent : content).append(row);
     }
 
@@ -321,9 +379,10 @@
       content.replaceChildren();
       campusContent.replaceChildren();
       rows.clear();
-      const previous = new Map(existing.map((item) => [item.permission, item]));
-      for (const key of new Set([...Object.keys(campusModules),...Object.keys(modules),...previous.keys()]))
-        addModule(key, previous.get(key));
+      const notesPrevious = existing.filter((item) => item.permission === 'notes');
+      const previous = new Map(existing.filter((item) => item.permission !== 'notes').map((item) => [item.permission, item]));
+      const keys = new Set([...Object.keys(campusModules), ...Object.keys(modules), ...previous.keys(), 'notes']);
+      for (const key of keys) addModule(key, key === 'notes' ? notesPrevious : previous.get(key));
       dialog.querySelector('[data-editor-campus]').open = !existing.length || existing.some((rule)=>campusModules[rule.permission]);
       dialog.querySelector('[data-editor-main]').open = existing.some((rule)=>!campusModules[rule.permission]);
       dialog.querySelector('#rv59-editor-title').textContent = existing.length
@@ -369,11 +428,30 @@
           );
           if (!Object.values(flags).some(Boolean))
             throw Error('اختر عملية واحدة على الأقل في ' + moduleLabel(permission) + '.');
-          rules.push({
-            id: previous?.id || null,
-            expected: previous || null,
-            rule: { permission, ...scope, ...flags, enabled: previous?.enabled ?? true },
-          });
+          if (permission === 'notes') {
+            const chosen = [...(row.subjectSelect?.selectedOptions || [])].map((option) => option.value).filter(Boolean);
+            const subjectIds = chosen.length ? chosen : [null];
+            const priorRows = Array.isArray(row.previous) ? row.previous : [];
+            const usedIds = new Set();
+            for (let index = 0; index < subjectIds.length; index++) {
+              const subjectId = subjectIds[index];
+              let prior = priorRows.find((item) => item.subject_id === subjectId && !usedIds.has(item.id));
+              if (!prior && index === 0) prior = priorRows.find((item) => !usedIds.has(item.id));
+              if (!prior && !subjectId) prior = priorRows.find((item) => !usedIds.has(item.id));
+              if (prior?.id) usedIds.add(prior.id);
+              rules.push({
+                id: prior?.id || null,
+                expected: prior || null,
+                rule: { permission, ...scope, subject_id: subjectId, ...flags, enabled: prior?.enabled ?? true },
+              });
+            }
+          } else {
+            rules.push({
+              id: previous?.id || null,
+              expected: previous || null,
+              rule: { permission, ...scope, ...flags, enabled: previous?.enabled ?? true },
+            });
+          }
         }
         const title = fields.job_title.value.trim();
         const previousTitle = activeAccount.job_title || '';
@@ -469,7 +547,8 @@
         const matching = batches.find(
           (batch) =>
             scopeKey(batch[0]) === scopeKey(right) &&
-            !batch.some((item) => item.permission === right.permission),
+            !batch.some((item) => item.permission === right.permission &&
+              (right.permission !== 'notes' || item.subject_id === right.subject_id)),
         );
         if (matching) matching.push(right);
         else batches.push([right]);
@@ -488,9 +567,13 @@
             .filter(([key]) => right[key])
             .map(([key]) => operations[key]);
           text.append(
-            element('strong', moduleLabel(right.permission)),
+            element('strong', right.permission === 'notes'
+              ? moduleLabel(right.permission) + ' · ' + (right.subject_id
+                ? (getCatalog().subjects || []).find((subject) => subject.id === right.subject_id)?.name || 'مادة محفوظة'
+                : 'جميع المواد')
+              : moduleLabel(right.permission)),
             element('small', [...labels, right.enabled ? 'مفعّلة' : 'موقوفة',
-              right.expires_at && (Date.parse(right.expires_at)<=Date.now()?'منتهية':'تنتهي '+new Date(right.expires_at).toLocaleString('ar-IQ',{timeZone:'Asia/Baghdad'}))].filter(Boolean).join(' · ')),
+              right.expires_at && (Date.parse(right.expires_at)<=Date.now()?'منتهية':'تنتهي '+new Date(right.expires_at).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'}))].filter(Boolean).join(' · ')),
           );
           item.append(text);
           if (canEdit) {

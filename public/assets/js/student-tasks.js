@@ -9,7 +9,7 @@
   const labels = { custom: 'مهمة شخصية', chapter: 'إكمال فصل', subject: 'مرتبطة بمادة' };
   const timeZone = 'Asia/Baghdad';
   const dateKey = new Intl.DateTimeFormat('sv-SE', { timeZone });
-  const dateLabel = new Intl.DateTimeFormat('ar-IQ', { dateStyle: 'medium', timeZone });
+  const dateLabel = new Intl.DateTimeFormat('ar-IQ', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone });
   const groups = {
     overdue: 'المتأخرة',
     today: 'اليوم',

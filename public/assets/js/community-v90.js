@@ -9,7 +9,7 @@
     const response=await db.rpc('riwaq_community_replies_list_v90',{p_post:post.id});
     if(response.error)throw response.error;
     const list=el('div','','community-replies');
-    (response.data||[]).forEach(row=>{const item=el('article','','community-reply');item.append(el('strong',row.author_name),el('p',row.body),el('small',new Date(row.created_at).toLocaleString('ar-IQ')));list.append(item);});
+    (response.data||[]).forEach(row=>{const item=el('article','','community-reply');item.append(el('strong',row.author_name),el('p',row.body),el('small',new Date(row.created_at).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'})));list.append(item);});
     const form=document.createElement('form');form.className='community-reply-form';
     const input=document.createElement('textarea');input.required=true;input.maxLength=2500;input.rows=2;input.placeholder='اكتب ردك…';
     const send=el('button','إرسال الرد','community-button');send.type='submit';form.append(input,send);
@@ -38,7 +38,7 @@
     feed.replaceChildren();
     for(const row of response.data||[]){
       const article=el('article','','community-post');
-      const head=el('div','','community-post-head');head.append(el('strong',row.title),el('small',row.subject_name+' · '+new Date(row.created_at).toLocaleDateString('ar-IQ')));
+      const head=el('div','','community-post-head');head.append(el('strong',row.title),el('small',row.subject_name+' · '+new Date(row.created_at).toLocaleDateString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Baghdad'})));
       article.append(head,el('p',row.body),el('small',row.author_name+' · '+row.reply_count+' ردود'));
       const toggle=el('button','عرض النقاش والرد','community-button secondary');toggle.type='button';
       const panel=el('div','','community-discussion');panel.hidden=true;

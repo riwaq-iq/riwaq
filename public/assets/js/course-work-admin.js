@@ -159,7 +159,7 @@
           text('p', [states[item.status], item.group_code ? 'المجموعة ' + item.group_code : 'كل مجموعات المادة'].join(' · '), 'course-meta'),
           text('p', item.requirements || item.install_notes));
         if (item.due_at) {
-          row.append(text('p', 'التسليم ' + new Date(item.due_at).toLocaleString('ar-IQ', { timeZone: 'Asia/Baghdad' }), 'course-meta'));
+          row.append(text('p', 'التسليم ' + new Date(item.due_at).toLocaleString('ar-IQ', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone: 'Asia/Baghdad' }), 'course-meta'));
         }
         const actions = text('div', '', 'course-actions');
         if (item.can_update) actions.append(button('تعديل', () => open(item)));

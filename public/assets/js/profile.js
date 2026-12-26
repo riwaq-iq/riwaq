@@ -36,10 +36,35 @@
       data: { session },
     } = await db.auth.getSession();
     user = session?.user;
+    if (user?.user_metadata?.riwaq_guest_conversion_pending === true) {
+      const refreshed = await db.auth.refreshSession();
+      if (!refreshed.error && refreshed.data?.user) user = refreshed.data.user;
+      else {
+        const current = await db.auth.getUser();
+        if (!current.error && current.data?.user) user = current.data.user;
+      }
+    }
     if (!user) {
       loading.hidden = true;
       $('#profile-login-required').hidden = false;
       return;
+    }
+    const guestUpgrade = $('#profile-guest-upgrade');
+    const guestEmailForm = $('#profile-guest-upgrade-email-form');
+    const guestPasswordForm = $('#profile-guest-upgrade-password-form');
+    const normalEmailForm = $('#profile-email-form');
+    const guestConversionPending = user.user_metadata?.riwaq_guest_conversion_pending === true;
+    if (user.is_anonymous || guestConversionPending) {
+      if (guestUpgrade) guestUpgrade.hidden = false;
+      if (normalEmailForm) normalEmailForm.hidden = true;
+      if (guestEmailForm) guestEmailForm.hidden = !user.is_anonymous;
+      if (guestPasswordForm) guestPasswordForm.hidden = user.is_anonymous;
+      if (!user.is_anonymous && guestPasswordForm) {
+        const status = $('#profile-guest-upgrade-password-status');
+        if (status) status.textContent = 'تم تأكيد البريد. أنشئ كلمة مرور لإكمال التحويل.';
+      }
+    } else if (guestUpgrade) {
+      guestUpgrade.hidden = true;
     }
     $('#profile-account-name').textContent =
       user.user_metadata?.display_name || user.email?.split('@')[0] || 'الطالب';
@@ -163,6 +188,102 @@
       btn.disabled = false;
     }
   });
+  $('#profile-guest-upgrade-email-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!db || !user?.is_anonymous) return;
+    const button = $('#profile-guest-upgrade-email-submit');
+    const status = $('#profile-guest-upgrade-email-status');
+    const email = $('#profile-guest-upgrade-email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      status.textContent = 'أدخل بريداً إلكترونياً صحيحاً.';
+      return;
+    }
+    button.disabled = true;
+    status.textContent = 'جارٍ ربط البريد بالحساب الحالي…';
+    try {
+      const response = await db.auth.updateUser(
+        { email, data: { ...(user.user_metadata || {}), riwaq_guest_conversion_pending: true } },
+        { emailRedirectTo: new URL('account.html', location.href).href },
+      );
+      if (response.error) {
+        if (response.error.code === 'email_exists' || /already|exists/i.test(response.error.message || ''))
+          throw Error('هذا البريد مرتبط بحساب آخر. سجّل الدخول إلى الحساب الموجود؛ لا ننقل بيانات الزائر تلقائياً إلى حساب آخر حتى لا تختلط بيانات المستخدمين.');
+        throw response.error;
+      }
+      user = response.data?.user || user;
+      if (user.is_anonymous === false) {
+        guestEmailForm.hidden = true;
+        guestPasswordForm.hidden = false;
+        status.textContent = 'تم ربط البريد. أكمل بإنشاء كلمة المرور.';
+      } else {
+        status.textContent = 'أرسلنا رسالة تأكيد إلى بريدك. افتح رابط التأكيد، ثم ارجع إلى صفحة حسابي لإكمال إنشاء كلمة المرور. لا تسجّل الخروج قبل إكمال الخطوة.';
+      }
+    } catch (error) {
+      status.textContent = error.message || 'تعذّر ربط البريد. حاول مرة أخرى.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('#profile-guest-upgrade-refresh')?.addEventListener('click', async () => {
+    const status = $('#profile-guest-upgrade-email-status');
+    const button = $('#profile-guest-upgrade-refresh');
+    button.disabled = true;
+    try {
+      const refreshed = await db.auth.refreshSession();
+      if (refreshed.error) throw refreshed.error;
+      const current = await db.auth.getUser();
+      if (current.error) throw current.error;
+      user = current.data?.user || user;
+      if (user && user.is_anonymous === false && user.user_metadata?.riwaq_guest_conversion_pending === true) {
+        $('#profile-guest-upgrade-email-form').hidden = true;
+        $('#profile-guest-upgrade-password-form').hidden = false;
+        $('#profile-guest-upgrade-password-status').textContent = 'تم تأكيد البريد. أنشئ كلمة المرور لإكمال التحويل.';
+      } else {
+        status.textContent = 'لم يظهر تأكيد البريد بعد. افتح رابط التأكيد في الرسالة ثم اضغط هذا الزر مرة أخرى.';
+      }
+    } catch (error) {
+      status.textContent = error.message || 'تعذّر تحديث حالة الحساب.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('#profile-guest-upgrade-password-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!db) return;
+    const status = $('#profile-guest-upgrade-password-status');
+    const button = event.currentTarget.querySelector('[type="submit"]');
+    const password = $('#profile-guest-upgrade-password').value;
+    const confirmPassword = $('#profile-guest-upgrade-password-confirm').value;
+    if (password.length < 8) { status.textContent = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.'; return; }
+    if (password !== confirmPassword) { status.textContent = 'كلمتا المرور غير متطابقتين.'; return; }
+    button.disabled = true;
+    status.textContent = 'جارٍ حفظ كلمة المرور…';
+    try {
+      const refreshed = await db.auth.refreshSession();
+      if (refreshed.error) throw refreshed.error;
+      const current = await db.auth.getUser();
+      if (current.error) throw current.error;
+      if (!current.data?.user || current.data.user.is_anonymous) {
+        throw Error('لم يكتمل تأكيد البريد بعد. افتح رسالة التأكيد أولاً، ثم أعد تحميل الصفحة.');
+      }
+      const saved = await db.auth.updateUser({ password });
+      if (saved.error) throw saved.error;
+      const clearFlag = await db.auth.updateUser({ data: { riwaq_guest_conversion_pending: null } });
+      if (clearFlag.error) window.RiwaqDebug?.warn('Guest conversion flag cleanup failed', clearFlag.error);
+      user = clearFlag.data?.user || saved.data?.user || current.data.user;
+      $('#profile-guest-upgrade').hidden = true;
+      if ($('#profile-email-form')) $('#profile-email-form').hidden = false;
+      $('#profile-account-email').textContent = user.email || '';
+      status.textContent = 'أصبح حسابك دائماً. بقيت بياناتك ومسارك الدراسي مرتبطة بالحساب نفسه.';
+    } catch (error) {
+      status.textContent = error.message || 'تعذّر إكمال تحويل الحساب.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   $('#profile-email-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!db || !user) return;

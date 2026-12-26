@@ -20,13 +20,13 @@
     <script defer src="assets/js/security.js?v=80"></script>
     <script defer src="assets/js/supabase-client.js?v=80"></script>
     <script defer src="assets/js/private-avatar-v57.js?v=77"></script>
-    <script defer src="assets/js/campus-data.js?v=90"></script>
-    <script defer src="assets/js/permission-editor-v59.js?v=77"></script>
-    <script defer src="assets/js/student-accounts-v59.js?v=90"></script>
+    <script defer src="assets/js/campus-data.js?v=97"></script>
+    <script defer src="assets/js/permission-editor-v59.js?v=100"></script>
+    <script defer src="assets/js/student-accounts-v59.js?v=99"></script>
     <script defer="" src="assets/js/admin-academic.js?v=81"></script>
-    <script defer src="assets/js/campus-admin.js?v=87"></script>
+    <script defer src="assets/js/campus-admin.js?v=108"></script>
     <script defer src="assets/js/campus-bulk.js?v=77"></script>
-    <script defer="" src="assets/js/admin.js?v=94"></script>
+    <script defer="" src="assets/js/admin.js?v=108"></script>
     <link rel="stylesheet" href="assets/css/campus.css?v=77">
     <script defer="" src="assets/js/review-v42.js?v=77"></script>
     <script src="assets/js/theme.js?v=77"></script>
@@ -62,14 +62,20 @@
     <link rel="stylesheet" href="assets/css/riwaq-glass-layout.css?v=85">
   <link rel="stylesheet" href="assets/css/layout-v86.css?v=86">
 <link rel="stylesheet" href="assets/css/layout-v87.css?v=87">
-<script defer src="assets/js/site-chrome.js?v=93"></script><script defer src="assets/js/site-nav.js?v=90"></script>
+<script defer src="assets/js/site-chrome.js?v=101"></script><script defer src="assets/js/site-nav.js?v=102"></script>
 <link rel="stylesheet" href="assets/css/layout-v88.css">
   <link rel="stylesheet" href="assets/css/layout-v90.css?v=90">
 <link rel="stylesheet" href="assets/css/site-footer.css?v=91">
 <link rel="stylesheet" href="assets/css/riwaq-v91.css?v=93">
 <link rel="stylesheet" href="assets/css/riwaq-control-mobile.css?v=93">
-<link rel="stylesheet" href="assets/css/v96-mobile-fixes.css?v=96">
-</head>
+<link rel="stylesheet" href="assets/css/v96-mobile-fixes.css?v=97">
+    <link rel="stylesheet" href="assets/css/mobile-footer-v99.css?v=99" />
+  <link rel="stylesheet" href="assets/css/permission-editor-v100.css?v=100">
+  <link rel="stylesheet" href="assets/css/admin-contact-v100.css?v=100">
+<link rel="stylesheet" href="assets/css/footer-sticky-v100.css?v=101">
+    <link rel="stylesheet" href="assets/css/admin-celebrations-v110.css?v=110" />
+      <link rel="stylesheet" href="assets/css/admin-exams-v109.css?v=109" />
+  </head>
   <body class="admin-body riwaq-unified-v55">
     <!-- هيدر الإدارة والتنقل إلى الموقع -->
     <header class="topbar">
@@ -221,6 +227,9 @@
             <button class="admin-tab" data-admin-tab="events" type="button">
               <span aria-hidden="true">◇</span> الأحداث
             </button>
+            <button class="admin-tab riwaq-owner-only" data-admin-tab="celebrations" type="button">
+              <span aria-hidden="true">✧</span> أعياد الميلاد والاحتفالات
+            </button>
             <button class="admin-tab" data-admin-tab="resources" type="button">
               <span aria-hidden="true">▧</span> المصادر الدراسية
             </button>
@@ -253,6 +262,9 @@
             </button>
             <button class="admin-tab" data-admin-tab="delegations" type="button">
               <span aria-hidden="true">♙</span> المشرفون والصلاحيات
+            </button>
+            <button class="admin-tab riwaq-owner-only" data-admin-tab="change-log" type="button">
+              <span aria-hidden="true">▤</span> سجل التغييرات
             </button>
           </aside>
           <div class="admin-workspace">
@@ -295,6 +307,20 @@
                 </div>
                 <button class="button button-primary" id="add-course">＋ إضافة فصل</button>
               </div>
+              <section class="active-semester-control">
+                <h3>الفصل الدراسي النشط للواجهة الرئيسية</h3>
+                <p class="muted">يظهر هذا الفصل تلقائياً للزوار والطلاب عند فتح مكتبة المواد. يمكنك تغييره عند الانتقال إلى الفصل الثاني دون تعديل كل مادة يدوياً.</p>
+                <div class="filter-row">
+                  <label>الفصل الذي يظهر افتراضياً
+                    <select id="riwaq-active-semester">
+                      <option value="1">الفصل الدراسي الأول</option>
+                      <option value="2">الفصل الدراسي الثاني</option>
+                    </select>
+                  </label>
+                  <button class="button button-primary" id="save-active-semester" type="button">حفظ الفصل النشط</button>
+                </div>
+                <p class="form-message" id="active-semester-message" role="status"></p>
+              </section>
               <div class="admin-list" id="admin-courses"></div>
             </section>
             <section class="admin-panel" hidden="" id="panel-subjects">
@@ -469,7 +495,8 @@
                   </div>
                   <div class="v25-days-editor" id="weekly-editor-rows"></div>
                 </div>
-                <div class="form-actions">
+                <div class="form-actions weekly-publish-actions">
+                  <label class="check-field silent-publish-option"><input id="weekly-silent-publish" type="checkbox" checked> نشر التعديلات بصمت دون إشعار الطلاب</label>
                   <button class="button button-primary" id="save-weekly-table" type="button">
                     نشر جدول المجموعة
                   </button>
@@ -510,68 +537,53 @@
                   <div id="rv58-weekly-versions"></div>
                 </details>
               </section>
-              <section class="schedule-mode" hidden="" id="schedule-exams-mode">
-                <div class="filter-row">
-                  <label>
-                    اسم جدول الامتحانات
-                    <input
-                      id="exam-plan-title"
-                      maxlength="100"
-                      placeholder="مثال: امتحانات الفصل الدراسي الأول"
-                    />
-                  </label>
-                  <label>
-                    الفصل الدراسي
-                    <select id="exam-plan-course">
-                      <option value="all">كل الفصول</option>
-                    </select>
-                  </label>
-                  <label>
-                    المجموعة المستهدفة
-                    <select id="exam-plan-group">
-                      <option value="">كل المجموعات</option>
-                      <option value="A">المجموعة A</option>
-                      <option value="B">المجموعة B</option>
-                      <option value="C">المجموعة C</option>
-                      <option value="D">المجموعة D</option>
-                    </select>
-                  </label>
+              <section class="schedule-mode" hidden id="schedule-exams-mode" aria-labelledby="exam108-title">
+                <div class="exam108-shell">
+                  <header class="exam108-heading">
+                    <div><span class="exam108-kicker">إدارة التقييمات</span><h3 id="exam108-title">منظّم الامتحانات والكويزات</h3><p>أنشئ جدولاً، ثم أضف المواد ومواعيدها وحدّد المجموعات. كل شيء هنا مستقل عن محرر الجدول الأسبوعي.</p></div>
+                    <div class="exam108-stat"><strong id="exam108-count">0</strong><span>موعد في المحرر</span></div>
+                  </header>
+                  <section class="exam108-card exam108-meta" aria-label="بيانات الجدول">
+                    <div class="exam108-card-title"><div><h4>1. بيانات الجدول</h4><p>اسم الجدول اختياري؛ إذا تركته فارغاً سيُنشأ اسم تلقائي.</p></div><span id="exam108-state" class="exam108-state">جدول جديد</span></div>
+                    <div class="exam108-meta-grid">
+                      <label>نوع الجدول<select id="exam108-type"><option value="general">عام</option><option value="theoretical">امتحانات النظري</option><option value="practical">امتحانات العملي</option><option value="midterm">امتحانات شهرية / ميد</option><option value="quiz">الكويزات</option><option value="daily">امتحانات يومية</option><option value="other">أخرى</option></select></label>
+                      <label>اسم الجدول <small>(اختياري)</small><input id="exam108-title-input" maxlength="100" placeholder="مثال: امتحانات الفصل الأول"></label>
+                      <label>الفصل الدراسي<select id="exam108-course"><option value="all">كل الفصول</option></select></label>
+                      <label>المجموعات المشمولة<select id="exam108-scope-groups"><option value="all">كل المجموعات المتاحة</option><option value="selected">اختيار مجموعات محددة</option></select></label>
+                    </div>
+                    <div id="exam108-group-picker" class="exam108-group-picker" hidden></div>
+                    <div class="exam108-meta-actions"><button type="button" class="button button-secondary" id="exam108-new-plan">إنشاء جدول جديد</button><span>يُحفظ الجدول الفارغ فور الضغط، ويمكنك إضافة المواد لاحقاً.</span></div>
+                  </section>
+                  <section class="exam108-card" aria-label="إضافة امتحان أو كويز">
+                    <div class="exam108-card-title"><div><h4>2. إضافة امتحان أو كويز</h4><p>اختر جدولاً محفوظاً لإضافة المادة إليه، أو اختر «بدون جدول» للكويزات والمواعيد المستقلة.</p></div></div>
+                    <div class="exam108-add-grid">
+                      <label>إضافة إلى<select id="exam108-target-plan"><option value="">بدون جدول — موعد مستقل</option></select></label>
+                      <label>نوع التقييم<select id="exam108-kind"><option value="exam">امتحان</option><option value="quiz">كويز</option></select></label>
+                      <label>المادة<select id="exam108-subject"><option value="">اختر المادة</option></select></label>
+                      <label>توزيع المجموعات<select id="exam108-target"><option value="all">كل المجموعات بنفس الموعد</option><option value="one">مجموعة واحدة</option><option value="separate">كل مجموعة بموعد مختلف</option></select></label>
+                      <label id="exam108-one-wrap" hidden>المجموعة<select id="exam108-one-group"></select></label>
+                    </div>
+                    <div id="exam108-shared-fields" class="exam108-date-grid">
+                      <label>التاريخ<input id="exam108-date" type="date"></label><label>الوقت<input id="exam108-time" type="time" value="09:00"></label><label>القاعة <small>(اختياري)</small><input id="exam108-room" maxlength="100" placeholder="رقم القاعة"></label>
+                    </div>
+                    <div id="exam108-separate-fields" class="exam108-separate-grid" hidden></div>
+                    <label class="exam108-note-label">ملاحظة <small>(اختياري)</small><input id="exam108-note" maxlength="250" placeholder="أي تفاصيل إضافية للطلاب"></label>
+                    <div class="exam108-add-actions"><button type="button" class="button button-primary" id="exam108-add-item">＋ إضافة إلى الجدول</button><span id="exam108-add-message" role="status"></span></div>
+                  </section>
+                  <section class="exam108-card">
+                    <div class="exam108-card-title"><div><h4>3. عناصر الجدول أو المواعيد المستقلة</h4><p>يمكنك تعديل المادة والتاريخ والوقت والمجموعة والقاعة والملاحظة لكل عنصر.</p></div><button type="button" class="button button-secondary" id="exam108-clear-items">مسح عناصر المحرر</button></div>
+                    <div id="exam108-items" class="exam108-items" aria-live="polite"><div class="exam108-empty"><strong>لا توجد مواعيد بعد</strong><span>اختر مادة وموعداً، ثم أضفه إلى جدول أو احفظه كموعد مستقل.</span></div></div>
+                    <div class="exam108-footer">
+                      <label class="exam108-silent"><input type="checkbox" id="exam108-silent" checked> نشر بصمت دون إشعار الطلاب</label>
+                      <div class="exam108-save-actions"><button type="button" class="button button-secondary" id="exam108-save-draft">حفظ مسودة</button><button type="button" class="button button-primary" id="exam108-publish">نشر الجدول</button></div>
+                    </div>
+                    <p id="exam108-message" class="exam108-message" role="status"></p>
+                  </section>
+                  <section class="exam108-card exam108-saved-section">
+                    <div class="exam108-card-title"><div><h4>الجداول المحفوظة</h4><p>افتح جدولاً سابقاً لتعديله، أو احذفه بالكامل.</p></div><button type="button" class="button button-secondary" id="exam108-refresh">تحديث</button></div>
+                    <div id="exam108-saved" class="exam108-saved"><p class="exam108-empty">جارٍ تحميل الجداول…</p></div>
+                  </section>
                 </div>
-                <p class="muted">
-                  أضف فقط الامتحانات الفعلية. لا حاجة لإضافة أيام OFF أو أيام خالية.
-                </p>
-                <div class="table-scroll">
-                  <table class="week-editor">
-                    <thead>
-                      <tr>
-                        <th>التاريخ</th>
-                        <th>الحالة</th>
-                        <th>المادة</th>
-                        <th>المجموعة</th>
-                        <th>الوقت</th>
-                        <th>القاعة</th>
-                        <th>ملاحظة</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody id="exam-plan-rows"></tbody>
-                  </table>
-                </div>
-                <div class="form-actions">
-                  <button class="button button-secondary" id="add-exam-row" type="button">
-                    ＋ إضافة امتحان
-                  </button>
-                  <button class="button button-secondary" id="add-exam-all-groups" type="button" title="ينشئ صفاً مستقلاً لكل مجموعة ويمكن تعديل وقت كل صف وقاعته">
-                    تجهيز صف لكل المجموعات
-                  </button>
-                  <button class="button button-secondary" id="save-exam-draft" type="button">
-                    حفظ كمسودة
-                  </button>
-                  <button class="button button-primary" id="save-exam-plan" type="button">
-                    نشر جدول الامتحانات
-                  </button>
-                </div>
-                <p class="form-message" id="exam-plan-message" role="status"></p>
               </section>
               <section class="schedule-mode" hidden="" id="schedule-events-mode">
                 <div class="panel-heading">
@@ -588,7 +600,7 @@
                   </button>
                 </div>
                 <button class="button button-secondary riwaq-attachments-open" type="button">
-                  روابط وصور الامتحانات والواجبات
+                  مرفقات الموعد الحالي
                 </button>
                 <div class="admin-list" id="admin-schedule">
                   <div class="admin-empty">جارٍ تحميل المواعيد...</div>
@@ -635,8 +647,8 @@
             <section class="admin-panel" hidden="" id="panel-suggestions">
               <div class="panel-heading">
                 <div>
-                  <h2>اقتراحات الطلاب</h2>
-                  <p>ملاحظات وتصحيحات وطلبات الطلاب.</p>
+                  <h2>اقتراحات الطلاب ورسائل التواصل</h2>
+                  <p>ملاحظات الطلاب ورسائل مركز المساعدة المحفوظة داخل رِواق.</p>
                 </div>
               </div>
               <div class="admin-list" id="admin-suggestions"></div>
@@ -654,11 +666,6 @@
               <div class="health-results" id="health-results">
                 <p>اضغط «فحص الآن» لبدء الاختبار.</p>
               </div>
-              <details class="rv58-optional riwaq-owner-only" id="rv58-audit">
-                <summary>سجل تغييرات الإدارة</summary>
-                <p>آخر 50 عملية سجّلتها قاعدة البيانات.</p>
-                <div id="rv58-audit-rows" role="status"></div>
-              </details>
             </section>
             <section class="admin-panel riwaq-native-tool" hidden="" id="panel-notifications">
               <header>
@@ -901,6 +908,44 @@
                 </div>
               </div>
               <div data-post-panel="events"></div>
+            </section>
+            <section class="admin-panel riwaq-owner-only" hidden id="panel-change-log">
+              <div class="panel-heading"><div><h2>سجل التغييرات</h2><p>يعرض العمليات التي نفذها المالك والمشرفون المفوضون، مع اسم الحساب ونوع العملية ووقت تنفيذها.</p></div><button class="button button-secondary" id="refresh-change-log" type="button">تحديث السجل</button></div>
+              <div class="change-log-filters"><label>نوع العملية<select id="change-log-operation"><option value="all">كل العمليات</option><option value="INSERT">إضافة</option><option value="UPDATE">تعديل</option><option value="DELETE">حذف</option></select></label><label>القسم أو الجدول<input id="change-log-search" type="search" placeholder="ابحث باسم القسم أو نوع المحتوى"></label></div>
+              <div id="change-log-rows" class="change-log-list" role="status">افتح سجل التغييرات لتحميل أحدث العمليات.</div>
+            </section>
+            <!-- محرر أعياد الميلاد والاحتفالات الموسمية -->
+            <section class="admin-panel riwaq-owner-only" hidden id="panel-celebrations">
+              <div class="panel-heading">
+                <div><h2>أعياد الميلاد والاحتفالات</h2><p>أنشئ تهنئة تظهر تلقائياً في يوم ميلاد المستخدم، أو مناسبة عامة مثل رأس السنة بتاريخ تحدده. يمكنك تعديلها أو إيقافها متى شئت.</p></div>
+              </div>
+              <div id="riwaq-celebrations-admin" class="celebration-admin">
+                <form id="celebration-form" class="celebration-form">
+                  <input type="hidden" name="id">
+                  <div class="celebration-form-head"><span>محرر الاحتفالات</span><span class="muted">يظهر للمستخدمين حسب نطاق العرض ونوع المناسبة وموعدها</span></div>
+                  <div class="celebration-form-grid">
+                    <label class="celebration-active-toggle"><input type="checkbox" name="active" checked> تفعيل المناسبة وعرضها للمستخدمين</label>
+                    <label>نطاق العرض<select name="audience"><option value="all">كل المستخدمين المسجلين</option><option value="students">الطلاب فقط</option></select></label>
+                    <label>المستلم المحدد <small>(اختياري — اكتب اسم المستخدم، واتركه فارغاً للجميع حسب النطاق)</small><input name="recipient_username" maxlength="80" autocomplete="off" placeholder="username"></label>
+                    <label>طريقة الظهور<select name="display_frequency"><option value="once_daily">مرة واحدة في اليوم</option><option value="all_day">تبقى متاحة طوال اليوم</option><option value="every_visit">في كل مرة يفتح فيها الموقع</option></select></label>
+                    <label>نوع المناسبة<select name="trigger_type" required><option value="birthday">تهنئة عيد الميلاد الشخصية</option><option value="seasonal">احتفال موسمي / مناسبة عامة</option></select></label>
+                    <label>عنوان التهنئة<input name="title" maxlength="140" required placeholder="عيد ميلاد سعيد يا {name}!" /></label>
+                    <label class="celebration-wide">نص التهنئة<textarea name="body" rows="3" maxlength="2000" placeholder="اكتب رسالة التهنئة. يمكنك إدراج {name} لعرض اسم المستخدم..."></textarea></label>
+                    <label class="celebration-wide">كود حركة مخصص (HTML + CSS فقط)<textarea name="custom_html" rows="7" maxlength="12000" dir="ltr" spellcheck="false" placeholder="الصق هنا تصميم HTML/CSS متحركاً مثل CSS keyframes..."></textarea></label>
+                    <label>الحركة والمؤثر<select name="effect"><option value="confetti">قصاصات احتفالية</option><option value="balloons">بالونات متحركة</option><option value="stars">نجوم لامعة</option><option value="fireworks">ألعاب نارية</option><option value="none">بدون حركة</option></select></label>
+                    <label>رابط صورة أو GIF<input name="media_url" type="url" placeholder="https://..." /></label>
+                    <label>رابط فيديو (اختياري)<input name="video_url" type="url" placeholder="https://..." /></label>
+                    <label>رابط إضافي (اختياري)<input name="link_url" type="url" placeholder="https://..." /></label>
+                    <label>نص الرابط<input name="link_label" maxlength="60" placeholder="شاهد التهنئة" /></label>
+                    <label data-seasonal-date>بداية العرض<input name="starts_at" type="datetime-local"></label>
+                    <label data-seasonal-date>نهاية العرض<input name="ends_at" type="datetime-local"></label>
+                  </div>
+                  <p class="celebration-note">ملاحظة: يمكنك إنشاء حركة باستخدام Python على جهازك ثم تصديرها بصيغة GIF، ورفعها إلى تخزين Supabase، ثم وضع رابطها هنا. ويمكنك أيضاً استخدام فيديو أو حركة HTML/CSS داخل المعاينة المعزولة. لا نشغّل Python أو JavaScript مرفوعاً داخل صفحات الطلاب حفاظاً على الأمان.</p>
+                  <div class="celebration-actions"><button class="button button-primary" type="submit">حفظ المناسبة</button><button class="button button-secondary" type="button" id="celebration-reset">مناسبة جديدة</button><span id="celebration-status" role="status"></span></div>
+                </form>
+                <div class="celebration-preview-wrap"><h3>معاينة شكل التهنئة</h3><div id="celebration-preview" class="celebration-preview" data-effect="confetti"><span class="preview-spark">🎂</span><strong>عيد ميلاد سعيد يا {name}!</strong><p>نتمنى لك عاماً مليئاً بالنجاح والفرح.</p><iframe class="celebration-custom-preview" title="معاينة الحركة المخصصة" sandbox="" hidden></iframe></div></div>
+                <div class="celebration-saved"><h3>المناسبات المحفوظة</h3><div id="celebration-list" class="celebration-list"><p class="muted">جارٍ تحميل المناسبات…</p></div></div>
+              </div>
             </section>
             <!-- إدارة المصادر والأسئلة السابقة -->
             <section class="admin-panel riwaq-native-tool" hidden id="panel-resources">
@@ -1211,14 +1256,19 @@
             <option value="">بدون مادة</option>
           </select></label
         >
-        <label
+        <label data-single-event-group
           >المجموعة
           <select name="group_code"></select
         ></label>
-        <label
+        <label class="exam-multi-toggle" data-exam-multi-toggle hidden>
+          <input name="multi_group_times" type="checkbox" />
+          كل المجموعات لكن بأوقات وقاعات مختلفة
+        </label>
+        <div class="exam-multi-groups" data-exam-multi-groups hidden></div>
+        <label data-single-event-time
           >التاريخ والوقت بتوقيت العراق <input name="event_at" type="datetime-local" required
         /></label>
-        <label>المكان أو القاعة <input name="location" maxlength="120" /></label>
+        <label data-single-event-location>المكان أو القاعة <input name="location" maxlength="120" /></label>
       </div>
       <label>ملاحظات <textarea name="description" maxlength="500"></textarea></label>
       <details>
@@ -1343,15 +1393,16 @@
     </dialog>
     <div aria-live="polite" class="toast" id="admin-toast" role="status"></div>
     <script defer="" src="assets/js/admin-quality.js?v=77"></script>
-    <script defer="" src="assets/js/attachments-admin-v41.js?v=77"></script>
-    <script defer="" src="assets/js/attachments-inline-v43.js?v=77"></script>
+    <script defer="" src="assets/js/attachments-admin-v41.js?v=100"></script>
+    <script defer="" src="assets/js/attachments-inline-v43.js?v=100"></script>
     <script defer="" src="assets/js/site-palette.js?v=77"></script>
     <script defer src="assets/js/publication-tools-v60.js?v=77"></script>
-    <script defer="" src="assets/js/notifications-admin-v50.js?v=77"></script>
+    <script defer="" src="assets/js/notifications-admin-v50.js?v=97"></script>
     <script defer="" src="assets/js/overlays-admin-v48.js?v=77"></script>
-    <script defer="" src="assets/js/admin-posts-v55.js?v=77"></script>
-    <script defer src="assets/js/academic-admin.js?v=87"></script>
-    <script defer src="assets/js/admin-university-v56.js?v=77"></script>
+    <script defer="" src="assets/js/admin-posts-v55.js?v=104"></script>
+    <script defer src="assets/js/academic-admin.js?v=108"></script>
+    <script defer src="assets/js/admin-celebrations-v110.js?v=110"></script>
+    <script defer src="assets/js/admin-university-v56.js?v=99"></script>
     <template id="riwaq-audience-template">
       <fieldset class="rv57-audience">
         <legend>من يمكنه رؤية هذا المحتوى؟</legend>
@@ -1415,6 +1466,7 @@
         <div data-audience></div>
         <label>العنوان <input name="title" maxlength="180" required /></label>
         <label>التفاصيل <textarea name="body" maxlength="5000" rows="3"></textarea></label>
+        <label class="rv55-inline" data-celebration-option hidden><input name="is_celebration" type="checkbox" /> هذه مناسبة احتفالية أو تهنئة للطلاب</label>
         <details>
           <summary>إضافة رابط أو مرفق (اختياري)</summary>
           <div class="rv55-grid">
@@ -1477,5 +1529,30 @@
   <script defer src="assets/js/course-access.js?v=85"></script>
   <script defer src="assets/js/appearance.js?v=86"></script>
     <script defer src="assets/js/font-studio-v94.js?v=94"></script>
-</body>
+<footer class="site-footer">
+      <div class="site-footer-inner">
+        <a class="site-footer-brand" href="./" aria-label="رواق - الرئيسية">
+          <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"></path></svg></span>
+          <span>
+            <strong>رواق</strong>
+          </span>
+        </a>
+        <p class="site-footer-credit">تم تطوير الموقع بواسطة جعفر</p>
+        <nav class="site-footer-primary" aria-label="روابط التذييل">
+          <a href="help.html">المساعدة</a>
+          <a href="settings.html">الإعدادات</a>
+          <a id="footer-contact-link" href="help.html#contact">تواصل معنا</a>
+        </nav>
+        <small class="site-footer-copyright-1"></small>
+        <small class="site-footer-copyright">جميع الحقوق محفوظة © 2026 رِواق</small>
+
+        <details class="site-footer-more" id="campus-footer-more" hidden>
+          <summary>روابط إضافية</summary>
+          <nav id="campus-footer-study" aria-label="روابط دراسية إضافية"></nav>
+          <nav id="campus-footer-help" aria-label="روابط مساعدة إضافية"></nav>
+        </details>
+      </div>
+    </footer>
+    <script defer src="assets/js/admin-exams-v109.js?v=109"></script>
+  </body>
 </html>

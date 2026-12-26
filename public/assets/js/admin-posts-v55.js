@@ -166,6 +166,8 @@
     function setMode() {
       const resource = !isEvent;
       form.querySelector('[data-subject-scope]').hidden = !resource;
+      const celebrationOption = form.querySelector('[data-celebration-option]');
+      if (celebrationOption) celebrationOption.hidden = !isEvent;
       for (const field of ['subject_department', 'subject_stage', 'subject_id'])
         form.elements[field].required = resource;
       audience?.disable(resource);
@@ -174,6 +176,7 @@
     function reset() {
       form.reset();
       form.elements.id.value = '';
+      if (form.elements.is_celebration) form.elements.is_celebration.checked = false;
       poll?.set();
       form.querySelectorAll('details').forEach((section) => {
         section.open = false;
@@ -202,10 +205,12 @@
         'button_style',
         'image_url',
         'file_url',
+        'is_celebration',
       ]) {
         const input = form.elements.namedItem(field);
-        if (input) input.value = row[field] || '';
+        if (input && input.type !== 'checkbox') input.value = row[field] || '';
       }
+      if (form.elements.is_celebration) form.elements.is_celebration.checked = row.is_celebration === true;
       const subject = subjects.find((item) => item.id === row.subject_id);
       refreshSubjects(subject ? subjectScope(subject) : row);
       audience.set(row);
@@ -257,7 +262,7 @@
         const name = document.createElement('h3');
         name.textContent = row.title;
         const meta = document.createElement('p');
-        meta.textContent = `${{ event: 'حدث', resource: 'مصدر دراسي', old_exam: 'أسئلة سابقة' }[row.kind]} · ${row.published ? 'منشور' : 'مسودة'} · ${subjects.find((item) => item.id === row.subject_id)?.name || row.group_code || 'كل المجموعات'}`;
+        meta.textContent = `${row.is_celebration ? 'مناسبة احتفالية · ' : ''}${{ event: 'حدث', resource: 'مصدر دراسي', old_exam: 'أسئلة سابقة' }[row.kind]} · ${row.published ? 'منشور' : 'مسودة'} · ${subjects.find((item) => item.id === row.subject_id)?.name || row.group_code || 'كل المجموعات'}`;
         article.append(name, meta);
         if (row.body) {
           const summary = document.createElement('p');
@@ -346,6 +351,7 @@
           ...(subject ? subjectScope(subject) : { ...audience.read(), subject_id: null }),
           published: form.elements.namedItem('published').checked,
           pinned: form.elements.namedItem('pinned').checked,
+          is_celebration: isEvent && form.elements.namedItem('is_celebration')?.checked === true,
           publish_at: formatDate(data.publish_date, false, original?.publish_at),
           expires_at: formatDate(data.expires_date, true, original?.expires_at),
           updated_at: new Date().toISOString(),

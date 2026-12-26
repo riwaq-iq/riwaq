@@ -24,7 +24,7 @@
 .riwaq-skip-link {
   position: absolute;
   top: -100px;
-  right: 15px;
+
   z-index: 99999;
   background: #fff;
   color: #111;

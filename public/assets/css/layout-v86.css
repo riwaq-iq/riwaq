@@ -5,7 +5,7 @@
 :root .home-content > [hidden], [hidden]#owner-appearance {display:none!important}
 :root .home-page #home-hero .day-panel {max-width:none;width:100%}
 :root .home-page #home-hero #home-search,:root #home-hero #home-search-form {width:100%!important;max-width:none!important;box-sizing:border-box;grid-template-columns:minmax(0,1fr)}
-:root #home-hero #home-search-form {display:flex!important}
+:root #home-hero #home-search-form {display:flex;margin-top:1rem!important}
 :root .home-shortcut-tile,.subject-icon,.subject-card,.recent-item .subject-icon {--card-accent:var(--accent)!important}
 :root .subject-card .subject-link {color:var(--accent)!important}
 :root #clear-recent,:root .admin-link {border:1px solid var(--glass-line);border-radius:.8rem!important;padding:.45rem .8rem;min-height:42px}

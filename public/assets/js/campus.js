@@ -428,29 +428,10 @@
       }
       if(!all.length) group.append(h('p','ماكو محتوى منشور لهذا المسار بعد.'));
     }
-    const box=section('تفضيلات التنبيهات','bell');
-    const form=h('form',null,'campus-form');
-    const value=get('notices',{schedule:true,subjects:[],quietStart:'',quietEnd:''});
-    const weekly=formField(form,'تنبيهات جدول مجموعتي','weekly','checkbox');weekly.checked=value.schedule;
-    const subjects=schedule().subjects.map((s)=>{
-      const box=formField(form,s.name,'follow','checkbox');box.value=s.id;box.checked=value.subjects.includes(s.id);return box;
-    });
-    const start=formField(form,'بداية الهدوء','start','time'),end=formField(form,'نهاية الهدوء','end','time');
-    start.value=value.quietStart;end.value=value.quietEnd;
-    submit(form,'حفظ التفضيلات',async()=>{
-      if(Boolean(start.value)!==Boolean(end.value)) throw Error('حدد بداية ونهاية وقت الهدوء.');
-      const next={schedule:weekly.checked,subjects:subjects.filter((box)=>box.checked).map((box)=>box.value),
-        quietStart:start.value,quietEnd:end.value};
-      put('notices',next);
-      if(signedIn && navigator.onLine && C.db()) {
-        await C.query(C.db().from('riwaq_study_alert_preferences').upsert({
-          user_id:signedIn,schedule:next.schedule,subjects:next.subjects,
-          quiet_start:next.quietStart||null,quiet_end:next.quietEnd||null,
-        },{onConflict:'user_id'}));
-        showStatus('حُفظت تفضيلات رِواق والهاتف.');
-      }else showStatus('حُفظت التفضيلات في هذا المتصفح. سجّل الدخول أثناء الاتصال لحفظها مع هاتفك.');
-    });
-    box.append(form);
+    const preferences = section('تفضيلات التنبيهات','bell');
+    preferences.append(h('p','يمكنك تخصيص تنبيهات جدول مجموعتك والمواد وأوقات الهدوء من صفحة الإعدادات.'));
+    preferences.append(link('فتح إعدادات تنبيهات الدراسة','settings.html#study-alert-preferences'));
+  
   }
   async function offlinePage(version) {
     const top=section('جهّز رِواق للدوام','download');

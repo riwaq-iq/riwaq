@@ -58,7 +58,7 @@
       : await db
           .from('riwaq_notifications')
           .select(
-            'id,kind,kind_label,title,body,image_url,file_url,link_url,link_label,university_id,department_id,stage_id,shift,group_code,room_id,publish_at,expires_at,created_at,poll_question,poll_options,schedule_slot_id,schedule_change,schedule_event_id,schedule_event_type,course_entry_id,study_subject_id,study_note_id,contributor_title',
+            'id,kind,kind_label,title,body,image_url,file_url,link_url,link_label,university_id,department_id,stage_id,shift,group_code,room_id,publish_at,expires_at,created_at,poll_question,poll_options,schedule_slot_id,schedule_change,schedule_event_id,schedule_event_type,course_entry_id,study_subject_id,study_note_id,study_content_id,source_post_id,subject_notice_id,contributor_title',
           )
           .eq('published', true)
           .order('created_at', { ascending: false })
@@ -83,11 +83,12 @@
     const quiet=Boolean(choices?.quietStart && choices?.quietEnd && choices.quietStart!==choices.quietEnd &&
       (choices.quietStart<choices.quietEnd ? clock>=choices.quietStart&&clock<choices.quietEnd
         : clock>=choices.quietStart||clock<choices.quietEnd));
+    const isScheduleChange = (x) => Boolean(x.schedule_change && (x.schedule_slot_id || x.schedule_event_id));
     const shown = (r.data || [])
       .filter(
         (x) =>
-          (!x.schedule_change || choices?.schedule!==false && !quiet) &&
-          (!x.study_note_id || !quiet && (!choices || choices.subjects?.includes(x.study_subject_id))) &&
+          (!isScheduleChange(x) || choices?.schedule!==false && !quiet) &&
+          (!(x.study_note_id || x.study_content_id || x.source_post_id || x.subject_notice_id) || !quiet && (!choices || !x.study_subject_id || choices.subjects?.includes(x.study_subject_id))) &&
           (!x.publish_at || Date.parse(x.publish_at) <= now) &&
           (!x.expires_at || Date.parse(x.expires_at) > now) &&
           (scopedPreview || (x.room_id ? !preview : fits(x, prefs))),
@@ -113,7 +114,8 @@
         'إشعار';
       const badge = text('small', label);
       badge.className = 'notice-kind-label';
-      a.append(badge, text('h3', n.title), n.schedule_change ? scheduleBody(n.body) : text('p', n.body));
+      const scheduleNotice = isScheduleChange(n);
+      a.append(badge, text('h3', n.title), scheduleNotice ? scheduleBody(n.body) : text('p', n.body));
       if (n.contributor_title) a.append(text('small', 'بواسطة ' + n.contributor_title));
       if (n.image_url && safeLink(n.image_url)) {
         const img = document.createElement('img');
@@ -141,7 +143,7 @@
         b.rel = 'noopener noreferrer';
         links.append(b);
       }
-      if(n.schedule_change) {
+      if(scheduleNotice) {
         const jump=text('a', n.schedule_event_type === 'exam' ? 'عرض الامتحانات'
           : n.schedule_event_type === 'assignment' ? 'عرض الواجبات' : 'عرض الجدول');
         jump.href = n.schedule_event_type === 'exam' ? '#student-exams-card'

@@ -1,0 +1,4 @@
+.admin-subsection-title { margin: 1.25rem 0 .6rem; padding-block-end: .45rem; border-bottom: 1px solid var(--line); color: var(--text); }
+.admin-subsection-title:first-child { margin-top: 0; }
+#admin-suggestions .admin-row-main p { margin: .45rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#admin-suggestions .admin-row-main a { color: var(--accent, #8b7cff); overflow-wrap: anywhere; }

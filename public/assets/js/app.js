@@ -9,6 +9,7 @@
   const academicLabel = (value = '') => String(value ?? '').replace(/الكورسات/g, 'الفصول').replace(/الكورس/g, 'الفصل الدراسي');
   let subjects = [];
   let semester = 1,
+    activeSemester = 1,
     courses = [
       { id: 1, name: 'الفصل الدراسي الأول', subtitle: 'المواد والملازم', is_visible: true },
       { id: 2, name: 'الفصل الدراسي الثاني', subtitle: 'المواد والملازم', is_visible: true },
@@ -202,22 +203,34 @@
   $('#auth-shift').addEventListener('change', signupGroups);
   function setAuthMode(mode) {
     authMode = mode;
+    authDialog.dataset.authMode = mode;
+    $('#auth-form').classList.toggle('auth-login-form', mode === 'login');
+    $('#auth-form').classList.toggle('auth-signup-form', mode === 'signup');
     document
-      .querySelectorAll('[data-auth-mode]')
+      .querySelectorAll('button[data-auth-mode]')
       .forEach((b) => b.classList.toggle('active', b.dataset.authMode === mode));
-    $('#display-name-wrap').hidden = mode !== 'signup';
-    $('#student-profile-fields').hidden = mode !== 'signup';
-    if (mode === 'signup') loadSignupHierarchy();
-    $('#auth-name').required = mode === 'signup';
+    $('#display-name-wrap').hidden = true;
+    $('#student-profile-fields').hidden = true;
+    $('#signup-personal-fields').hidden = mode !== 'signup';
+    $('#auth-name').required = false;
     $('#auth-name').disabled = mode !== 'signup';
     $('#auth-title').textContent = mode === 'signup' ? 'أنشئ حسابك في رِواق' : 'أهلاً بعودتك';
     $('#auth-subtitle').textContent =
       mode === 'signup'
-        ? 'أدخل اسمك وبريدك الإلكتروني وكلمة المرور لإنشاء حساب.'
-        : 'أدخل بريدك الإلكتروني وكلمة المرور فقط.';
+        ? 'أدخل البريد الإلكتروني واسم المستخدم وكلمة المرور، ويمكنك إضافة تاريخ الميلاد ورقم الهاتف.'
+        : 'أدخل بريدك الإلكتروني أو اسم المستخدم مع كلمة المرور.';
     $('#auth-submit').textContent = mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
     $('#auth-password').minLength = mode === 'signup' ? 8 : 1;
     $('#auth-password').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+    $('#auth-email').type = mode === 'signup' ? 'email' : 'text';
+    $('#auth-email').inputMode = mode === 'signup' ? 'email' : 'text';
+    $('#auth-email').autocomplete = mode === 'signup' ? 'email' : 'username';
+    $('#auth-email').placeholder = mode === 'signup' ? 'example@email.com' : 'البريد الإلكتروني أو اسم المستخدم';
+    $('#auth-identity-label').textContent = mode === 'signup' ? 'البريد الإلكتروني' : 'البريد الإلكتروني أو اسم المستخدم';
+    $('#auth-username').required = mode === 'signup';
+    $('#auth-username').disabled = mode !== 'signup';
+    $('#auth-birth-date').disabled = mode !== 'signup';
+    $('#auth-phone').disabled = mode !== 'signup';
     $('#auth-name').value = mode === 'signup' ? $('#auth-name').value : '';
     $('#auth-forgot').hidden = mode !== 'login';
     setAuthMessage('');
@@ -272,6 +285,17 @@
     $('#account-panel-job-title').hidden = true;
     $('#account-panel-job-title').textContent = '';
     if (logged) {
+      // Load trusted profile labels for the greeting; never use client metadata as an authorization source.
+      try {
+        const profileResult = await db.from('profiles').select('job_title,display_name,birth_date,role')
+          .eq('id', user.id).maybeSingle();
+        const profile = profileResult.data || {};
+        localStorage.setItem('riwaq-greeting-title', String(profile.job_title || '').trim());
+        localStorage.setItem('riwaq-profile-role', String(profile.role || 'student'));
+        window.dispatchEvent(new CustomEvent('riwaq:profile-ready', { detail: { profile, userId: user.id } }));
+      } catch (error) {
+        window.RiwaqDebug?.warn('Profile greeting details unavailable', error);
+      }
       // The saved academic selection is authoritative on this device; never overwrite it with stale signup metadata.
       let savedStudy = null;
       try {
@@ -336,7 +360,7 @@
     if (e.target === authDialog) authDialog.close();
   });
   document
-    .querySelectorAll('[data-auth-mode]')
+    .querySelectorAll('button[data-auth-mode]')
     .forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.authMode)));
   $('#auth-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -344,7 +368,8 @@
       setAuthMessage('الاتصال بقاعدة البيانات غير مهيأ. راجع config.js وREADME.md.', true);
       return;
     }
-    const email = $('#auth-email').value.trim().toLowerCase(),
+    const loginIdentity = $('#auth-email').value.trim(),
+      email = loginIdentity.toLowerCase(),
       password = $('#auth-password').value;
     const submit = $('#auth-submit');
     submit.disabled = true;
@@ -352,118 +377,67 @@
     setAuthMessage('');
     try {
       if (authMode === 'signup') {
-        const displayName = $('#auth-name').value.trim();
-        const departmentId = $('#auth-department').value;
-        const stageId = $('#auth-stage').value;
-        const groupId = $('#auth-group').value;
-        const shift = $('#auth-shift').value;
-        const hasStudy = Boolean(departmentId || stageId || groupId);
-        const dep = signupHierarchy.departments.find((item) => item.id === departmentId);
-        const stage = signupHierarchy.stages.find((item) => item.id === stageId);
-        const group = signupHierarchy.groups.find((item) => item.id === groupId);
-        if (
-          hasStudy &&
-          (!signupHierarchyReady ||
-            !dep ||
-            !stage ||
-            !group ||
-            (dep.university_id && dep.university_id !== signupUniversityId) ||
-            stage.department_id !== dep.id ||
-            group.stage_id !== stage.id ||
-            group.shift !== shift)
-        ) {
-          $('#student-profile-fields').open = true;
-          setAuthMessage('أكمل اختيارات الدراسة أو اتركها فارغة لتحددها لاحقًا.', true);
+        const username = $('#auth-username').value.trim().toLowerCase();
+        const phone = $('#auth-phone').value.trim();
+        const birthDate = $('#auth-birth-date')?.value || '';
+        const displayName = username;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setAuthMessage('أدخل بريداً إلكترونياً صحيحاً لإنشاء الحساب.', true);
+          $('#auth-email').focus();
           return;
         }
-        const department = dep?.name || '',
-          groupCode = group?.code || null;
-        const username = $('#auth-username').value.trim(),
-          phone = $('#auth-phone').value.trim();
-        if (username && !/^[\p{L}\p{N}_.-]{3,30}$/u.test(username)) {
-          setAuthMessage('اسم المستخدم الاختياري: 3–30 حرفًا أو رقمًا أو _ أو نقطة أو شرطة.', true);
+        if (!/^[A-Za-z0-9_.-]{4,30}$/.test(username) || username === 'jafar') {
+          setAuthMessage('اسم المستخدم مطلوب، من 4 إلى 30 حرفاً، واسم jafar محجوز.', true);
+          $('#auth-username').focus();
           return;
         }
         if (phone && !/^\+?[0-9\s()-]{7,20}$/.test(phone)) {
           setAuthMessage('تحقق من رقم الهاتف أو اتركه فارغًا.', true);
           return;
         }
-        const academicPrefs = hasStudy
-          ? {
-              university_id: dep.university_id || signupUniversityId,
-              university_name: 'جامعة الشيخ الطوسي',
-              name: displayName,
-              department_id: dep.id,
-              department_name: dep.name,
-              stage_id: stage.id,
-              stage_name: stage.name,
-              shift,
-              group_id: group.id,
-              group_code: group.code,
-              saved_at: new Date().toISOString(),
-            }
-          : null;
-        if (!displayName) {
-          setAuthMessage('اكتب اسمك لإنشاء الحساب.', true);
+        if (birthDate && (Number.isNaN(Date.parse(birthDate)) || birthDate > new Date().toISOString().slice(0, 10))) {
+          setAuthMessage('تحقق من تاريخ الميلاد؛ لا يمكن أن يكون في المستقبل.', true);
           return;
         }
-        if (displayName.length > 80) {
-          setAuthMessage('الاسم يجب ألا يتجاوز 80 حرفاً.', true);
-          return;
-        }
-        const metadata = { display_name: displayName, username, phone };
-        if (academicPrefs)
-          Object.assign(metadata, {
-            department,
-            group_code: groupCode,
-            academic_department_id: dep.id,
-            academic_stage_id: stage.id,
-            academic_group_id: group.id,
-            study_shift: shift,
-            university_id: academicPrefs.university_id,
-          });
+        const metadata = { display_name: displayName, username, phone, birth_date: birthDate || null };
         const { data, error } = await db.auth.signUp({
           email,
           password,
           options: { data: metadata, emailRedirectTo: window.location.href.split('#')[0] },
         });
         if (error) throw error;
-        if (academicPrefs) {
-          localStorage.setItem(signupStudyKey, JSON.stringify(academicPrefs));
-          localStorage.setItem('riwaq-pending-signup-email', email);
-        }
         if (data.session) {
           await syncAccount(data.user);
-          if (academicPrefs) {
-            const result = await db
-              .from('profiles')
-              .update({
-                display_name: displayName,
-                university_id: academicPrefs.university_id,
-                academic_department_id: dep.id,
-                academic_stage_id: stage.id,
-                academic_group_id: group.id,
-                study_shift: shift,
-                department,
-                group_code: /^[A-Z0-9_-]{1,15}$/.test(groupCode) ? groupCode : null,
-              })
-              .eq('id', data.user.id);
-            if (!result.error) localStorage.removeItem('riwaq-pending-signup-email');
-            else window.RiwaqDebug?.warn('Profile details will sync after database update', result.error);
-          }
-          if (groupCode) {
-            localStorage.setItem('riwaq-student-group', groupCode);
-            setStudentGroup(groupCode);
-          }
           setAuthMessage('تم إنشاء الحساب بنجاح.');
           authDialog.close();
-        } else
-          setAuthMessage(
-            'تم إرسال رسالة تأكيد إلى بريدك إذا كان تأكيد البريد مفعّلاً. افتح الرسالة ثم سجّل الدخول.',
-          );
+        } else {
+          setAuthMessage('تم إنشاء الحساب. افتح رسالة التأكيد التي أُرسلت إلى بريدك، ثم سجّل الدخول.');
+        }
       } else {
-        const { data, error } = await db.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        let data;
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginIdentity)) {
+          const result = await db.auth.signInWithPassword({ email, password });
+          if (result.error) throw result.error;
+          data = result.data;
+        } else {
+          if (!/^[A-Za-z0-9_.-]{3,30}$/.test(loginIdentity)) {
+            setAuthMessage('أدخل بريداً إلكترونياً صحيحاً أو اسم مستخدم صالحاً.', true);
+            $('#auth-email').focus();
+            return;
+          }
+          const response = await db.functions.invoke('riwaq-login-username', {
+            body: { username: loginIdentity, password },
+          });
+          if (response.error || !response.data?.access_token || !response.data?.refresh_token) {
+            throw response.error || new Error('تعذّر تسجيل الدخول باسم المستخدم.');
+          }
+          const session = await db.auth.setSession({
+            access_token: response.data.access_token,
+            refresh_token: response.data.refresh_token,
+          });
+          if (session.error) throw session.error;
+          data = session.data;
+        }
         if (
           data.user?.email?.toLowerCase() === localStorage.getItem('riwaq-pending-signup-email')
         ) {
@@ -533,14 +507,14 @@
   $('#auth-forgot').addEventListener('click', async () => {
     if (!db) return setAuthMessage('فعّل الاتصال بـ Supabase أولاً.', true);
     const email = $('#auth-email').value.trim().toLowerCase();
-    if (!email) return setAuthMessage('اكتب بريدك الإلكتروني أولاً.', true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return setAuthMessage('لاستعادة كلمة المرور، اكتب البريد الإلكتروني المرتبط بحسابك.', true);
     const { error } = await db.auth.resetPasswordForEmail(email, {
       redirectTo: new URL('settings.html#password-reset', location.href).href,
     });
     setAuthMessage(
-      error
-        ? 'تعذر إرسال رابط الاستعادة. تحقق من إعدادات Supabase.'
-        : 'إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور.',
+      error ? 'تعذر إرسال رابط الاستعادة. تحقق من إعدادات SMTP في Supabase.' :
+        'إذا كان البريد مسجلاً، فستصلك رسالة لاستعادة كلمة المرور.',
       !!error,
     );
   });
@@ -572,6 +546,11 @@
           .eq('id', 1)
           .maybeSingle();
         if (!error && data?.settings) settings = { ...settings, ...data.settings };
+        const configuredSemester = Number(settings.active_semester);
+        if ([1, 2].includes(configuredSemester)) {
+          activeSemester = configuredSemester;
+          semester = configuredSemester;
+        }
       } catch (_) {}
     }
     const heroTitle = $('#hero-title');
@@ -767,7 +746,7 @@
   // تحميل الفصول والمواد والملازم
   async function loadData() {
     // لا نسمح لخطأ في إعدادات التواصل بإيقاف عرض الفصول والمواد.
-    loadSiteSettings().catch((err) => window.RiwaqDebug?.error('تعذر تحميل إعدادات الموقع:', err));
+    await loadSiteSettings().catch((err) => window.RiwaqDebug?.error('تعذر تحميل إعدادات الموقع:', err));
     if (db) {
       try {
         const [
@@ -804,6 +783,8 @@
           courses = courses.filter((c) =>
             subjects.some((s) => Number(s.semester) === Number(c.id)),
           );
+          if (courses.some((c) => Number(c.id) === Number(activeSemester))) semester = activeSemester;
+          else if (courses.length) semester = Number(courses[0].id);
         }
         saveAcademicContent();
       } catch (err) {
@@ -1214,7 +1195,7 @@
           ? `<img loading="lazy" class="rv46-note-cover" src="${escapeHTML(note.cover_url)}" alt="غلاف ${title}">`
           : '<div class="file-icon">PDF</div>';
         const updated = note.updated_at
-          ? ' · تحديث ' + escapeHTML(new Date(note.updated_at).toLocaleDateString('ar-IQ'))
+          ? ' · تحديث ' + escapeHTML(new Date(note.updated_at).toLocaleDateString('ar-IQ', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Baghdad'}))
           : '';
         const favorite = marked.has(String(note.id)) ? '★ إزالة المفضلة' : '☆ مفضلة';
         return `

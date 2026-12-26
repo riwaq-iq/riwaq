@@ -6,12 +6,12 @@
   const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const isHome = d.body.classList.contains('home-page');
   const OWN_HEADER = new Set(['reader.html', 'riwaq-control-8f2c.html']); // لكلٍّ منهما شريط أدواته الخاص
-  const MINIMAL = new Set(['study-setup.html']);   // الزائر الجديد: شعار + قائمة (المظهر والمساعدة) فقط
   const MARK = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"></path></svg>';
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const MINIMAL = new Set(['study-setup.html']);   // يحافظ على هيدر ومسار المستخدم الجديد كما صُمّما سابقاً
   const minimal = MINIMAL.has(page);
-  const NO_FOOTER = new Set(['reader.html']);
+  const NO_FOOTER = new Set([]);
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -103,7 +103,7 @@
       ${brand}
       <nav class="day-nav" aria-label="التنقل الرئيسي">
         <a href="index.html">الرئيسية</a><a class="student-only" href="index.html#courses-section">موادي</a><a class="student-only" href="index.html#notes">الملازم</a><a class="student-only" href="study-campus.html#schedule">المحاضرات</a>
-        <a class="teacher-only" hidden href="attendance.html?view=teacher">تسجيل الحضور</a><a class="admin-only" hidden href="staff.html">التدريسيون</a><a class="admin-only" hidden href="course-work-admin.html">متطلبات المواد</a>
+        <a class="teacher-only" hidden href="attendance.html?view=teacher">تسجيل الحضور</a><a class="admin-only" hidden href="course-work-admin.html">متطلبات المواد</a>
       </nav>
       <div class="top-actions">
         <span class="rq-hsw">${switchHTML()}</span>
@@ -126,7 +126,7 @@
       ['مركز الدراسة', 'study-campus.html', 'student-only'], ['ملفي الأكاديمي', 'my-study.html', 'student-only'], ['مهامي الشخصية', 'student-tools.html', 'student-only'],
       ['حضوري وغيابي', 'attendance.html', 'student-only'], ['واجباتي وبرامج المواد', 'course-work.html', 'student-only'],
       ['تسجيل الحضور', 'attendance.html?view=teacher', 'teacher-only'],
-      ['التدريسيون وقوائم المجموعات', 'staff.html', 'admin-only'], ['متطلبات المواد', 'course-work-admin.html', 'admin-only'], ['لوحة الإدارة', 'riwaq-control-8f2c.html', 'admin-only'],
+      ['متطلبات المواد', 'course-work-admin.html', 'admin-only'], ['لوحة الإدارة', 'riwaq-control-8f2c.html', 'admin-only'],
       ['حسابي', 'account.html', ''], ['الإعدادات', 'settings.html', ''], ['مركز المساعدة', 'help.html', '']
     ];
     if (!minimal && isOwnerOnly()) items.push(['سجل التحديثات (للمالك)', 'updates.html', '']);
@@ -162,28 +162,9 @@
     d.body.classList.add('rq-has-chrome');
   }
 
-  /* ---------- الفوتر الموحّد: سطر واحد (الشعار يميناً، «تم تطوير الموقع بواسطة جعفر» في الوسط، الأزرار يساراً) ---------- */
-  function footerHTML() {
-    const brand = `<a class="site-footer-brand" href="index.html" aria-label="رواق - الرئيسية">
-        <span class="brand-mark">${MARK}</span>
-        <span><strong>رواق</strong><small>مرجعك الدراسي، مرتب وبسيط.</small></span>
-      </a>`;
-    const credit = '<p class="site-footer-credit">تم تطوير الموقع بواسطة جعفر</p>';
-    if (minimal) return `<div class="site-footer-inner is-minimal">${brand}${credit}</div>`;
-    return `<div class="site-footer-inner">${brand}${credit}
-        <nav class="site-footer-primary" aria-label="روابط التذييل">
-          <a href="help.html">المساعدة</a>
-          <a href="settings.html">الإعدادات</a>
-          <a id="footer-contact-link" href="help.html#contact">تواصل معنا</a>
-        </nav>
-      </div>`;
-  }
-  if (!NO_FOOTER.has(page)) {
-    let f = d.querySelector('.site-footer');
-    if (!f) { f = d.createElement('footer'); f.className = 'site-footer rq-footer'; d.body.append(f); f.innerHTML = footerHTML(); }
-    else if (!isHome) f.innerHTML = footerHTML();
-    d.body.classList.add('rq-has-footer');
-  }
+  /* v100: الفوتر مكتوب مباشرة داخل كل صفحة HTML. لا تنشئه أو تستبدله JavaScript. */
+  const existingFooter = d.querySelector('.site-footer');
+  if (existingFooter) d.body.classList.add('rq-has-footer');
 
   /* ---------- روابط التواصل: تيليجرام + واتساب + إيميل (من config.js، وتُغلَّب بإعدادات الموقع إن وُجدت) ---------- */
   const CKEY = 'riwaq-contact-v2';
@@ -267,7 +248,7 @@
   }
   const homeNav = d.querySelector('.home-page .day-nav');
   if (homeNav && !homeNav.querySelector('.teacher-only')) {
-    homeNav.insertAdjacentHTML('beforeend', '<a class="teacher-only" hidden href="attendance.html?view=teacher">تسجيل الحضور</a><a class="admin-only" hidden href="staff.html">التدريسيون</a><a class="admin-only" hidden href="course-work-admin.html">متطلبات المواد</a>');
+    homeNav.insertAdjacentHTML('beforeend', '<a class="teacher-only" hidden href="attendance.html?view=teacher">تسجيل الحضور</a><a class="admin-only" hidden href="course-work-admin.html">متطلبات المواد</a>');
   }
   tagStudentLinks();
   applyRole();

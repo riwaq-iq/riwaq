@@ -1,0 +1,152 @@
+/* رِواق v99 — mobile-only footer correction. Tablet and desktop retain the desktop grid. */
+@media (max-width: 620px) {
+  body.rq-has-footer { min-height: 100svh; min-height: 100dvh; }
+  .site-footer {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 28px 0 0 !important;
+    padding: 18px 16px calc(16px + env(safe-area-inset-bottom)) !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(185, 166, 255, .20) !important;
+    border-radius: 0 !important;
+    background: linear-gradient(155deg, rgba(26, 20, 47, .98), rgba(8, 8, 15, .99)) !important;
+    color: var(--text, #f5f1ff) !important;
+  }
+  .site-footer ,
+  .rq-footer  {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "brand" "links" "credit" "copyright" "more" !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 460px !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    text-align: right !important;
+  }
+  .site-footer .site-footer-brand {
+    grid-area: brand !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 52px !important;
+    gap: 11px !important;
+    text-align: right !important;
+    direction: rtl !important;
+  }
+  .site-footer-brand .brand-mark { order: 0 !important; flex: 0 0 44px !important; width: 44px !important; height: 44px !important; }
+  .site-footer-brand > span:last-child { display: grid !important; gap: 2px !important; min-width: 0 !important; text-align: right !important; }
+  .site-footer-brand strong { font-size: 1rem !important; line-height: 1.5 !important; }
+  .site-footer-brand small { display: none !important; }
+  .site-footer  {
+    grid-area: links !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    justify-self: stretch !important;
+    justify-content: stretch !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 0px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .site-footer .site-footer-primary a {
+    display: flex !important;
+    align-items: center !important;
+    
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    box-sizing: border-box !important;
+    padding: 9px 13px !important;
+    border: 1px solid rgba(190, 174, 255, .18) !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, .045) !important;
+    color: var(--text, #f5f1ff) !important;
+    font-size: .9rem !important;
+    line-height: 1.5 !important;
+    text-align: right !important;
+    white-space: normal !important;
+    text-decoration: none !important;
+  }
+  .site-footer .site-footer-credit {
+    grid-area: credit !important;
+    justify-self: stretch !important;
+    margin: 2px 0 0 !important;
+    padding: 12px 0 0 !important;
+
+    color: var(--muted, #c4bdd7) !important;
+    font-size: .82rem !important;
+    line-height: 1.7 !important;
+    text-align: center !important;
+    white-space: normal !important;
+  }
+  .site-footer .site-footer-copyright {
+    grid-area: copyright !important;
+    display: block !important;
+    margin: -7px 0 0 !important;
+    color: var(--muted, #c4bdd7) !important;
+    font-size: .72rem !important;
+    line-height: 1.6 !important;
+    padding: 10px  !important;
+    text-align: center !important;
+  }
+  .site-footer .site-footer-more { grid-area: more !important; width: 100% !important; margin: 0 !important; }
+}
+@media (min-width: 621px) {
+  .site-footer .site-footer-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    text-align: initial !important;
+  }
+  .site-footer .site-footer-brand { justify-self: start !important; }
+  .site-footer .site-footer-primary { justify-self: end !important; }
+  .site-footer .site-footer-credit { justify-self: center !important; }
+}
+
+/* Signup profile fields are visible only in account-creation mode. */
+#auth-dialog .signup-personal-fields[hidden] { display: none !important; }
+#auth-dialog .signup-personal-fields:not([hidden]) { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-2); }
+#auth-dialog .signup-personal-fields label { display: grid; gap: 7px; min-width: 0; color: var(--muted); font-size: 12px; }
+#auth-dialog .signup-personal-fields input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--text); font: inherit; }
+#auth-dialog .signup-personal-fields small { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.riwaq-turnstile { min-height: 66px; display: flex; justify-content: flex-start; align-items: center; overflow: visible; }
+#riwaq-contact-status[data-state="error"] { color: var(--danger, #ef7777); }
+@media (max-width: 620px) {
+ .site-footer-primary {
+    grid-area: links !important;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-wrap: wrap; /* يسمح بنزول العناصر لسطر جديد إذا ضاقت الشاشة جداً */
+    width: 100% !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding-top: 10px ;padding-bottom: 10px!important;
+  }
+
+  .site-footer-primary a {
+    flex: 1; /* يجعل الأزرار الثلاثة متساوية في العرض (اختياري) */
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  .site-footer-copyright-1{
+    padding:0px!important;
+  }
+}
