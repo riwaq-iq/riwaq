@@ -1,7 +1,7 @@
 /* Public offline shell. Keep settings, accounts and Supabase requests on the network. */
 const ROOT = new URL(self.registration.scope);
 const CACHE_PREFIX = 'riwaq-shell:' + ROOT.pathname + ':';
-const CACHE = CACHE_PREFIX + 'v110-private-celebrations-staff-guest';
+const CACHE = CACHE_PREFIX + 'v121-v110-base-permissions-bulk';
 const CORE = [
   'assets/css/riwaq-v91.css?v=94',
   'assets/css/riwaq-v94.css?v=94',
@@ -21,8 +21,6 @@ const CORE = [
   'assets/js/admin-celebrations-v110.js?v=110',
   'assets/css/birthday-celebration-v110.css?v=110',
   'assets/js/birthday-celebration-v110.js?v=110',
-  'assets/css/staff-home-v110.css?v=110',
-  'assets/js/staff-home-v110.js?v=110',
   'assets/css/study-setup-v110.css?v=110',
   'assets/js/study-setup.js?v=110',
   'assets/css/layout-v90.css?v=90',
@@ -63,7 +61,7 @@ const CORE = [
   'assets/vendor/pdf-lib/pdf-lib-1.17.1.min.mjs',
   'assets/css/journey-v70.css?v=77',
   'assets/css/uiverse-components.css?v=77',
-  'assets/css/campus.css?v=77',
+  'assets/css/campus.css?v=121',
   'assets/css/control-polish.css?v=77',
   'assets/css/daylight.css?v=77',
   'assets/css/home-and-welcome.css?v=77',
@@ -110,7 +108,9 @@ const CORE = [
   'assets/js/academic-scope.js?v=77',
   'assets/js/academic-admin.js?v=108',
   'assets/js/student-accounts-v59.js?v=99',
-  'assets/js/admin.js?v=108',
+  'assets/js/admin.js?v=121',
+  'assets/js/campus-admin.js?v=121',
+  'assets/js/campus-bulk.js?v=121',
   'assets/js/permission-editor-v59.js?v=100',
   'assets/js/attachments-admin-v41.js?v=100',
   'assets/js/attachments-inline-v43.js?v=100',

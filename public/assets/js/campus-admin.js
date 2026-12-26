@@ -33,17 +33,20 @@
   };
   const referenceLabels = {subject:'المادة',note:'الملزمة',slot:'المحاضرة الأصلية',exam:'الامتحان',assignment:'الواجب',room:'القاعة'};
   const moduleFor = (kind) => C.types[kind]?.[1];
-  const guild = (module) => access?.grants.filter((g) => g.enabled && g.permission === module &&
-    (!g.expires_at || new Date(g.expires_at)>new Date())) || [];
+  const grantCurrent = (grant) => grant.enabled === true &&
+    (!grant.expires_at || Date.parse(grant.expires_at) > Date.now());
+  const guild = (module, scope = track(), strictGroup = false) => access?.grants.filter((grant) =>
+    grantCurrent(grant) && grant.permission === module &&
+    ['university_id','department_id','stage_id','shift'].every((key) =>
+      !grant[key] || (scope && grant[key] === scope[key])) &&
+    (!strictGroup || !grant.group_code || (scope && grant.group_code === scope.group_code))) || [];
   function can(kind, action, scope) {
     if (access?.owner) return true;
     return kind !== 'footer' && has(moduleFor(kind), action, scope);
   }
   function has(module, action, scope) {
     if (access?.owner) return true;
-    return guild(module).some((grant) =>
-      grant['can_' + action] && ['university_id','department_id','stage_id','shift','group_code']
-        .every((key) => !grant[key] || grant[key] === scope?.[key]));
+    return guild(module, scope || track(), true).some((grant) => grant['can_' + action] === true);
   }
   function any(kind) {
     return access?.owner || (kind !== 'footer' && guild(moduleFor(kind))

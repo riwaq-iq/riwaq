@@ -153,6 +153,7 @@
       }
     }
     await window.RiwaqAdminScope?.reload(state);
+    if (!supervisorOwner) applySupervisorSections();
     await loadAll();
     dashboardLoaded = true;
     const target = location.hash.slice(1);
@@ -213,11 +214,31 @@
   };
   const eventPermission = (type) =>
     ({ exam: 'exams', assignment: 'assignments' })[type] || 'timetable';
-  const hasAction = (permission, action) =>
-    supervisorOwner ||
-    (supervisorGrants || []).some(
-      (grant) => grant.enabled && grant.permission === permission && grant['can_' + action],
-    );
+  const grantIsCurrent = (grant) => grant.enabled === true &&
+    (!grant.expires_at || Date.parse(grant.expires_at) > Date.now());
+
+  function grantMatchesScope(grant, context = {}, group = '', strictGroup = false) {
+    const department = context.academic_department_id ?? context.department_id ?? null;
+    const stage = context.academic_stage_id ?? context.stage_id ?? null;
+    const shift = context.study_shift ?? context.shift ?? null;
+    if (grant.university_id && grant.university_id !== context.university_id) return false;
+    if (grant.department_id && grant.department_id !== department) return false;
+    if (grant.stage_id && grant.stage_id !== stage) return false;
+    if (grant.shift && grant.shift !== shift) return false;
+    if (strictGroup && grant.group_code && grant.group_code !== group) return false;
+    return true;
+  }
+
+  const hasAction = (permission, action, row = null) => {
+    if (supervisorOwner) return true;
+    const context = row || window.RiwaqAdminScope?.get() || {};
+    const strictGroup = Boolean(row) || ['timetable', 'exams', 'assignments'].includes(permission);
+    const group = row ? String(row.group_code || '') : strictGroup
+      ? String(document.querySelector('#weekly-group')?.value || '') : '';
+    return (supervisorGrants || []).some((grant) => grantIsCurrent(grant) &&
+      grant.permission === permission && grant['can_' + action] === true &&
+      grantMatchesScope(grant, context, group, strictGroup));
+  };
 
   function supervisorAllows(key, action = 'view', row = null) {
     if (supervisorOwner) return true;
@@ -225,35 +246,22 @@
       key === 'schedule' && row?.event_type
         ? eventPermission(row.event_type)
         : supervisorTabs[key] || key;
-    if (!supervisorOwner && key === 'courses') return false; // Global courses are not academic-scope bound in v54.
+    if (key === 'courses') return false; // Global courses are not academic-scope bound.
     const context = row || window.RiwaqAdminScope?.get() || {};
-    const group = row
-      ? String(row.group_code || '')
-      : key === 'schedule'
-        ? String(document.querySelector('#weekly-group')?.value || '')
-        : '';
-    return (supervisorGrants || []).some((g) => {
-      if (!g.enabled || (g.expires_at && Date.parse(g.expires_at)<=Date.now()) || g.permission !== permission || g['can_' + action] !== true) return false;
-      // Only bound permissions operate on the current academic context.
-      if (g.university_id && g.university_id !== context.university_id) return false;
-      if (g.department_id && g.department_id !== context.academic_department_id) return false;
-      if (g.stage_id && g.stage_id !== context.academic_stage_id) return false;
-      if (g.shift && g.shift !== context.study_shift) return false;
-      if (g.group_code && g.group_code !== group) {
-        // Browsing a panel is separate; row-specific writes must match the grant's group.
-        if (row || key === 'schedule') return false;
-      }
-      if (permission === 'notes' && g.subject_id && g.subject_id !== context.subject_id) return false;
-      if (key === 'schedule' && g.group_code && !group) return false;
-      return true;
-    });
+    const strictGroup = Boolean(row) || key === 'schedule';
+    const group = row ? String(row.group_code || '') : key === 'schedule'
+      ? String(document.querySelector('#weekly-group')?.value || '') : '';
+    return (supervisorGrants || []).some((grant) => grantIsCurrent(grant) &&
+      grant.permission === permission && grant['can_' + action] === true &&
+      grantMatchesScope(grant, context, group, strictGroup) &&
+      !(permission === 'notes' && grant.subject_id && grant.subject_id !== (context.subject_id || context.id)));
   }
   function mayHandleFeedback(action) {
     return (
       supervisorOwner ||
       (supervisorGrants || []).some(
         (grant) =>
-          grant.enabled &&
+          grantIsCurrent(grant) &&
           grant.permission === 'reports' &&
           !grant.university_id &&
           !grant.department_id &&
@@ -285,14 +293,15 @@
       : key === 'schedule' ? ['timetable', 'assignments', 'exams']
       : key === 'campus' ? Object.keys(window.RiwaqCampus?.permissions || {})
       : [supervisorTabs[key] || key];
-    return (supervisorGrants || []).some(
-      (g) =>
-        g.enabled &&
-        (!g.expires_at || Date.parse(g.expires_at)>Date.now()) &&
-        types.includes(g.permission) &&
-        ['can_view', 'can_create', 'can_update', 'can_hide', 'can_delete', 'can_publish'].some(
-          (action) => g[action],
-        ),
+    const context = window.RiwaqAdminScope?.get() || {};
+    const strictGroup = key === 'schedule';
+    const group = strictGroup ? String(document.querySelector('#weekly-group')?.value || '') : '';
+    return (supervisorGrants || []).some((grant) =>
+      grantIsCurrent(grant) && types.includes(grant.permission) &&
+      grantMatchesScope(grant, context, group, strictGroup) &&
+      ['can_view', 'can_create', 'can_update', 'can_hide', 'can_delete', 'can_publish'].some(
+        (action) => grant[action] === true,
+      ),
     );
   }
   let delegationObserver;
@@ -367,6 +376,7 @@
           el.dataset.editSubject ||
           el.dataset.toggleSubject ||
           el.dataset.deleteSubject ||
+          el.dataset.addNoteFor ||
           el.dataset.editNote ||
           el.dataset.toggleNote ||
           el.dataset.deleteNote ||
@@ -376,14 +386,18 @@
         const record =
           tab === 'subjects'
             ? subjects.find((x) => String(x.id) === String(recordId))
-            : tab === 'notes'
-              ? notes.find((x) => String(x.id) === String(recordId))
-              : tab === 'schedule' && recordId
-                ? scheduleEvents.find((x) => String(x.id) === String(recordId))
-                : null;
+            : tab === 'notes' && selector === '[data-add-note-for]'
+              ? subjects.find((x) => String(x.id) === String(recordId))
+              : tab === 'notes'
+                ? notes.find((x) => String(x.id) === String(recordId))
+                : tab === 'schedule' && recordId
+                  ? scheduleEvents.find((x) => String(x.id) === String(recordId))
+                  : null;
         const operation = record && selector.startsWith('[data-toggle-')
           ? visibilityAction(record.is_visible) : action;
-        let allowed = supervisorAllows(tab, operation, record);
+        let allowed = selector === '#add-note'
+          ? supervisorOwner || subjects.some((subject) => supervisorAllows('notes', 'create', { ...subject, subject_id: subject.id }))
+          : supervisorAllows(tab, operation, record);
         if (selector === '#add-schedule-event' || selector === '#delete-selected-events') {
           allowed = hasAction(eventPermission(scheduleKind), action);
         } else if (tab === 'exams') {
@@ -1058,7 +1072,7 @@
       const hasVisibleRows = published.some((row) => row.is_visible);
       visibility.hidden = !published.length ||
         !supervisorAllows('schedule', visibilityAction(hasVisibleRows));
-      visibility.textContent = hasVisibleRows ? 'إخفاء جدول المجموعة' : 'إعادة إظهار جدول المجموعة';
+      visibility.textContent = hasVisibleRows ? 'إخفاء الجدول عن الطلاب' : 'إظهار الجدول للطلاب';
       visibility.dataset.visible = String(!hasVisibleRows);
     }
     const groupRows = draft ? draft.slots : published;
@@ -1902,7 +1916,9 @@
   }
   function openNoteForm(id, preSubject) {
     const n = id ? existing('note', id) : null;
+    const noteAction = n ? 'update' : 'create';
     const options = scopeSubjects()
+      .filter((subject) => supervisorOwner || supervisorAllows('notes', noteAction, { ...subject, subject_id: subject.id }))
       .map(
         (s) =>
           `<option value="${esc(s.id)}" ${String(n?.subject_id || preSubject || '') === String(s.id) ? 'selected' : ''}>${esc(academicLabel(courses.find((c) => Number(c.id) === Number(s.semester))?.name) || 'الفصل الدراسي ' + s.semester)} — ${esc(s.name)}</option>`,
@@ -1929,6 +1945,8 @@
     saveButton.disabled = true;
     saveButton.textContent = 'جارٍ الحفظ...';
     try {
+      const form = new FormData(e.currentTarget);
+      const val = (k) => String(form.get(k) || '').trim();
       if (!supervisorOwner) {
         const typeTab = {
           course: 'courses',
@@ -1937,14 +1955,20 @@
           schedule: 'schedule',
           announcement: 'announcements',
         }[editType];
-        if (
-          !typeTab ||
-          (editType !== 'schedule' && !supervisorAllows(typeTab, editing ? 'update' : 'create'))
-        )
-          throw new Error('لم يُسمح لهذا الحساب بحفظ هذا النوع من المحتوى.');
+        let permissionRow = null;
+        if (editType === 'note') {
+          const original = editing ? notes.find((item) => String(item.id) === String(editing)) : null;
+          const target = subjects.find((item) => String(item.id) === val('subject_id'));
+          permissionRow = original || (target ? { ...target, subject_id: target.id } : null);
+          if (original && target && String(original.subject_id) !== String(target.id) &&
+              !supervisorAllows('notes', 'create', { ...target, subject_id: target.id })) {
+            throw new Error('لا تملك صلاحية نقل الملزمة إلى المادة المحددة.');
+          }
+        }
+        if (!typeTab || (editType !== 'schedule' &&
+            !supervisorAllows(typeTab, editing ? 'update' : 'create', permissionRow)))
+          throw new Error('لم يُسمح لهذا الحساب بحفظ هذا النوع من المحتوى ضمن نطاق صلاحياته.');
       }
-      const form = new FormData(e.currentTarget);
-      const val = (k) => String(form.get(k) || '').trim();
       const payload = {};
       const context = window.RiwaqAdminScope?.get();
       if (editing && ['subject', 'note', 'schedule', 'announcement'].includes(editType)) {
@@ -2355,7 +2379,7 @@
         }
       }
       if (weeklyGroupId() !== groupId ||
-          !confirm(visible ? 'إعادة إظهار جدول المجموعة للطلاب؟' : 'إخفاء جدول المجموعة عن الطلاب؟')) {
+          !confirm(visible ? 'إظهار الجدول للطلاب في هذه المجموعة؟' : 'إخفاء الجدول عن الطلاب في هذه المجموعة؟')) {
         weeklyStatus('أُلغي التغيير.');
         return;
       }
@@ -2433,6 +2457,7 @@
     renderSchedule();
     renderAnnouncements();
     renderWeeklyEditor();
+    if (!supervisorOwner) applySupervisorSections();
     refineDelegatedButtons(document);
   });
   const panelId = (key) => {

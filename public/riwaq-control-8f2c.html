@@ -24,10 +24,10 @@
     <script defer src="assets/js/permission-editor-v59.js?v=100"></script>
     <script defer src="assets/js/student-accounts-v59.js?v=99"></script>
     <script defer="" src="assets/js/admin-academic.js?v=81"></script>
-    <script defer src="assets/js/campus-admin.js?v=108"></script>
-    <script defer src="assets/js/campus-bulk.js?v=77"></script>
-    <script defer="" src="assets/js/admin.js?v=108"></script>
-    <link rel="stylesheet" href="assets/css/campus.css?v=77">
+    <script defer src="assets/js/campus-admin.js?v=121"></script>
+    <script defer src="assets/js/campus-bulk.js?v=121"></script>
+    <script defer="" src="assets/js/admin.js?v=121"></script>
+    <link rel="stylesheet" href="assets/css/campus.css?v=121">
     <script defer="" src="assets/js/review-v42.js?v=77"></script>
     <script src="assets/js/theme.js?v=77"></script>
     <link href="assets/css/styles.css?v=77" rel="stylesheet" />
@@ -365,12 +365,24 @@
               <details class="campus-section" hidden>
                 <summary>رفع دفعة ملفات PDF</summary>
                 <form class="campus-form" id="campus-bulk-form">
-                  <label>المادة <select name="subject" required></select></label>
-                  <label>ملفات PDF <input type="file" name="pdfs" accept="application/pdf,.pdf" multiple></label>
+                  <label>طريقة توزيع المواد
+                    <select name="subject_mode">
+                      <option value="single">كل الدفعة لمادة واحدة</option>
+                      <option value="per_item">اختيار مادة مستقلة لكل ملزمة</option>
+                    </select>
+                  </label>
+                  <label data-bulk-common-subject>المادة المشتركة <select name="subject" required></select></label>
+                  <label>ملفات PDF من الجهاز <input type="file" name="pdfs" accept="application/pdf,.pdf" multiple></label>
                   <div id="campus-bulk-rows" class="campus-fields"></div>
+                  <label>أو روابط الملزمات دفعة واحدة
+                    <small id="campus-bulk-link-help">كل سطر: عنوان الملزمة | رابط HTTPS. تُسند كل الروابط إلى المادة المختارة أعلاه.</small>
+                    <textarea name="pdf_links" rows="5" maxlength="40000" placeholder="رياضيات الفصل الأول | https://drive.google.com/...
+إلكترونيات | https://drive.google.com/..." dir="auto"></textarea>
+                  </label>
+                  <p class="muted">نفّذ دفعة الملفات أو دفعة الروابط بشكل منفصل. الحد الأقصى ١٢ ملفاً أو ٣٠ رابطاً في الدفعة.</p>
                   <label class="campus-check">نشر الدفعة بعد مراجعة العناوين <input type="checkbox" name="publish" disabled></label>
-                  <label class="campus-check">إتاحة الحفظ دون إنترنت بعد النشر <input type="checkbox" name="offline"></label>
-                  <button type="submit" class="campus-button primary">رفع الملفات</button>
+                  <label class="campus-check">إتاحة الحفظ دون إنترنت للملفات المرفوعة <input type="checkbox" name="offline" disabled></label>
+                  <button type="submit" class="campus-button primary">حفظ الدفعة</button>
                   <p id="campus-bulk-status" role="status"></p>
                 </form>
               </details>
@@ -1537,7 +1549,7 @@
             <strong>رواق</strong>
           </span>
         </a>
-        <p class="site-footer-credit">تم تطوير الموقع بواسطة جعفر</p>
+        <p class="site-footer-credit">تم تطوير الموقع بواسطة جعفر حمزه</p>
         <nav class="site-footer-primary" aria-label="روابط التذييل">
           <a href="help.html">المساعدة</a>
           <a href="settings.html">الإعدادات</a>

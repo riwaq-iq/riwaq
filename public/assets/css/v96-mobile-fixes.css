@@ -38,7 +38,7 @@
 @media (max-width: 640px) {
   html, body { max-width: 100%; overflow-x: clip; }
   .home-page main, .home-page section, .admin-body main, .study-body main { min-width: 0; }
-  .subjects-grid.list-view { grid-template-columns: minmax(0, 1fr); }
+  .subjects-grid, .subjects-grid.list-view { grid-template-columns: minmax(0, 1fr); }
   .subjects-grid > *, .subjects-grid.list-view > * { min-width: 0; max-width: 100%; }
   .admin-body .admin-content, .admin-body .admin-panel, .admin-body .panel-heading { min-width: 0; }
   .study-card { width: 100%; max-width: 420px; margin-inline: auto; }

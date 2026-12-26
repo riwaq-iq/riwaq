@@ -10,7 +10,7 @@
     border: 0 !important;
     border-top: 1px solid rgba(185, 166, 255, .20) !important;
     border-radius: 0 !important;
-    background: linear-gradient(155deg, rgba(26, 20, 47, .98), rgba(8, 8, 15, .99)) !important;
+    
     color: var(--text, #f5f1ff) !important;
   }
   .site-footer ,
@@ -72,7 +72,7 @@
     padding: 9px 13px !important;
     border: 1px solid rgba(190, 174, 255, .18) !important;
     border-radius: 12px !important;
-    background: rgba(255, 255, 255, .045) !important;
+    background: rgba(255, 255, 255, 0.442) !important;
     color: var(--text, #f5f1ff) !important;
     font-size: .9rem !important;
     line-height: 1.5 !important;
