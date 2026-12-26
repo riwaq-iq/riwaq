@@ -408,21 +408,19 @@
     }
   }
 
-  // تحميل حسابات المستخدمين وبيانات الإدارة
+  // تحميل جميع حسابات Supabase Auth، بما فيها الحسابات القديمة التي لا تملك صفاً في profiles.
+  // مصدر القائمة RPC محمي للمالك فقط، ويعيد بيانات الملف الشخصي مع تواريخ Auth الأصلية.
   async function loadUsers() {
     const data = [];
     for (let offset = 0; ; offset += 200) {
-      const page = await db
-        .from('profiles')
-        .select(
-          'id,display_name,email,username,is_anonymous,department,stage,group_code,last_seen_at,created_at,role,avatar_url,academic_stage_id,academic_group_id,account_active',
-        )
-        .order('created_at', { ascending: false })
-        .order('id')
-        .range(offset, offset + 199);
+      const page = await db.rpc('riwaq_owner_list_auth_accounts_v122', {
+        p_limit: 200,
+        p_offset: offset,
+      });
       if (page.error) return page;
-      data.push(...(page.data || []));
-      if ((page.data || []).length < 200) return { data };
+      const rows = Array.isArray(page.data) ? page.data : [];
+      data.push(...rows);
+      if (rows.length < 200) return { data };
     }
   }
 
@@ -487,7 +485,7 @@
     renderSuggestions();
     const activitySummary = $('#admin-activity-summary');
     if (activitySummary)
-      activitySummary.textContent = `${users.length} حساب طالب · ${activity.length} نشاط مسجل ضمن آخر 500 نشاط · ${[...reports, ...suggestions.filter(isReport)].filter((x) => !x.resolved).length} بلاغ مفتوح`;
+      activitySummary.textContent = `${users.length} حساب مسجل · ${activity.length} نشاط مسجل ضمن آخر 500 نشاط · ${[...reports, ...suggestions.filter(isReport)].filter((x) => !x.resolved).length} بلاغ مفتوح`;
     renderAll();
     renderV28Insights();
     const stats = $('#v20-subject-stats');

@@ -223,3 +223,8 @@
   justify-content: flex-start;
   margin-block-start: 0.8rem;
 }
+
+/* v122: بيانات حساب Auth وتواريخ التسجيل والدخول في قائمة المالك */
+.rv59-student-row { align-items: flex-start; gap: .35rem .8rem; }
+.rv59-student-row > .rv59-student-link { flex: 1 1 100%; }
+.rv59-student-row > .rv59-student-activity { flex: 1 1 220px; overflow-wrap: anywhere; }

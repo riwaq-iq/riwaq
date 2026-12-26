@@ -26,6 +26,28 @@
     session = 0;
   const avatars = new Map();
 
+  async function loadGuests(client) {
+    try {
+      const { data, error } = await client.rpc('riwaq_owner_list_guests_v123', { p_limit: 500, p_offset: 0 });
+      if (error || !Array.isArray(data)) return [];
+      return data.map((g) => ({
+        id: 'guest:' + g.guest_id,
+        guest: true,
+        is_anonymous: true,
+        profile_exists: false,
+        display_name: g.display_name || 'زائر رِواق',
+        academic_stage_id: g.stage_id || '',
+        academic_group_id: g.group_id || '',
+        group_code: g.group_code || '',
+        stage: g.stage_name || '',
+        created_at: g.created_at,
+        last_seen_at: g.last_seen_at,
+        visit_count: g.visit_count,
+        guest_info: [g.department_name, g.stage_name, g.group_code && 'مجموعة ' + g.group_code].filter(Boolean).join(' · '),
+      }));
+    } catch { return []; }
+  }
+
   function element(tag, text = '', className = '') {
     const node = document.createElement(tag);
     node.textContent = text;
@@ -84,7 +106,7 @@
     const version = ++request;
     const query = search.value.trim().toLocaleLowerCase('ar');
     const matches = users.filter((user) => {
-      const text = `${user.display_name || ''} ${user.email || ''} ${user.username || ''}`.toLocaleLowerCase('ar');
+      const text = `${user.display_name || ''} ${user.email || ''} ${user.username || ''} ${user.phone || ''} ${user.id || ''}`.toLocaleLowerCase('ar');
       return (
         (!query || text.includes(query)) &&
         (!stage.value || stageKey(user) === stage.value) &&
@@ -113,9 +135,9 @@
     const pending = new Map();
     for (const user of current) {
       const row = element('article', '', 'admin-row rv59-student-row');
-      const link = element('a', '', 'rv59-student-link');
-      link.href = 'student-detail.html?id=' + encodeURIComponent(user.id);
-      const displayName = user.display_name || 'طالب دون اسم';
+      const link = element(user.profile_exists === false ? 'div' : 'a', '', 'rv59-student-link');
+      if (link.tagName === 'A') link.href = 'student-detail.html?id=' + encodeURIComponent(user.id);
+      const displayName = user.display_name || (user.is_anonymous ? 'زائر رِواق' : 'حساب دون اسم');
       link.setAttribute('aria-label', displayName);
       const avatar = element('span', displayName.trim().slice(0, 1) || 'ر', 'rv59-student-avatar');
       avatar.setAttribute('aria-hidden', 'true');
@@ -124,18 +146,31 @@
         addAvatar(avatar, cached.url);
       else if (user.avatar_url) pending.set(user.id, avatar);
       const details = element('span', '', 'rv59-student-identity');
+      const accountKind = user.guest
+        ? 'زائر دون حساب'
+        : user.is_anonymous
+        ? 'حساب زائر (Anonymous Auth)'
+        : (user.auth_provider ? 'تسجيل عبر ' + user.auth_provider : 'حساب مسجل');
       details.append(
         element('strong', displayName, 'rv59-user-name'),
-        element('small', user.is_anonymous ? 'حساب زائر · ' + (user.username ? '@' + user.username : 'بدون بريد إلكتروني') : (user.username ? '@' + user.username + ' · ' : '') + (user.email || 'البريد الإلكتروني غير متاح')),
+        element('small', user.guest ? accountKind + (user.guest_info ? ' · ' + user.guest_info : '') : user.is_anonymous ? accountKind + ' · ' + (user.username ? '@' + user.username : 'دون بريد') : (user.username ? '@' + user.username + ' · ' : '') + (user.email || 'البريد الإلكتروني غير متاح')),
       );
       link.append(avatar, details);
+      const dateOptions = {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'};
+      const formatDate = (value) => value ? new Date(value).toLocaleString('ar-IQ', dateOptions) : 'غير متوفر';
       const seen = lastActivity.get(user.id) || user.last_seen_at;
-      const label = seen
-        ? 'آخر نشاط: ' + new Date(seen).toLocaleString('ar-IQ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'})
-        : 'لا يوجد نشاط مسجّل';
-      row.append(link, element('small', label, 'rv59-student-activity'));
-      if (user.account_active === false) row.append(element('small', 'الحساب معطّل', 'rv59-student-activity'));
-      else row.append(element('small', user.is_anonymous ? 'جلسة زائر نشطة' : 'الحساب نشط', 'rv59-student-activity'));
+      row.append(link);
+      row.append(element('small', 'تاريخ التسجيل: ' + formatDate(user.created_at), 'rv59-student-activity'));
+      row.append(element('small', user.guest ? 'عدد الزيارات: ' + (user.visit_count || 1) : 'آخر تسجيل دخول: ' + formatDate(user.last_sign_in_at), 'rv59-student-activity'));
+      row.append(element('small', seen ? 'آخر نشاط مسجل: ' + formatDate(seen) : 'لا يوجد نشاط مسجل', 'rv59-student-activity'));
+      if (user.phone) row.append(element('small', 'الهاتف: ' + user.phone, 'rv59-student-activity'));
+      if (user.email_confirmed_at) row.append(element('small', 'البريد مؤكد', 'rv59-student-activity'));
+      else if (user.email && !user.is_anonymous) row.append(element('small', 'البريد غير مؤكد', 'rv59-student-activity'));
+      row.append(element('small', (user.guest ? 'معرّف الزائر: ' : 'معرّف الحساب: ') + user.id, 'rv59-student-activity'));
+      if (user.account_status === 'banned') row.append(element('small', 'الحساب محظور مؤقتاً', 'rv59-student-activity'));
+      else if (user.account_status === 'deleted') row.append(element('small', 'الحساب محذوف من Auth', 'rv59-student-activity'));
+      else if (user.account_active === false) row.append(element('small', 'الحساب معطّل', 'rv59-student-activity'));
+      else row.append(element('small', user.guest ? 'زائر محفوظ في قاعدة البيانات' : user.is_anonymous ? 'جلسة زائر مسجلة في Auth' : 'الحساب موجود في Auth', 'rv59-student-activity'));
       host.append(row);
     }
     if (!pending.size || !db) return;
@@ -182,6 +217,12 @@
       activity = events;
       updateFilters();
       draw();
+      loadGuests(client).then((guests) => {
+        if (db !== client || !guests.length) return;
+        users = rows.concat(guests);
+        updateFilters();
+        draw();
+      });
       if (catalog) return;
       const version = ++session;
       window.RiwaqPermissions.readCatalog(db)

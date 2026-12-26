@@ -523,6 +523,7 @@
       guestDraft = null;
       $('study-guest-confirm').hidden = true;
       persist(prefs);
+      await window.RiwaqGuests?.touch().catch(() => {}); // v123: حفظ الزائر في قاعدة البيانات
       await completed(prefs, null, firstSetup);
     } catch (error) {
       window.RiwaqDebug?.warn('Guest confirmation failed', error);
