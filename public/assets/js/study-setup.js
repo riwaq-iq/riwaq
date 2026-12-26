@@ -75,9 +75,9 @@
   }
 
   function validateStep() {
-    if (step === 0 && !$('study-name').value.trim()) {
+    if (step === 0 && $('study-name').value.trim().length < 2) {
       $('study-name').focus();
-      message('اكتب اسمك للمتابعة.');
+      message('اكتب اسمك (حرفان على الأقل) للمتابعة.');
       return false;
     }
     if (step === 1 && !($('study-department').value && $('study-stage').value)) {
@@ -233,7 +233,7 @@
       g = groups.find((x) => x.id === $('study-group').value),
       name = $('study-name').value.trim();
     if (
-      !name ||
+      name.length < 2 ||
       !d ||
       !s ||
       !g ||

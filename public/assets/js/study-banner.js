@@ -25,6 +25,7 @@
   try {
     const prefs = JSON.parse(localStorage.getItem('riwaq-study-preferences') || 'null');
     if (
+      String(prefs?.name || '').trim().length >= 2 &&
       prefs?.department_id &&
       prefs.stage_id &&
       prefs.group_id &&

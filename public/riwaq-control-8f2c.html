@@ -465,6 +465,31 @@
                   >المجموعة
                   <select id="user-group-filter"></select
                 ></label>
+                <label
+                  >نوع الحساب
+                  <select id="user-type-filter">
+                    <option value="">الكل</option>
+                    <option value="account">حسابات مسجلة</option>
+                    <option value="guest">زوار بدون حساب</option>
+                    <option value="incomplete">بيانات ناقصة</option>
+                  </select></label
+                >
+                <label
+                  >ترتيب حسب
+                  <select id="user-sort">
+                    <option value="created">تاريخ الإنشاء</option>
+                    <option value="seen">آخر ظهور</option>
+                    <option value="name">الاسم</option>
+                    <option value="stage">المرحلة</option>
+                  </select></label
+                >
+                <label
+                  >الاتجاه
+                  <select id="user-sort-dir">
+                    <option value="desc">الأحدث أولاً / تنازلي</option>
+                    <option value="asc">الأقدم أولاً / تصاعدي</option>
+                  </select></label
+                >
               </div>
               <p id="user-match-count" role="status"></p>
               <div class="admin-list" id="admin-users"></div>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>فحص تسجيل الزوار</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;line-height:1.8}
+li{margin:6px 0}.ok{color:#15803d}.bad{color:#b91c1c}code{direction:ltr;display:inline-block;background:#f1f5f9;padding:0 6px;border-radius:6px}</style>
+<script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
+<script defer src="config.js"></script>
+<script defer src="assets/js/supabase-client.js?v=80"></script>
+<script defer src="assets/js/guest-registry.js?v=123"></script>
+</head><body>
+<h1>فحص تسجيل الزوار</h1><p>افتح هذي الصفحة من نفس المتصفح الذي تجرب منه كزائر.</p>
+<ul id="out"></ul>
+<script>
+addEventListener('load', async () => {
+  const out = document.getElementById('out');
+  const add = (ok, text) => { const li = document.createElement('li'); li.className = ok ? 'ok' : 'bad'; li.textContent = (ok ? '✔ ' : '✘ ') + text; out.append(li); };
+  add(!!window.PORTAL_CONFIG?.SUPABASE_URL, 'ملف config.js موجود وفيه رابط Supabase');
+  add(!!window.supabase?.createClient, 'مكتبة Supabase تحمّلت');
+  const db = window.RiwaqDb?.get?.();
+  add(!!db, 'الاتصال بـ Supabase جاهز' + (db ? '' : ' (لازم الموقع يعمل على https)'));
+  add(!!window.RiwaqGuests, 'سكربت guest-registry.js محمّل');
+  if (!db || !window.RiwaqGuests) return;
+  add(true, 'معرّف الزائر على هذا الجهاز: ' + window.RiwaqGuests.id());
+  const { data } = await db.auth.getSession();
+  if (data?.session?.user && !data.session.user.is_anonymous) add(true, 'أنت مسجّل دخول بحساب حقيقي، لذلك لا يُسجَّل كزائر. افتحها من نافذة خاصة.');
+  const r = await window.RiwaqGuests.touch();
+  if (r.ok) add(true, 'تم إرسال الزائر إلى قاعدة البيانات بنجاح (' + r.reason + ')');
+  else add(false, 'فشل الإرسال: ' + r.reason + (/function|schema cache|find/i.test(r.reason) ? ' ← غالباً لم تشغّل ملف SQL الخاص بـ v123 في Supabase.' : ''));
+});
+</script></body></html>

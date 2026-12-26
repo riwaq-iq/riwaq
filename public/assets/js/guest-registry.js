@@ -1,10 +1,14 @@
-/* v123: تسجيل الزائر (بدون حساب) في قاعدة البيانات، دون إنشاء جلسة دخول. */
+/* v123: مزامنة الزائر (بدون حساب) مع قاعدة البيانات تلقائياً كلما اتصل بالإنترنت. */
 (() => {
   'use strict';
   if (new URLSearchParams(location.search).get('preview') === '1') return;
-  const ID_KEY = 'riwaq-guest-id', SENT_KEY = 'riwaq-guest-sent', PREF_KEY = 'riwaq-study-preferences';
+  const ID_KEY = 'riwaq-guest-id', FIRST_KEY = 'riwaq-guest-first-seen';
+  const SENT_KEY = 'riwaq-guest-sent', PREF_KEY = 'riwaq-study-preferences';
   const THROTTLE = 30 * 60 * 1000;
+  let running = false;
 
+  const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* تجاهل */ } };
   function newId() {
     if (crypto?.randomUUID) return crypto.randomUUID();
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -13,42 +17,66 @@
     });
   }
   function guestId() {
-    try {
-      let id = localStorage.getItem(ID_KEY);
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '')) {
-        id = newId();
-        localStorage.setItem(ID_KEY, id);
-      }
-      return id;
-    } catch { return null; }
+    let id = read(ID_KEY);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '')) {
+      id = newId();
+      write(ID_KEY, id);
+    }
+    return id;
   }
   function prefs() {
-    try { return JSON.parse(localStorage.getItem(PREF_KEY) || 'null') || {}; } catch { return {}; }
+    try { return JSON.parse(read(PREF_KEY) || 'null') || {}; } catch { return {}; }
   }
+  // أول ظهور: للزائر القديم نستخدم تاريخ حفظ مساره الدراسي، وللجديد الآن.
+  function firstSeen(p) {
+    let v = read(FIRST_KEY);
+    if (!v) {
+      const old = p.saved_at && !Number.isNaN(Date.parse(p.saved_at)) ? p.saved_at : null;
+      v = new Date(Math.min(Date.now(), old ? Date.parse(old) : Date.now())).toISOString();
+      write(FIRST_KEY, v);
+    }
+    return v;
+  }
+
   async function touch(force) {
+    if (running) return { ok: false, reason: 'busy' };
+    if (navigator.onLine === false) return { ok: false, reason: 'offline' };
     const db = window.RiwaqDb?.get?.();
-    const id = guestId();
-    if (!db || !id) return;
+    if (!db) return { ok: false, reason: 'no-client' };
+    running = true;
     try {
-      const { data } = await db.auth.getSession();
-      const user = data?.session?.user;
-      if (user && !user.is_anonymous) return; // صاحب حساب حقيقي موجود أصلاً في Auth
-    } catch { /* نكمل كزائر */ }
-    const p = prefs();
-    const payload = {
-      name: p.name, university_id: p.university_id, department_id: p.department_id,
-      department_name: p.department_name, stage_id: p.stage_id, stage_name: p.stage_name,
-      group_id: p.group_id, group_code: p.group_code, shift: p.shift,
-    };
-    const sig = JSON.stringify(payload);
-    let last = {};
-    try { last = JSON.parse(localStorage.getItem(SENT_KEY) || '{}'); } catch { /* تجاهل */ }
-    if (!force && last.sig === sig && Date.now() - (last.t || 0) < THROTTLE) return;
-    const page = location.pathname.split('/').pop() || 'index.html';
-    const { error } = await db.rpc('riwaq_guest_touch_v123', { p_guest_id: id, p_prefs: payload, p_page: page });
-    if (error) { window.RiwaqDebug?.warn('Guest registry skipped', error.message); return; }
-    try { localStorage.setItem(SENT_KEY, JSON.stringify({ sig, t: Date.now() })); } catch { /* تجاهل */ }
+      try {
+        const { data } = await db.auth.getSession();
+        const user = data?.session?.user;
+        if (user && !user.is_anonymous) return { ok: true, reason: 'real-account' };
+      } catch { /* نكمل كزائر */ }
+      const p = prefs();
+      const payload = {
+        name: p.name, university_id: p.university_id, department_id: p.department_id,
+        department_name: p.department_name, stage_id: p.stage_id, stage_name: p.stage_name,
+        group_id: p.group_id, group_code: p.group_code, shift: p.shift, first_seen: firstSeen(p),
+      };
+      const sig = JSON.stringify(payload);
+      let last = {};
+      try { last = JSON.parse(read(SENT_KEY) || '{}'); } catch { /* تجاهل */ }
+      if (!force && last.sig === sig && Date.now() - (last.t || 0) < THROTTLE) return { ok: true, reason: 'recent' };
+      const page = location.pathname.split('/').pop() || 'index.html';
+      const { error } = await db.rpc('riwaq_guest_touch_v123', { p_guest_id: guestId(), p_prefs: payload, p_page: page });
+      if (error) {
+        console.warn('[Riwaq] guest sync failed:', error.message);
+        return { ok: false, reason: error.message };
+      }
+      write(SENT_KEY, JSON.stringify({ sig, t: Date.now() }));
+      return { ok: true, reason: 'sent' };
+    } catch (e) {
+      console.warn('[Riwaq] guest sync error:', e?.message || e);
+      return { ok: false, reason: String(e?.message || e) };
+    } finally { running = false; }
   }
-  window.RiwaqGuests = { touch: () => touch(true) };
-  window.addEventListener('load', () => setTimeout(() => touch(false).catch(() => {}), 1200), { once: true });
+
+  window.RiwaqGuests = { touch: () => touch(true), id: guestId };
+  const soft = () => touch(false).catch(() => {});
+  window.addEventListener('load', () => setTimeout(soft, 800), { once: true });
+  window.addEventListener('online', () => setTimeout(() => touch(true).catch(() => {}), 500)); // رجع النت
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soft(); });
 })();

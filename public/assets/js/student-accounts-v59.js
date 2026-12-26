@@ -4,6 +4,22 @@
   const search = by('user-filter'),
     stage = by('user-stage-filter'),
     group = by('user-group-filter');
+  const typeFilter = by('user-type-filter'),
+    sortBy = by('user-sort'),
+    sortDir = by('user-sort-dir');
+  const PLACEHOLDER = ['زائر رِواق', 'مستخدم رِواق', 'حساب دون اسم'];
+  const hasName = (u) => {
+    const n = String(u.display_name || '').trim();
+    return n.length >= 2 && !PLACEHOLDER.includes(n);
+  };
+  // بيانات ناقصة: لا ينطبق على الإداريين/التدريسيين/حسابات المالك
+  function isIncomplete(u) {
+    if (u.guest || u.is_anonymous) return !hasName(u) || !(u.academic_stage_id || u.stage);
+    if (u.owner_created) return false;
+    if (u.role && u.role !== 'student') return false;
+    if (String(u.job_title || '').trim()) return false;
+    return !hasName(u) || !u.academic_department_id || !u.academic_stage_id || !u.academic_group_id;
+  }
   const host = by('admin-users'),
     pager = by('user-pagination');
   const perPage = 20;
@@ -105,13 +121,44 @@
   async function draw() {
     const version = ++request;
     const query = search.value.trim().toLocaleLowerCase('ar');
+    const lastActivity = new Map();
+    for (const entry of activity) {
+      if (!lastActivity.has(entry.user_id)) lastActivity.set(entry.user_id, entry.created_at);
+    }
+    const type = typeFilter?.value || '';
     const matches = users.filter((user) => {
+      if (type === 'guest' && !(user.guest || user.is_anonymous)) return false;
+      if (type === 'account' && (user.guest || user.is_anonymous)) return false;
+      if (type === 'incomplete' && !isIncomplete(user)) return false;
       const text = `${user.display_name || ''} ${user.email || ''} ${user.username || ''} ${user.phone || ''} ${user.id || ''}`.toLocaleLowerCase('ar');
       return (
         (!query || text.includes(query)) &&
         (!stage.value || stageKey(user) === stage.value) &&
         (!group.value || groupCode(user) === group.value)
       );
+    });
+    const stageNames = new Map((catalog?.stages || []).map((item) => [item.id, item.name]));
+    const stageLabel = (u) => stageNames.get(stageKey(u)) || u.stage || '';
+    const nameOf = (u) => String(u.display_name || '').trim();
+    const created = (u) => Date.parse(u.created_at || '') || 0;
+    const seenOf = (u) => Date.parse(lastActivity.get(u.id) || u.last_seen_at || u.last_sign_in_at || '') || 0;
+    const dir = sortDir?.value === 'asc' ? 1 : -1;
+    const mode = sortBy?.value || 'created';
+    matches.sort((a, b) => {
+      let r;
+      if (mode === 'name') {
+        if (!hasName(a) && hasName(b)) return 1; // من دون اسم في النهاية دائماً
+        if (hasName(a) && !hasName(b)) return -1;
+        r = nameOf(a).localeCompare(nameOf(b), 'ar');
+      }
+      else if (mode === 'seen') r = seenOf(a) - seenOf(b);
+      else if (mode === 'stage') {
+        const la = stageLabel(a), lb = stageLabel(b);
+        if (!la && lb) return 1; // من دون مرحلة يظهرون في النهاية دائماً
+        if (la && !lb) return -1;
+        r = la.localeCompare(lb, 'ar', { numeric: true });
+      } else r = created(a) - created(b);
+      return r * dir || created(b) - created(a);
     });
     const pages = Math.max(1, Math.ceil(matches.length / perPage));
     page = Math.min(page, pages - 1);
@@ -128,15 +175,14 @@
     }
 
     const current = matches.slice(page * perPage, (page + 1) * perPage);
-    const lastActivity = new Map();
-    for (const entry of activity) {
-      if (!lastActivity.has(entry.user_id)) lastActivity.set(entry.user_id, entry.created_at);
-    }
     const pending = new Map();
     for (const user of current) {
       const row = element('article', '', 'admin-row rv59-student-row');
-      const link = element(user.profile_exists === false ? 'div' : 'a', '', 'rv59-student-link');
-      if (link.tagName === 'A') link.href = 'student-detail.html?id=' + encodeURIComponent(user.id);
+      const link = element(user.guest || user.profile_exists !== false ? 'a' : 'div', '', 'rv59-student-link');
+      if (link.tagName === 'A')
+        link.href = user.guest
+          ? 'guest-detail.html?id=' + encodeURIComponent(String(user.id).replace(/^guest:/, ''))
+          : 'student-detail.html?id=' + encodeURIComponent(user.id);
       const displayName = user.display_name || (user.is_anonymous ? 'زائر رِواق' : 'حساب دون اسم');
       link.setAttribute('aria-label', displayName);
       const avatar = element('span', displayName.trim().slice(0, 1) || 'ر', 'rv59-student-avatar');
@@ -167,6 +213,7 @@
       if (user.email_confirmed_at) row.append(element('small', 'البريد مؤكد', 'rv59-student-activity'));
       else if (user.email && !user.is_anonymous) row.append(element('small', 'البريد غير مؤكد', 'rv59-student-activity'));
       row.append(element('small', (user.guest ? 'معرّف الزائر: ' : 'معرّف الحساب: ') + user.id, 'rv59-student-activity'));
+      if (isIncomplete(user)) row.append(element('small', '⚠ لم يحدد الاسم أو المسار الدراسي بعد', 'rv59-student-activity'));
       if (user.account_status === 'banned') row.append(element('small', 'الحساب محظور مؤقتاً', 'rv59-student-activity'));
       else if (user.account_status === 'deleted') row.append(element('small', 'الحساب محذوف من Auth', 'rv59-student-activity'));
       else if (user.account_active === false) row.append(element('small', 'الحساب معطّل', 'rv59-student-activity'));
@@ -196,6 +243,7 @@
     draw();
   }
   search.addEventListener('input', resetPage);
+  for (const control of [typeFilter, sortBy, sortDir]) control?.addEventListener('change', resetPage);
   group.addEventListener('change', resetPage);
   stage.addEventListener('change', () => {
     updateFilters();
@@ -246,6 +294,9 @@
       search.value = '';
       stage.value = '';
       group.value = '';
+      if (typeFilter) typeFilter.value = '';
+      if (sortBy) sortBy.value = 'created';
+      if (sortDir) sortDir.value = 'desc';
       host.replaceChildren();
       pager.hidden = true;
     },
