@@ -75,6 +75,15 @@ Deno.serve(async (request) => {
         audit(action, mode === 'disable' ? 'account_disabled' : 'account_enabled');
         return respond(200, { updated: true, active: mode === 'enable', user_id: targetId });
       }
+      if (mode === 'set_password') {
+        const newPassword = typeof input.password === 'string' ? input.password : '';
+        if (newPassword.length < 12 || new TextEncoder().encode(newPassword).length > 72)
+          return respond(400, { error: 'كلمة المرور يجب ألا تقل عن 12 حرفاً ولا تزيد عن 72 بايت.' });
+        const changedPassword = await admin.auth.admin.updateUserById(targetId, { password: newPassword });
+        if (changedPassword.error) return respond(409, { error: 'تعذّر تغيير كلمة المرور.' });
+        audit(action, 'password_changed');
+        return respond(200, { updated: true, user_id: targetId });
+      }
       if (mode === 'delete') {
         if (input.confirm !== 'DELETE') return respond(400, { error: 'تأكيد الحذف غير مكتمل.' });
         const removed = await admin.auth.admin.deleteUser(targetId);

@@ -546,6 +546,18 @@
   $('study-login-tab').onclick = () => showAuth('login');
   $('study-signup-tab').onclick = () => showAuth('signup');
   $('study-login-cancel').onclick = openAccess;
+  $('study-forgot').onclick = async () => {
+    const email = $('study-login-identity').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      message('لاستعادة كلمة المرور اكتب بريدك الإلكتروني في الخانة أعلاه.');
+      return;
+    }
+    if (!db) { message('تعذّر الاتصال بالخدمة. حاول لاحقاً.'); return; }
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: new URL('settings.html#password-reset', location.href).href,
+    });
+    message(error ? 'تعذّر إرسال رابط الاستعادة. حاول لاحقاً.' : 'إذا كان البريد مسجلاً لدينا فستصلك رسالة لتعيين كلمة مرور جديدة.');
+  };
   $('study-signup-cancel').onclick = openAccess;
 
   // مقياس إرشادي لقوة كلمة المرور في نموذج إنشاء الحساب فقط.

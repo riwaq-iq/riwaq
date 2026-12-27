@@ -3,7 +3,7 @@
   <head>
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' blob: data:; connect-src 'self' https:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <script src="assets/js/study-banner.js?v=77"></script><script defer src="assets/js/profile-gate.js?v=124"></script>
+    <script src="assets/js/study-banner.js?v=77"></script><script defer src="assets/js/profile-gate.js?v=125"></script>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
     <meta content="no-cache, no-store, must-revalidate" http-equiv="Cache-Control" />
@@ -69,6 +69,10 @@
     <link rel="stylesheet" href="assets/css/home-motion.css?v=77" />
     <link href="assets/css/riwaq-my-edits.css?v=77" rel="stylesheet" />
     <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="رِواق" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
     <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
     <link rel="stylesheet" href="assets/css/control-polish.css?v=77" />
@@ -95,7 +99,8 @@
     <link rel="stylesheet" href="assets/css/mobile-footer-v99.css?v=99" />
   <link rel="stylesheet" href="assets/css/auth-and-contact-v100.css?v=100">
 <link rel="stylesheet" href="assets/css/footer-sticky-v100.css?v=101">
-</head>
+    <link href="assets/css/handout-note-v125.css?v=125" rel="stylesheet" />
+  </head>
   <body class="home-page">
     <a class="riwaq-skip-link" href="#courses-section"> تجاوز إلى المواد الدراسية </a>
     <div class="ambient ambient-one"></div>
@@ -104,11 +109,7 @@
     <header class="topbar">
       <a aria-label="رواق - الرئيسية" class="brand" href="index.html">
         <span class="brand-mark">
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path
-              d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"
-            ></path>
-          </svg>
+          <img src="icons/icon.png" alt="icon" class="site-icon" width="30" height="20" viewBox="0 0 24 24">
         </span>
         <span>
           <strong id="site-title">رواق</strong><small class="brand-subtitle">بوابتك الجامعية</small>
@@ -457,7 +458,7 @@
     <footer class="site-footer">
       <div class="site-footer-inner">
         <a class="site-footer-brand" href="./" aria-label="رواق - الرئيسية">
-          <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"></path></svg></span>
+          <span class="brand-mark"><img src="icons/icon.png" alt="icon" class="site-icon" width="30" height="20" viewBox="0 0 24 24"></span>
           <span>
             <strong>رواق</strong>
           </span>
@@ -823,6 +824,7 @@
           <span class="eyebrow muted"> مكتبة المادة </span>
           <h2 id="dialog-title">اسم المادة</h2>
           <p id="dialog-description"></p>
+          <p id="dialog-handout-note" class="handout-note" hidden></p>
         </div>
         <button aria-label="إغلاق" class="icon-button" id="close-dialog">×</button>
       </div>

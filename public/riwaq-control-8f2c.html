@@ -76,17 +76,14 @@
 <link rel="stylesheet" href="assets/css/footer-sticky-v100.css?v=101">
     <link rel="stylesheet" href="assets/css/admin-celebrations-v110.css?v=110" />
       <link rel="stylesheet" href="assets/css/admin-exams-v109.css?v=109" />
+      <link href="assets/css/admin-accounts-v125.css?v=125" rel="stylesheet" />
   </head>
   <body class="admin-body riwaq-unified-v55">
     <!-- هيدر الإدارة والتنقل إلى الموقع -->
     <header class="topbar">
       <a class="brand" href="./">
         <span class="brand-mark">
-          <svg viewbox="0 0 24 24">
-            <path
-              d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"
-            ></path>
-          </svg>
+          <img src="icons/icon.png" alt="icon" class="site-icon" width="30" height="20" viewBox="0 0 24 24">
         </span>
         <span>
           <strong> رِواق </strong>
@@ -163,9 +160,7 @@
           <aside aria-label="قائمة الإدارة" class="admin-sidebar" id="admin-sidebar" data-lenis-prevent tabindex="0">
             <div class="admin-sidebar-brand">
               <span class="admin-sidebar-mark" aria-hidden="true"><span class="brand-mark">
-          <svg viewBox="0 0 24 24">
-            <path d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"></path>
-          </svg>
+          <img src="icons/icon.png" alt="icon" class="site-icon" width="30" height="20" viewBox="0 0 24 24">
         </span></span>
               <div>
                 <strong> رِواق </strong>
@@ -483,13 +478,7 @@
                     <option value="stage">المرحلة</option>
                   </select></label
                 >
-                <label
-                  >الاتجاه
-                  <select id="user-sort-dir">
-                    <option value="desc">الأحدث أولاً / تنازلي</option>
-                    <option value="asc">الأقدم أولاً / تصاعدي</option>
-                  </select></label
-                >
+                <button class="button button-secondary sort-dir" id="user-sort-dir" type="button" data-dir="desc">↓ تنازلي</button>
               </div>
               <p id="user-match-count" role="status"></p>
               <div class="admin-list" id="admin-users"></div>
@@ -1337,6 +1326,8 @@
         ></label>
         <label>ترتيب الظهور <input name="sort_order" type="number" min="0" /></label>
         <label>اسم الدكتور (اختياري) <input name="doctor_name" maxlength="100" /></label>
+        <label style="grid-column:1/-1">ملاحظة تظهر أعلى ملازم المادة (اختياري)
+          <textarea name="handout_note" maxlength="600" rows="3" placeholder="مثال: الملزمة التاسعة ناقصة، سأرفع النسخة الكاملة قريباً"></textarea></label>
         <label>القاعة (اختياري) <input name="room" maxlength="100" /></label>
       </div>
       <div class="field-grid">
@@ -1384,6 +1375,7 @@
         <p class="form-message" id="edit-message" role="status"></p>
         <div class="form-actions">
           <button class="button button-secondary" id="edit-cancel" type="button">إلغاء</button>
+          <button class="button button-secondary" id="edit-publish-silent" type="submit" hidden>نشر الملزمة دون إشعار</button>
           <button class="button button-primary" id="edit-save" type="submit">حفظ التغييرات</button>
         </div>
       </form>
@@ -1570,7 +1562,7 @@
 <footer class="site-footer">
       <div class="site-footer-inner">
         <a class="site-footer-brand" href="./" aria-label="رواق - الرئيسية">
-          <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"></path></svg></span>
+          <span class="brand-mark"><img src="icons/icon.png" alt="icon" class="site-icon" width="30" height="20" viewBox="0 0 24 24"></span>
           <span>
             <strong>رواق</strong>
           </span>

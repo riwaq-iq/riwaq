@@ -1863,6 +1863,8 @@
     editing = id || null;
     editType = type;
     $('#edit-title').textContent = title;
+    const silentButton = $('#edit-publish-silent');
+    if (silentButton) silentButton.hidden = type !== 'note';
     $('#edit-fields').innerHTML = html;
     $('#edit-message').textContent = '';
     if ((type === 'schedule' || type === 'announcement') && id) {
@@ -1893,7 +1895,7 @@
     const host = $('#edit-fields');
     host.replaceChildren($('#subject-form-template').content.cloneNode(true));
     const field = (name) => host.querySelector(`[name="${name}"]`);
-    for (const key of ['name', 'description', 'doctor_name', 'room', 'cover_url'])
+    for (const key of ['name', 'description', 'doctor_name', 'room', 'cover_url', 'handout_note'])
       field(key).value = subject?.[key] || '';
     field('icon').value = subject?.icon || '▤';
     field('accent').value = /^#[0-9a-f]{6}$/i.test(subject?.accent || '')
@@ -1944,6 +1946,7 @@
     saveButton.textContent = 'جارٍ الحفظ...';
     try {
       const form = new FormData(e.currentTarget);
+      const silent = e.submitter?.id === 'edit-publish-silent';
       const val = (k) => String(form.get(k) || '').trim();
       if (!supervisorOwner) {
         const typeTab = {
@@ -1991,6 +1994,7 @@
         payload.name = val('name');
         payload.description = val('description');
         payload.doctor_name = val('doctor_name') || null;
+        payload.handout_note = val('handout_note') || null;
         payload.room = val('room') || null;
         payload.semester = Number(val('semester'));
         payload.sort_order = Number(val('sort_order') || 0);
@@ -2066,6 +2070,7 @@
         payload.file_type = val('file_type');
         payload.is_visible = $('#edit-fields [name="is_visible"]').disabled
           ? Boolean(editing && existing('note', editing)?.is_visible) : form.has('is_visible');
+        if (silent) payload.is_visible = true; // النشر دون إشعار يعني نشراً ظاهراً للطلاب
         const subject = scopeSubjects().find((x) => x.id === payload.subject_id);
         if (
           !subject ||
@@ -2188,6 +2193,12 @@
         $('#edit-message').textContent = errorText(error);
         return;
       }
+      if (silent && table === 'notes' && savedRow?.id != null) {
+        // يخفي أي إشعار تلقائي لهذه الملزمة الآن وبعد ثوانٍ (إن وُجد في قاعدتك)
+        const quiet = () => db.rpc('riwaq_suppress_note_notice_v125', { p_note_id: String(savedRow.id) }).then(() => {}, () => {});
+        await quiet();
+        setTimeout(quiet, 4000);
+      }
       let attachmentWarning = '';
       if (['schedule', 'announcement'].includes(editType)) {
         const file = form.get('attach_file'),
@@ -2238,7 +2249,7 @@
       }
       $('#edit-dialog').close();
       await loadAll();
-      say(attachmentWarning || 'تم حفظ التغييرات بنجاح.');
+      say(attachmentWarning || (silent ? 'تم نشر الملزمة دون إرسال إشعار.' : 'تم حفظ التغييرات بنجاح.'));
     } catch (err) {
       window.RiwaqDebug?.error('Admin save failed:', err);
       $('#edit-message').textContent = errorText(err);

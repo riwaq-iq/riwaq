@@ -47,6 +47,14 @@
       card.append(element('small', label), element('strong', value || 'غير محدد'));
       fields.append(card);
     }
+    by('guest-delete').addEventListener('click', async () => {
+      if (!confirm('سيُحذف سجل هذا الزائر نهائياً من قاعدة البيانات. هل أنت متأكد؟')) return;
+      const done = await db.rpc('riwaq_owner_delete_guest_v125', { p_id: id });
+      const out = by('guest-action-status');
+      if (done.error) { out.textContent = 'تعذّر الحذف. تأكد من تشغيل ملف SQL الخاص بـ v125.'; return; }
+      out.textContent = 'تم حذف سجل الزائر. جارٍ الرجوع للقائمة…';
+      setTimeout(() => { location.href = 'riwaq-control-8f2c.html#users'; }, 900);
+    });
     by('detail-panel').hidden = false;
     status.hidden = true;
   }

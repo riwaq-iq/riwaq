@@ -184,6 +184,15 @@
       });
       by('detail-disable-account').addEventListener('click',async()=>{if(!confirm('سيُمنع هذا الطالب من تسجيل الدخول. هل تريد التعطيل؟'))return;try{await accountAction('disable');accountStatus.textContent='تم تعطيل الحساب.';}catch(error){accountStatus.textContent=error.message;}});
       by('detail-enable-account').addEventListener('click',async()=>{try{await accountAction('enable');accountStatus.textContent='تمت إعادة تفعيل الحساب.';}catch(error){accountStatus.textContent=error.message;}});
+      by('detail-password-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const input = by('detail-new-password');
+        const value = input.value;
+        if (value.length < 12) { accountStatus.textContent = 'كلمة المرور يجب ألا تقل عن 12 حرفاً.'; return; }
+        if (!confirm('سيتم استبدال كلمة مرور هذا الحساب فوراً. هل تريد المتابعة؟')) return;
+        try { await accountAction('set_password', { password: value }); input.value = ''; accountStatus.textContent = 'تم تغيير كلمة المرور. أبلغ الطالب بها بشكل خاص.'; }
+        catch (error) { accountStatus.textContent = error.message; }
+      });
       by('detail-delete-account').addEventListener('click',async()=>{if(prompt('الحذف نهائي. اكتب DELETE للتأكيد:')!=='DELETE')return;try{await accountAction('delete',{confirm:'DELETE'});accountStatus.textContent='تم حذف الحساب. سيتم إعادتك إلى قائمة الطلاب.';setTimeout(()=>location.href='riwaq-control-8f2c.html#users',900);}catch(error){accountStatus.textContent=error.message;}});
     }
     loadPermissions().catch(() => {

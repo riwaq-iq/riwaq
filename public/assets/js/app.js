@@ -942,6 +942,11 @@
     ].filter(Boolean);
     $('#dialog-description').textContent =
       subjectDetails.join(' · ') || 'اختر الملزمة التي تريد فتحها أو تحميلها.';
+    const noteBox = $('#dialog-handout-note');
+    if (noteBox) {
+      noteBox.textContent = String(currentSubject.handout_note || '').trim();
+      noteBox.hidden = !noteBox.textContent;
+    }
     $('#note-search').value = '';
     renderNotes();
     const dlg = $('#subject-dialog');

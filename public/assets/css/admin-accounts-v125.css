@@ -1,0 +1,7 @@
+/* v125: تنسيق فلاتر الحسابات في لوحة التحكم (شبكة متجاوبة بدون عناصر خارجة عن الإطار) */
+.filter-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.filter-row>label{display:grid;gap:6px;min-width:0;margin:0}
+.filter-row>label.grow{grid-column:1/-1}
+.filter-row select,.filter-row input{width:100%;min-width:0;box-sizing:border-box}
+.filter-row .sort-dir{width:100%;min-height:44px;white-space:nowrap}
+@media (max-width:520px){.filter-row{grid-template-columns:1fr 1fr}}

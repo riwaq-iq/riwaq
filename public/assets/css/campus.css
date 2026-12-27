@@ -33,7 +33,7 @@
 .campus-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.7rem; }
 .campus-record {
   min-width:0;border:1px solid var(--line);border-inline-start:3px solid var(--accent);
-  border-radius:.65rem;padding:.8rem;background:rgb(107 144 113 / 56%);
+  border-radius:.65rem;padding:.8rem;background:rgba(255, 255, 255, 0.27);
 }
 .campus-record h3 { margin:0 0 .2rem;font-size:1rem; }
 .campus-record p { white-space:pre-line; }

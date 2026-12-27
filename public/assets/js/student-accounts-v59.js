@@ -142,7 +142,7 @@
     const nameOf = (u) => String(u.display_name || '').trim();
     const created = (u) => Date.parse(u.created_at || '') || 0;
     const seenOf = (u) => Date.parse(lastActivity.get(u.id) || u.last_seen_at || u.last_sign_in_at || '') || 0;
-    const dir = sortDir?.value === 'asc' ? 1 : -1;
+    const dir = sortDir?.dataset.dir === 'asc' ? 1 : -1;
     const mode = sortBy?.value || 'created';
     matches.sort((a, b) => {
       let r;
@@ -195,7 +195,7 @@
       const accountKind = user.guest
         ? 'زائر دون حساب'
         : user.is_anonymous
-        ? 'حساب زائر (Anonymous Auth)'
+        ? 'زائر'
         : (user.auth_provider ? 'تسجيل عبر ' + user.auth_provider : 'حساب مسجل');
       details.append(
         element('strong', displayName, 'rv59-user-name'),
@@ -207,17 +207,16 @@
       const seen = lastActivity.get(user.id) || user.last_seen_at;
       row.append(link);
       row.append(element('small', 'تاريخ التسجيل: ' + formatDate(user.created_at), 'rv59-student-activity'));
-      row.append(element('small', user.guest ? 'عدد الزيارات: ' + (user.visit_count || 1) : 'آخر تسجيل دخول: ' + formatDate(user.last_sign_in_at), 'rv59-student-activity'));
+      if (!user.guest) row.append(element('small', 'آخر تسجيل دخول: ' + formatDate(user.last_sign_in_at), 'rv59-student-activity'));
       row.append(element('small', seen ? 'آخر نشاط مسجل: ' + formatDate(seen) : 'لا يوجد نشاط مسجل', 'rv59-student-activity'));
       if (user.phone) row.append(element('small', 'الهاتف: ' + user.phone, 'rv59-student-activity'));
       if (user.email_confirmed_at) row.append(element('small', 'البريد مؤكد', 'rv59-student-activity'));
       else if (user.email && !user.is_anonymous) row.append(element('small', 'البريد غير مؤكد', 'rv59-student-activity'));
-      row.append(element('small', (user.guest ? 'معرّف الزائر: ' : 'معرّف الحساب: ') + user.id, 'rv59-student-activity'));
       if (isIncomplete(user)) row.append(element('small', '⚠ لم يحدد الاسم أو المسار الدراسي بعد', 'rv59-student-activity'));
       if (user.account_status === 'banned') row.append(element('small', 'الحساب محظور مؤقتاً', 'rv59-student-activity'));
       else if (user.account_status === 'deleted') row.append(element('small', 'الحساب محذوف من Auth', 'rv59-student-activity'));
       else if (user.account_active === false) row.append(element('small', 'الحساب معطّل', 'rv59-student-activity'));
-      else row.append(element('small', user.guest ? 'زائر محفوظ في قاعدة البيانات' : user.is_anonymous ? 'جلسة زائر مسجلة في Auth' : 'الحساب موجود في Auth', 'rv59-student-activity'));
+      if (Number(user.visit_count) > 0) row.append(element('small', 'عدد مرات الدخول: ' + Number(user.visit_count), 'rv59-student-activity'));
       host.append(row);
     }
     if (!pending.size || !db) return;
@@ -243,7 +242,19 @@
     draw();
   }
   search.addEventListener('input', resetPage);
-  for (const control of [typeFilter, sortBy, sortDir]) control?.addEventListener('change', resetPage);
+  for (const control of [typeFilter, sortBy]) control?.addEventListener('change', resetPage);
+  function paintDir() {
+    if (!sortDir) return;
+    const asc = sortDir.dataset.dir === 'asc';
+    sortDir.textContent = asc ? '↑ تصاعدي' : '↓ تنازلي';
+    sortDir.setAttribute('aria-label', asc ? 'الترتيب تصاعدي' : 'الترتيب تنازلي');
+  }
+  sortDir?.addEventListener('click', () => {
+    sortDir.dataset.dir = sortDir.dataset.dir === 'asc' ? 'desc' : 'asc';
+    paintDir();
+    resetPage();
+  });
+  paintDir();
   group.addEventListener('change', resetPage);
   stage.addEventListener('change', () => {
     updateFilters();
@@ -296,7 +307,7 @@
       group.value = '';
       if (typeFilter) typeFilter.value = '';
       if (sortBy) sortBy.value = 'created';
-      if (sortDir) sortDir.value = 'desc';
+      if (sortDir) { sortDir.dataset.dir = 'desc'; paintDir(); }
       host.replaceChildren();
       pager.hidden = true;
     },

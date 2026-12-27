@@ -23,10 +23,12 @@
       } catch {}
       return;
     }
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    // iPadOS 13+ يعرّف نفسه كـ Macintosh، فنكتشفه بعدد نقاط اللمس
+    const ipad = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const ios = ipad || /iPhone|iPod/.test(navigator.userAgent);
     const message = ios
-      ? 'لتثبيت رِواق: افتحه في Safari، ثم مشاركة ← إضافة إلى الشاشة الرئيسية.'
-      : 'لفتحه كتطبيق: استخدم خيار تثبيت التطبيق في قائمة المتصفح بعد نشر الموقع على HTTPS.';
+      ? 'لتثبيت رِواق على ' + (ipad ? 'الآيباد' : 'الآيفون') + ':\n1) افتح الموقع في Safari.\n2) اضغط زر المشاركة (المربع الذي يخرج منه سهم)' + (ipad ? ' في أعلى الشاشة' : ' أسفل الشاشة') + '.\n3) اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».\n\nملاحظة: سفاري لا يعرض زر «تثبيت» تلقائياً مثل كروم.'
+      : 'لفتحه كتطبيق: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
     alert(message);
   });
   window.addEventListener('appinstalled', () => {

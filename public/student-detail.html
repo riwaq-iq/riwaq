@@ -89,6 +89,12 @@
             <button id="detail-enable-account" class="button button-secondary" type="button">إعادة تفعيل الحساب</button>
             <button id="detail-delete-account" class="button button-danger" type="button">حذف الحساب نهائياً</button>
           </div>
+          <form id="detail-password-form" class="v90-actions" autocomplete="off">
+            <label>كلمة مرور جديدة للطالب (12 حرفاً فأكثر)
+              <input id="detail-new-password" type="text" minlength="12" maxlength="72" autocomplete="off" spellcheck="false" />
+            </label>
+            <button class="button button-secondary" type="submit">تغيير كلمة المرور</button>
+          </form>
           <p id="detail-account-status" role="status"></p>
           <small>الحذف نهائي ويزيل حساب تسجيل الدخول والملف المرتبط به. لا يمكن حذف حساب مالك رواق.</small>
         </section>
@@ -111,7 +117,7 @@
 <footer class="site-footer">
       <div class="site-footer-inner">
         <a class="site-footer-brand" href="./" aria-label="رواق - الرئيسية">
-          <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-1.2 6-.8 8.5 1v13c-2.5-1.8-5.2-2.2-8.5-1zM20.5 5.5c-3.3-1.2-6-.8-8.5 1v13c2.5-1.8 5.2-2.2 8.5-1z"></path></svg></span>
+          <span class="brand-mark"><img src="icons/icon.png" alt="icon" class="site-icon" width="30" height="20" viewBox="0 0 24 24"></span>
           <span>
             <strong>رواق</strong>
           </span>

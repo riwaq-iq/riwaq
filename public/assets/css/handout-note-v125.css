@@ -1,0 +1,4 @@
+/* v125: ملاحظة المادة فوق الملازم */
+.handout-note{margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(245,158,11,.45);
+  background:rgba(245,158,11,.12);line-height:1.8;white-space:pre-wrap}
+.handout-note::before{content:"📌 ملاحظة: ";font-weight:700}

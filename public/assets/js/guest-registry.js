@@ -51,6 +51,9 @@
         if (user && !user.is_anonymous) return { ok: true, reason: 'real-account' };
       } catch { /* نكمل كزائر */ }
       const p = prefs();
+      const complete = String(p.name || '').trim().length >= 2 && p.department_id && p.stage_id &&
+        p.group_id && ['morning', 'evening'].includes(p.shift);
+      if (!complete) return { ok: false, reason: 'incomplete' }; // لا نسجّل زائراً بلا اسم ومسار
       const payload = {
         name: p.name, university_id: p.university_id, department_id: p.department_id,
         department_name: p.department_name, stage_id: p.stage_id, stage_name: p.stage_name,
@@ -61,7 +64,14 @@
       try { last = JSON.parse(read(SENT_KEY) || '{}'); } catch { /* تجاهل */ }
       if (!force && last.sig === sig && Date.now() - (last.t || 0) < THROTTLE) return { ok: true, reason: 'recent' };
       const page = location.pathname.split('/').pop() || 'index.html';
-      const { error } = await db.rpc('riwaq_guest_touch_v123', { p_guest_id: guestId(), p_prefs: payload, p_page: page });
+      let { data: canonical, error } = await db.rpc('riwaq_guest_touch_v125',
+        { p_guest_id: guestId(), p_prefs: payload, p_page: page });
+      if (error && /could not find|schema cache|does not exist/i.test(error.message || '')) {
+        ({ error } = await db.rpc('riwaq_guest_touch_v123', { p_guest_id: guestId(), p_prefs: payload, p_page: page }));
+        canonical = null;
+      }
+      // إن عرفنا الخادم بهذا الشخص مسبقاً (متصفح آخر/مسح بيانات) نستخدم معرّفه ولا نكرر السجل
+      if (!error && typeof canonical === 'string' && /^[0-9a-f-]{36}$/i.test(canonical)) write(ID_KEY, canonical);
       if (error) {
         console.warn('[Riwaq] guest sync failed:', error.message);
         return { ok: false, reason: error.message };
@@ -74,6 +84,7 @@
     } finally { running = false; }
   }
 
+  try { navigator.storage?.persist?.(); } catch { /* تجاهل */ } // يقلل حذف Safari للبيانات
   window.RiwaqGuests = { touch: () => touch(true), id: guestId };
   const soft = () => touch(false).catch(() => {});
   window.addEventListener('load', () => setTimeout(soft, 800), { once: true });
