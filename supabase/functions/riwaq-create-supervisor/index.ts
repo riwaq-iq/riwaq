@@ -48,30 +48,91 @@ Deno.serve(async (request) => {
     const input = await readObject(request);
     const mode = typeof input.action === 'string' ? input.action : 'create';
     if (mode !== 'create') {
+      if (mode === 'bulk_delete') {
+        const rawUsers = Array.isArray(input.user_ids) ? input.user_ids as unknown[] : [];
+        const rawGuests = Array.isArray(input.guest_ids) ? input.guest_ids as unknown[] : [];
+        if (input.confirm !== 'DELETE' || rawUsers.length + rawGuests.length < 1 || rawUsers.length + rawGuests.length > 50)
+          return respond(400, { error: 'تأكيد الحذف أو قائمة الحسابات غير صالحة. الحد الأقصى 50 سجلاً.' });
+        const validId = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
+        const userIds = [...new Set(rawUsers.filter(validId))];
+        const guestIds = [...new Set(rawGuests.filter(validId))];
+        if (userIds.length !== rawUsers.length || guestIds.length !== rawGuests.length ||
+            new Set([...userIds, ...guestIds]).size !== userIds.length + guestIds.length)
+          return respond(400, { error: 'تحتوي القائمة على معرّفات غير صالحة أو مكررة.' });
+        const protectedRows = userIds.length
+          ? await admin.from('riwaq_site_owner').select('user_id').in('user_id', userIds)
+          : { data: [], error: null };
+        if (protectedRows.error) throw protectedRows.error;
+        const protectedIds = new Set((protectedRows.data || []).map(row => row.user_id));
+        const results: Array<{ id: string; deleted: boolean; reason?: string }> = [];
+        for (const id of userIds) {
+          if (id === identity.data.user.id || protectedIds.has(id)) {
+            results.push({ id, deleted: false, reason: 'حساب محمي' });
+            continue;
+          }
+          const removed = await admin.auth.admin.deleteUser(id);
+          results.push(removed.error
+            ? { id, deleted: false, reason: 'تعذر الحذف أو الحساب غير موجود' }
+            : { id, deleted: true });
+        }
+        for (const id of guestIds) {
+          const removed = await admin.from('riwaq_guest_visitors').delete().eq('guest_id', id).select('guest_id').maybeSingle();
+          results.push(removed.error || !removed.data
+            ? { id: 'guest:' + id, deleted: false, reason: 'تعذر حذف سجل الزائر أو أنه غير موجود' }
+            : { id: 'guest:' + id, deleted: true });
+        }
+        audit(action, 'bulk_delete_' + results.filter(row => row.deleted).length);
+        return respond(200, { results, deleted_count: results.filter(row => row.deleted).length });
+      }
       const targetId = typeof input.user_id === 'string' ? input.user_id : '';
       if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(targetId) || targetId === identity.data.user.id)
         return respond(400, { error: 'الحساب المحدد غير صالح.' });
       const protectedOwner = await admin.from('riwaq_site_owner').select('user_id').eq('user_id', targetId).maybeSingle();
       if (protectedOwner.error) throw protectedOwner.error;
       if (protectedOwner.data) return respond(403, { error: 'لا يمكن تعديل حساب مالك رواق من هذه الواجهة.' });
+      if (mode === 'ensure_profile') {
+        const authTarget = await admin.auth.admin.getUserById(targetId);
+        if (authTarget.error || !authTarget.data.user) return respond(404, { error: 'الحساب غير موجود.' });
+        const meta = authTarget.data.user.user_metadata || {};
+        const ensured = await admin.from('profiles').upsert({
+          id: targetId,
+          email: authTarget.data.user.email || '',
+          display_name: String(meta.display_name || meta.full_name || (authTarget.data.user.email || '').split('@')[0] || 'مستخدم رِواق').slice(0, 80),
+          username: typeof meta.username === 'string' && meta.username.trim() ? meta.username.trim().toLowerCase() : null,
+          job_title: typeof meta.job_title === 'string' ? meta.job_title.slice(0, 100) : '',
+        }, { onConflict: 'id' });
+        if (ensured.error) return respond(409, { error: 'تعذّر إنشاء الملف الشخصي لهذا الحساب.' });
+        audit(action, 'profile_ensured');
+        return respond(200, { updated: true, user_id: targetId });
+      }
       if (mode === 'update') {
         const name = typeof input.display_name === 'string' ? input.display_name.trim() : '';
         const username = typeof input.username === 'string' ? input.username.trim().toLowerCase() : '';
         const job = typeof input.job_title === 'string' ? input.job_title.trim() : '';
         if (!name || name.length > 80 || job.length > 100 || (username && !/^[a-z0-9_.-]{3,30}$/.test(username)))
           return respond(400, { error: 'تحقق من الاسم واسم المستخدم والصفة الوظيفية.' });
-        const updated = await admin.from('profiles').update({ display_name: name, username: username || null, job_title: job }).eq('id', targetId).select('id').maybeSingle();
-        if (updated.error || !updated.data) return respond(409, { error: 'تعذّر تحديث ملف الحساب.' });
-        const authUpdate = await admin.auth.admin.updateUserById(targetId, { user_metadata: { display_name: name, username, job_title: job } });
-        if (authUpdate.error) return respond(409, { error: 'تم تحديث الملف، لكن تعذّر تحديث بيانات تسجيل الدخول.' });
+        const currentAuth = await admin.auth.admin.getUserById(targetId);
+        if (currentAuth.error || !currentAuth.data.user) return respond(404, { error: 'الحساب غير موجود في نظام تسجيل الدخول.' });
+        const previousMetadata = currentAuth.data.user.user_metadata || {};
+        const authUpdate = await admin.auth.admin.updateUserById(targetId, { user_metadata: { ...previousMetadata, display_name: name, username, job_title: job } });
+        if (authUpdate.error) return respond(409, { error: 'تعذّر تحديث بيانات الحساب في نظام تسجيل الدخول.' });
+        const updated = await admin.from('profiles').upsert({ id: targetId, email: currentAuth.data.user.email || '', display_name: name, username: username || null, job_title: job }, { onConflict: 'id' }).select('id').single();
+        if (updated.error) {
+          await admin.auth.admin.updateUserById(targetId, { user_metadata: previousMetadata });
+          if (updated.error.code === '23505') return respond(409, { error: 'اسم المستخدم مستخدم من حساب آخر. لم يتم تغيير بيانات الحساب.' });
+          return respond(409, { error: 'تعذّر تحديث ملف الحساب؛ أُعيدت بيانات تسجيل الدخول السابقة.' });
+        }
         audit(action, 'profile_updated');
         return respond(200, { updated: true, user_id: targetId });
       }
       if (mode === 'disable' || mode === 'enable') {
         const changed = await admin.auth.admin.updateUserById(targetId, { ban_duration: mode === 'disable' ? '876000h' : 'none' });
         if (changed.error) return respond(409, { error: 'تعذّر تغيير حالة الحساب.' });
-        const profileState = await admin.from('profiles').update({ account_active: mode === 'enable' }).eq('id', targetId);
-        if (profileState.error) return respond(409, { error: 'تم تحديث حالة تسجيل الدخول، لكن تعذّر حفظ حالة الحساب في الملف.' });
+        const profileState = await admin.from('profiles').upsert({ id: targetId, account_active: mode === 'enable' }, { onConflict: 'id' });
+        if (profileState.error) {
+          await admin.auth.admin.updateUserById(targetId, { ban_duration: mode === 'disable' ? 'none' : '876000h' });
+          return respond(409, { error: 'تعذّر حفظ حالة الحساب؛ أُعيدت حالة تسجيل الدخول السابقة.' });
+        }
         audit(action, mode === 'disable' ? 'account_disabled' : 'account_enabled');
         return respond(200, { updated: true, active: mode === 'enable', user_id: targetId });
       }

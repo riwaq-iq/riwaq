@@ -8,6 +8,7 @@
     sortBy = by('user-sort'),
     sortDir = by('user-sort-dir');
   const PLACEHOLDER = ['زائر رِواق', 'مستخدم رِواق', 'حساب دون اسم'];
+  const pageNames = { 'index.html':'الرئيسية', 'student-tools.html':'المهام الشخصية', 'my-study.html':'مركز الدراسة', 'reader.html':'قارئ الملازم', 'profile.html':'الملف الشخصي', 'account.html':'الحساب', 'study-campus.html':'المكتبة الدراسية', 'riwaq-control-8f2c.html':'لوحة الإدارة', 'notifications-admin.html':'الإشعارات', 'settings.html':'الإعدادات', 'attendance.html':'الحضور والغياب', 'help.html':'المساعدة' };
   const hasName = (u) => {
     const n = String(u.display_name || '').trim();
     return n.length >= 2 && !PLACEHOLDER.includes(n);
@@ -41,12 +42,40 @@
     request = 0,
     session = 0;
   const avatars = new Map();
+  const selectedIds = new Set();
+  const protectedOwnerIds = new Set();
+  let activitySessions = [];
+  let selectMode = false;
+  let currentMatches = [];
+  let ownerIdsLoaded = false;
+  const bulkToolbar = by('users-bulk-toolbar');
+  function paintBulk() {
+    if (!bulkToolbar) return;
+    bulkToolbar.hidden = !selectMode;
+    by('users-selected-count').textContent = `تم تحديد ${selectedIds.size} من 50 حساباً كحد أقصى`;
+    by('users-bulk-delete').disabled = selectedIds.size === 0 || selectedIds.size > 50;
+    by('users-bulk-delete').textContent = selectedIds.size > 50 ? 'الحد الأقصى 50 حساباً' : 'حذف المحدد';
+    const allButton = by('users-select-all');
+    if (allButton) {
+      allButton.disabled = !currentMatches.length || currentMatches.filter(user => user.guest || !protectedOwnerIds.has(user.id)).length > 50;
+      allButton.title = allButton.disabled && currentMatches.length ? 'الاختيار الجماعي متاح حتى 50 حساباً؛ استخدم الفلاتر لتقسيم النتائج.' : '';
+    }
+  }
 
   async function loadGuests(client) {
     try {
-      const { data, error } = await client.rpc('riwaq_owner_list_guests_v123', { p_limit: 500, p_offset: 0 });
-      if (error || !Array.isArray(data)) return [];
-      return data.map((g) => ({
+      const data = [];
+      for (let offset = 0; ; offset += 500) {
+        const page = await client.rpc('riwaq_owner_list_guests_v123', { p_limit: 500, p_offset: offset });
+        if (page.error || !Array.isArray(page.data)) return data.map(mapGuest);
+        data.push(...page.data);
+        if (page.data.length < 500) break;
+      }
+      return data.map(mapGuest);
+    } catch { return []; }
+  }
+  function mapGuest(g) {
+      return ({
         id: 'guest:' + g.guest_id,
         guest: true,
         is_anonymous: true,
@@ -58,10 +87,10 @@
         stage: g.stage_name || '',
         created_at: g.created_at,
         last_seen_at: g.last_seen_at,
+        last_page: g.last_page || '',
         visit_count: g.visit_count,
         guest_info: [g.department_name, g.stage_name, g.group_code && 'مجموعة ' + g.group_code].filter(Boolean).join(' · '),
-      }));
-    } catch { return []; }
+      });
   }
 
   function element(tag, text = '', className = '') {
@@ -122,9 +151,16 @@
     const version = ++request;
     const query = search.value.trim().toLocaleLowerCase('ar');
     const lastActivity = new Map();
+    const lastPage = new Map();
+    for (const session of activitySessions) {
+      if (!lastActivity.has(session.user_id) || (Date.parse(session.last_seen_at || '') > Date.parse(lastActivity.get(session.user_id) || ''))) lastActivity.set(session.user_id, session.last_seen_at);
+      if (!lastPage.has(session.user_id) && session.last_page) lastPage.set(session.user_id, session.last_page);
+    }
     for (const entry of activity) {
       if (!lastActivity.has(entry.user_id)) lastActivity.set(entry.user_id, entry.created_at);
+      if (!lastPage.has(entry.user_id) && entry.event_type === 'page_view') lastPage.set(entry.user_id, entry.details);
     }
+    for (const user of users) if (user.guest && user.last_page) lastPage.set(user.id, user.last_page);
     const type = typeFilter?.value || '';
     const matches = users.filter((user) => {
       if (type === 'guest' && !(user.guest || user.is_anonymous)) return false;
@@ -160,6 +196,7 @@
       } else r = created(a) - created(b);
       return r * dir || created(b) - created(a);
     });
+    currentMatches = matches;
     const pages = Math.max(1, Math.ceil(matches.length / perPage));
     page = Math.min(page, pages - 1);
     by('user-match-count').textContent =
@@ -205,10 +242,26 @@
       const dateOptions = {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'};
       const formatDate = (value) => value ? new Date(value).toLocaleString('ar-IQ', dateOptions) : 'غير متوفر';
       const seen = lastActivity.get(user.id) || user.last_seen_at;
+      if (selectMode && (user.guest || (user.account_status !== 'deleted' && !protectedOwnerIds.has(user.id)))) {
+        const pickLabel = element('label', '', 'rv59-user-pick');
+        const pick = document.createElement('input');
+        pick.type = 'checkbox'; pick.className = 'rv59-user-select'; pick.checked = selectedIds.has(user.id);
+        pick.setAttribute('aria-label', 'تحديد ' + displayName);
+        pick.addEventListener('change', () => {
+          if (pick.checked) {
+            if (selectedIds.size >= 50) { pick.checked = false; by('user-match-count').textContent = 'يمكن تحديد 50 حساباً فقط في كل عملية.'; return; }
+            selectedIds.add(user.id);
+          } else selectedIds.delete(user.id);
+          paintBulk();
+        });
+        pickLabel.append(pick);
+        row.append(pickLabel);
+      }
       row.append(link);
       row.append(element('small', 'تاريخ التسجيل: ' + formatDate(user.created_at), 'rv59-student-activity'));
       if (!user.guest) row.append(element('small', 'آخر تسجيل دخول: ' + formatDate(user.last_sign_in_at), 'rv59-student-activity'));
       row.append(element('small', seen ? 'آخر نشاط مسجل: ' + formatDate(seen) : 'لا يوجد نشاط مسجل', 'rv59-student-activity'));
+      if (lastPage.has(user.id)) { const page = lastPage.get(user.id); row.append(element('small', 'آخر صفحة: ' + (pageNames[page] || page), 'rv59-student-activity')); }
       if (user.phone) row.append(element('small', 'الهاتف: ' + user.phone, 'rv59-student-activity'));
       if (user.email_confirmed_at) row.append(element('small', 'البريد مؤكد', 'rv59-student-activity'));
       else if (user.email && !user.is_anonymous) row.append(element('small', 'البريد غير مؤكد', 'rv59-student-activity'));
@@ -216,9 +269,10 @@
       if (user.account_status === 'banned') row.append(element('small', 'الحساب محظور مؤقتاً', 'rv59-student-activity'));
       else if (user.account_status === 'deleted') row.append(element('small', 'الحساب محذوف من Auth', 'rv59-student-activity'));
       else if (user.account_active === false) row.append(element('small', 'الحساب معطّل', 'rv59-student-activity'));
-      if (Number(user.visit_count) > 0) row.append(element('small', 'عدد مرات الدخول: ' + Number(user.visit_count), 'rv59-student-activity'));
+      if (Number(user.visit_count) > 0) row.append(element('small', 'عدد الزيارات: ' + Number(user.visit_count), 'rv59-student-activity'));
       host.append(row);
     }
+    paintBulk();
     if (!pending.size || !db) return;
     const urls = await window.RiwaqAvatar.urls(
       db,
@@ -269,9 +323,60 @@
     draw();
   });
 
+  by('users-select-mode')?.addEventListener('click', () => {
+    selectMode = !selectMode;
+    if (!selectMode) selectedIds.clear();
+    const button = by('users-select-mode');
+    button.setAttribute('aria-pressed', String(selectMode));
+    button.textContent = selectMode ? 'إنهاء التحديد' : 'تحديد مجموعة من الحسابات';
+    draw();
+  });
+  by('users-select-all')?.addEventListener('click', () => {
+    const eligible = currentMatches.filter(user => user.guest || (user.account_status !== 'deleted' && !protectedOwnerIds.has(user.id)));
+    if (eligible.length > 50) {
+      by('user-match-count').textContent = 'عدد النتائج يتجاوز 50 حساباً. استخدم الفلاتر لتحديد مجموعة أصغر.';
+      return;
+    }
+    eligible.forEach(user => selectedIds.add(user.id));
+    draw();
+  });
+  by('users-clear-selection')?.addEventListener('click', () => { selectedIds.clear(); draw(); });
+  by('users-bulk-delete')?.addEventListener('click', async () => {
+    const ids = [...selectedIds];
+    if (!ids.length || ids.length > 50) return;
+    const userIds = ids.filter(id => !String(id).startsWith('guest:'));
+    const guestIds = ids.filter(id => String(id).startsWith('guest:')).map(id => String(id).slice(6));
+    if (!confirm(`سيتم حذف ${userIds.length} حساب مسجل و${guestIds.length} سجل زائر نهائياً. لا يمكن التراجع. هل تريد المتابعة؟`)) return;
+    const button = by('users-bulk-delete'); button.disabled = true;
+    try {
+      const response = await db.functions.invoke('riwaq-create-supervisor', { body: { action: 'bulk_delete', user_ids: userIds, guest_ids: guestIds, confirm: 'DELETE' } });
+      if (response.error) {
+        const body = await response.error.context?.json?.().catch(() => null);
+        throw new Error(body?.error || 'تعذّر تنفيذ الحذف الجماعي.');
+      }
+      const results = response.data?.results || [];
+      const removed = new Set(results.filter(item => item.deleted).map(item => item.id));
+      users = users.filter(user => !removed.has(user.id));
+      removed.forEach(id => selectedIds.delete(id));
+      updateFilters(); draw();
+      const skipped = results.filter(item => !item.deleted);
+      by('user-match-count').textContent = `تم حذف ${removed.size} من ${ids.length} سجلاً.` + (skipped.length ? ` تعذر حذف ${skipped.length} سجلاً (قد يكون محمياً أو غير موجود).` : '');
+    } catch (error) {
+      by('user-match-count').textContent = error.message || 'تعذّر الحذف الجماعي.';
+    } finally { button.disabled = false; paintBulk(); }
+  });
+
   window.RiwaqStudentAccounts = {
-    render(client, rows, events) {
+    render(client, rows, events, sessions = []) {
       db = client;
+      activitySessions = Array.isArray(sessions) ? sessions : [];
+      if (!ownerIdsLoaded) {
+        ownerIdsLoaded = true;
+        client.from('riwaq_site_owner').select('user_id').then(({data,error}) => {
+          if (!error) (data || []).forEach(row => protectedOwnerIds.add(row.user_id));
+          draw();
+        }).catch(() => {});
+      }
       users = rows;
       activity = events;
       updateFilters();
@@ -297,8 +402,15 @@
       request++;
       session++;
       avatars.clear();
+      selectedIds.clear();
+      selectMode = false; currentMatches = [];
+      const selectButton = by('users-select-mode');
+      if (selectButton) { selectButton.textContent = 'تحديد مجموعة من الحسابات'; selectButton.setAttribute('aria-pressed','false'); }
+      protectedOwnerIds.clear(); ownerIdsLoaded = false;
+      paintBulk();
       users = [];
       activity = [];
+      activitySessions = [];
       catalog = null;
       db = null;
       page = 0;

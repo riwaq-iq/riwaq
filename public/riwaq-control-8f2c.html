@@ -19,15 +19,15 @@
     <script defer="" src="config.js"></script>
     <script defer src="assets/js/security.js?v=80"></script>
     <script defer src="assets/js/supabase-client.js?v=80"></script>
-    <script defer src="assets/js/guest-registry.js?v=123"></script>
+    <script defer src="assets/js/guest-registry.js?v=127"></script>
     <script defer src="assets/js/private-avatar-v57.js?v=77"></script>
     <script defer src="assets/js/campus-data.js?v=97"></script>
     <script defer src="assets/js/permission-editor-v59.js?v=100"></script>
-    <script defer src="assets/js/student-accounts-v59.js?v=122"></script>
+    <script defer src="assets/js/student-accounts-v59.js?v=128"></script>
     <script defer="" src="assets/js/admin-academic.js?v=81"></script>
     <script defer src="assets/js/campus-admin.js?v=122"></script>
-    <script defer src="assets/js/campus-bulk.js?v=121"></script>
-    <script defer="" src="assets/js/admin.js?v=122"></script>
+    <script defer src="assets/js/campus-bulk.js?v=127"></script>
+    <script defer="" src="assets/js/admin.js?v=128"></script>
     <link rel="stylesheet" href="assets/css/campus.css?v=121">
     <script defer="" src="assets/js/review-v42.js?v=77"></script>
     <script src="assets/js/theme.js?v=77"></script>
@@ -75,9 +75,10 @@
   <link rel="stylesheet" href="assets/css/admin-contact-v100.css?v=100">
 <link rel="stylesheet" href="assets/css/footer-sticky-v100.css?v=101">
     <link rel="stylesheet" href="assets/css/admin-celebrations-v110.css?v=110" />
-      <link rel="stylesheet" href="assets/css/admin-exams-v109.css?v=109" />
+      <link rel="stylesheet" href="assets/css/admin-exams-v109.css?v=128" />
       <link href="assets/css/admin-accounts-v125.css?v=125" rel="stylesheet" />
-  </head>
+    <link rel="stylesheet" href="assets/css/admin-bulk-v127.css?v=128">
+</head>
   <body class="admin-body riwaq-unified-v55">
     <!-- هيدر الإدارة والتنقل إلى الموقع -->
     <header class="topbar">
@@ -340,6 +341,9 @@
                   بحث
                   <input id="subject-filter" placeholder="ابحث باسم المادة..." />
                 </label>
+                <label>ترتيب ظهور المواد
+                  <select id="subject-sort"><option value="manual">الترتيب المحدد</option><option value="name-asc">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option><option value="visible">الظاهرة أولاً</option></select>
+                </label>
               </div>
               <div class="admin-list" id="admin-subjects"></div>
             </section>
@@ -349,17 +353,30 @@
                   <h2>الملازم والروابط</h2>
                   <p>أضف رابط Google Drive وحدّد المادة المرتبطة به.</p>
                 </div>
-                <button class="button button-primary" id="add-note">＋ إضافة ملزمة</button>
+                <div class="notes-heading-actions">
+                  <button class="button button-secondary" id="add-note-batch" type="button">＋ إضافة عدة ملازم</button>
+                  <button class="button button-primary" id="add-note">＋ إضافة ملزمة</button>
+                </div>
               </div>
               <div class="filter-row">
-                <label class="grow">
-                  بحث
-                  <input id="note-filter" placeholder="ابحث باسم الملزمة..." />
+                <label>الفصل الدراسي
+                  <select id="note-semester-filter"><option value="all">كل الفصول</option><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option></select>
                 </label>
+                <label>المادة
+                  <select id="note-subject-filter"><option value="all">كل المواد</option></select>
+                </label>
+                <label class="grow">بحث
+                  <input id="note-filter" placeholder="ابحث باسم الملزمة أو المادة..." />
+                </label>
+                <label>ترتيب ظهور الملازم
+                  <select id="note-sort"><option value="manual">الترتيب المحدد</option><option value="name-asc">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option><option value="newest">الأحدث إضافة</option></select>
+                </label>
+                <button class="button button-secondary" id="notes-show-all" type="button" aria-expanded="false">إظهار كل الملازم</button>
               </div>
+              <p class="muted" id="notes-visible-count" role="status"></p>
               <div class="admin-list" id="admin-notes"></div>
-              <details class="campus-section" hidden>
-                <summary>رفع دفعة ملفات PDF</summary>
+              <details class="campus-section">
+                <summary>إضافة مجموعة ملازم وروابط دفعة واحدة</summary>
                 <form class="campus-form" id="campus-bulk-form">
                   <label>طريقة توزيع المواد
                     <select name="subject_mode">
@@ -371,7 +388,7 @@
                   <label>ملفات PDF من الجهاز <input type="file" name="pdfs" accept="application/pdf,.pdf" multiple></label>
                   <div id="campus-bulk-rows" class="campus-fields"></div>
                   <label>أو روابط الملزمات دفعة واحدة
-                    <small id="campus-bulk-link-help">كل سطر: عنوان الملزمة | رابط HTTPS. تُسند كل الروابط إلى المادة المختارة أعلاه.</small>
+                    <small id="campus-bulk-link-help">كل سطر: عنوان الملزمة | رابط HTTPS | ترتيب الظهور (اختياري). تُسند كل الروابط إلى المادة المختارة أعلاه.</small>
                     <textarea name="pdf_links" rows="5" maxlength="40000" placeholder="رياضيات الفصل الأول | https://drive.google.com/...
 إلكترونيات | https://drive.google.com/..." dir="auto"></textarea>
                   </label>
@@ -442,10 +459,13 @@
             <section class="admin-panel" hidden="" id="panel-users">
               <div class="panel-heading">
                 <div>
-                  <h2>المستخدمون المسجلون</h2>
-                  <p>اضغط على اسم الطالب لفتح ملفه الكامل، ويمكنك إنشاء حساب جديد من هنا.</p>
+                  <h2>الحسابات والزوار</h2>
+                  <p>تظهر هنا الحسابات المسجلة وزوار رِواق. افتح الاسم للتفاصيل، أو فعّل التحديد الجماعي لإدارة مجموعة من الحسابات والزوار.</p>
                 </div>
-                <button class="button button-primary" id="users-create-account" type="button">＋ إنشاء حساب طالب</button>
+                <div class="users-heading-actions">
+                  <button class="button button-secondary" id="users-select-mode" type="button" aria-pressed="false">تحديد مجموعة من الحسابات</button>
+                  <button class="button button-primary" id="users-create-account" type="button">＋ إنشاء حساب طالب</button>
+                </div>
               </div>
               <div class="filter-row">
                 <label class="grow"
@@ -481,6 +501,12 @@
                 <button class="button button-secondary sort-dir" id="user-sort-dir" type="button" data-dir="desc">↓ تنازلي</button>
               </div>
               <p id="user-match-count" role="status"></p>
+              <div class="rv59-bulk-toolbar" id="users-bulk-toolbar" hidden>
+                <span id="users-selected-count">لم يتم تحديد حسابات</span>
+                <button class="button button-secondary" id="users-select-all" type="button">تحديد كل النتائج المطابقة</button>
+                <button class="button button-secondary" id="users-clear-selection" type="button">إلغاء التحديد</button>
+                <button class="button button-danger" id="users-bulk-delete" type="button">حذف المحدد</button>
+              </div>
               <div class="admin-list" id="admin-users"></div>
               <div id="user-pagination" class="rv59-permission-actions" hidden>
                 <button id="user-prev" class="button button-secondary" type="button">السابق</button>
@@ -527,6 +553,7 @@
                   <button class="button button-primary" id="save-weekly-table" type="button">
                     نشر جدول المجموعة
                   </button>
+                  <button class="button button-secondary" id="weekly-home-visibility" type="button" aria-pressed="false">إخفاء الجدول الأسبوعي من الواجهة الرئيسية</button>
                   <button class="button button-secondary" id="weekly-visibility" type="button" hidden>
                     إخفاء جدول المجموعة
                   </button>
@@ -598,7 +625,7 @@
                     <div class="exam108-add-actions"><button type="button" class="button button-primary" id="exam108-add-item">＋ إضافة إلى الجدول</button><span id="exam108-add-message" role="status"></span></div>
                   </section>
                   <section class="exam108-card">
-                    <div class="exam108-card-title"><div><h4>3. عناصر الجدول أو المواعيد المستقلة</h4><p>يمكنك تعديل المادة والتاريخ والوقت والمجموعة والقاعة والملاحظة لكل عنصر.</p></div><button type="button" class="button button-secondary" id="exam108-clear-items">مسح عناصر المحرر</button></div>
+                    <div class="exam108-card-title"><div><h4>3. عناصر الجدول أو المواعيد المستقلة</h4><p>يمكنك تعديل المادة والتاريخ والوقت والمجموعة والقاعة والملاحظة لكل عنصر.</p></div><div class="exam108-saved-tools"><label>ترتيب العناصر<select id="exam108-items-sort"><option value="date-asc">الأقرب موعداً</option><option value="date-desc">الأبعد موعداً</option><option value="subject">اسم المادة</option><option value="time">الوقت</option></select></label><button type="button" class="button button-secondary" id="exam108-clear-items">مسح عناصر المحرر</button></div></div>
                     <div id="exam108-items" class="exam108-items" aria-live="polite"><div class="exam108-empty"><strong>لا توجد مواعيد بعد</strong><span>اختر مادة وموعداً، ثم أضفه إلى جدول أو احفظه كموعد مستقل.</span></div></div>
                     <div class="exam108-footer">
                       <label class="exam108-silent"><input type="checkbox" id="exam108-silent" checked> نشر بصمت دون إشعار الطلاب</label>
@@ -607,7 +634,7 @@
                     <p id="exam108-message" class="exam108-message" role="status"></p>
                   </section>
                   <section class="exam108-card exam108-saved-section">
-                    <div class="exam108-card-title"><div><h4>الجداول المحفوظة</h4><p>افتح جدولاً سابقاً لتعديله، أو احذفه بالكامل.</p></div><button type="button" class="button button-secondary" id="exam108-refresh">تحديث</button></div>
+                    <div class="exam108-card-title"><div><h4>الجداول المحفوظة</h4><p>افتح جدولاً سابقاً لتعديله، أو احذفه بالكامل.</p></div><div class="exam108-saved-tools"><label>ترتيب الظهور<select id="exam108-plan-sort"><option value="newest">الأحدث أولاً</option><option value="oldest">الأقدم أولاً</option><option value="name-asc">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label><button type="button" class="button button-secondary" id="exam108-refresh">تحديث</button></div></div>
                     <div id="exam108-saved" class="exam108-saved"><p class="exam108-empty">جارٍ تحميل الجداول…</p></div>
                   </section>
                 </div>
@@ -794,6 +821,13 @@
                   <h2 id="rv72-publication-list-title">الإشعارات المحفوظة</h2>
                   <p>يظهر المنشور في رِواق. ويصل إلى الهاتف عند تفعيل الإرسال واشتراك الجهاز.</p>
                   <p id="rv50-archive-status" class="publication-status" role="status"></p>
+                  <div class="rv50-bulk-toolbar" id="rv50-bulk-toolbar" hidden>
+                    <span id="rv50-selected-count">لم يتم تحديد إشعارات</span>
+                    <button type="button" data-bulk-notice="publish">نشر المحدد</button>
+                    <button type="button" data-bulk-notice="hide">إخفاء المحدد</button>
+                    <button type="button" data-bulk-notice="delete" class="rv50-danger">حذف المحدد</button>
+                    <button type="button" data-bulk-notice="clear">إلغاء التحديد</button>
+                  </div>
                   <div id="rv50-list"></div>
                   <nav class="publication-pagination" data-pages-for="rv50-list" aria-label="صفحات الإشعارات والإعلانات" hidden>
                   <label>الترتيب
@@ -1427,7 +1461,7 @@
     <script defer="" src="assets/js/attachments-inline-v43.js?v=100"></script>
     <script defer="" src="assets/js/site-palette.js?v=77"></script>
     <script defer src="assets/js/publication-tools-v60.js?v=77"></script>
-    <script defer="" src="assets/js/notifications-admin-v50.js?v=97"></script>
+    <script defer="" src="assets/js/notifications-admin-v50.js?v=127"></script>
     <script defer="" src="assets/js/overlays-admin-v48.js?v=77"></script>
     <script defer="" src="assets/js/admin-posts-v55.js?v=104"></script>
     <script defer src="assets/js/academic-admin.js?v=108"></script>
@@ -1583,6 +1617,7 @@
         </details>
       </div>
     </footer>
-    <script defer src="assets/js/admin-exams-v109.js?v=109"></script>
-  </body>
+    <script defer src="assets/js/admin-exams-v109.js?v=128"></script>
+      <script defer src="assets/js/activity-tracker-v127.js?v=128"></script>
+</body>
 </html>

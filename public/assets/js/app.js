@@ -335,13 +335,6 @@
         data: { session },
       } = await db.auth.getSession();
       await syncAccount(session?.user || null);
-      if (session?.user) {
-        try {
-          await db
-            .from('user_activity')
-            .insert({ user_id: session.user.id, event_type: 'visit', details: 'زيارة الموقع' });
-        } catch (_) {}
-      }
       db.auth.onAuthStateChange((_event, session) => {
         syncAccount(session?.user || null);
       });

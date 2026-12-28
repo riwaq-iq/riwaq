@@ -24,3 +24,21 @@
   .schedule-public-section .schedule-events-panels { gap:12px; }
   .home-page .site-footer { margin-block-start:1.5rem!important; }
 }
+
+/* v128: compact exam presentation on phones; desktop retains the comparison table. */
+.exam-mobile-cards{display:none}
+@media(max-width:680px){
+  .exam-desktop-table{display:none!important}
+  .exam-mobile-cards{display:grid;gap:.55rem}
+  .exam-plan-public{margin-block:0 1rem}
+  .exam-plan-public-title{margin:.5rem 0;font-size:.92rem}
+  .exam-mobile-card{display:grid;gap:.3rem;padding:.7rem .75rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface);min-width:0}
+  .exam-mobile-card-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .exam-mobile-card-head strong{font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+  .exam-mobile-card-head time{flex:none;padding:.22rem .45rem;border-radius:.45rem;background:var(--surface-2);font-size:.78rem;font-weight:700}
+  .exam-mobile-date{margin:0;color:var(--muted);font-size:.76rem}
+  .exam-mobile-meta{display:flex;flex-wrap:wrap;gap:.3rem .6rem;color:var(--muted);font-size:.72rem}
+  .exam-mobile-note{margin:.15rem 0 0;font-size:.76rem;line-height:1.5}
+  .exam-mobile-attachments{display:flex;flex-wrap:wrap;gap:.35rem}
+  .exam-mobile-attachments:empty{display:none}
+}

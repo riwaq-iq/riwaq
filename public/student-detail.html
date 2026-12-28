@@ -11,11 +11,11 @@
     <script defer src="config.js"></script>
     <script defer src="assets/js/security.js?v=80"></script>
     <script defer src="assets/js/supabase-client.js?v=80"></script>
-    <script defer src="assets/js/guest-registry.js?v=123"></script>
+    <script defer src="assets/js/guest-registry.js?v=127"></script>
     <script defer src="assets/js/private-avatar-v57.js?v=77"></script>
     <script defer src="assets/js/campus-data.js?v=97"></script>
     <script defer src="assets/js/permission-editor-v59.js?v=100"></script>
-    <script defer src="assets/js/student-detail.js?v=97"></script>
+    <script defer src="assets/js/student-detail.js?v=127"></script>
     <script src="assets/js/theme.js?v=77"></script>
     <link rel="stylesheet" href="assets/css/styles.css?v=77" />
     <link rel="stylesheet" href="assets/css/typography.css?v=81" />
@@ -87,14 +87,16 @@
           <div class="v90-actions">
             <button id="detail-disable-account" class="button button-secondary" type="button">تعطيل الحساب</button>
             <button id="detail-enable-account" class="button button-secondary" type="button">إعادة تفعيل الحساب</button>
-            <button id="detail-delete-account" class="button button-danger" type="button">حذف الحساب نهائياً</button>
           </div>
           <form id="detail-password-form" class="v90-actions" autocomplete="off">
             <label>كلمة مرور جديدة للطالب (12 حرفاً فأكثر)
-              <input id="detail-new-password" type="text" minlength="12" maxlength="72" autocomplete="off" spellcheck="false" />
+              <input id="detail-new-password" type="password" minlength="12" maxlength="72" autocomplete="new-password" spellcheck="false" />
             </label>
             <button class="button button-secondary" type="submit">تغيير كلمة المرور</button>
           </form>
+          <div class="v90-actions detail-danger-actions">
+            <button id="detail-delete-account" class="button button-danger" type="button">حذف الحساب نهائياً</button>
+          </div>
           <p id="detail-account-status" role="status"></p>
           <small>الحذف نهائي ويزيل حساب تسجيل الدخول والملف المرتبط به. لا يمكن حذف حساب مالك رواق.</small>
         </section>
@@ -138,5 +140,6 @@
         </details>
       </div>
     </footer>
+    <script defer src="assets/js/activity-tracker-v127.js?v=128"></script>
 </body>
 </html>

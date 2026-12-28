@@ -18,6 +18,19 @@
   const poll = publication.editor(form);
   const archiveStatus = (message) => $("rv50-archive-status").textContent = message;
   let mode = 'notices';
+  const selectedIds = new Set();
+  const bulkToolbar = $('rv50-bulk-toolbar');
+  function paintBulk(visible) {
+    const allowed = visible.filter(row => selectedIds.has(row.id));
+    if (bulkToolbar) {
+      bulkToolbar.hidden = allowed.length === 0;
+      $('rv50-selected-count').textContent = `تم تحديد ${allowed.length} إشعار`;
+      for (const action of ['publish','hide','delete']) {
+        const button = bulkToolbar.querySelector(`[data-bulk-notice="${action}"]`);
+        if (button) button.disabled = !allowed.length || !allowed.every(row => permitted(row, action));
+      }
+    }
+  }
   let generation = 0;
   const isAnnouncement = () => mode === 'announcements';
   const label = () => isAnnouncement() ? 'الإعلان' : 'الإشعار';
@@ -167,8 +180,9 @@
     for (const r of visible) {
       const a = make('article');
       a.className = 'rv50-item';
-      a.append(
-        make('h3', r.title),
+      const pick = document.createElement('input'); pick.type = 'checkbox'; pick.className = 'rv50-select'; pick.checked = selectedIds.has(r.id); pick.setAttribute('aria-label', 'تحديد ' + r.title);
+      pick.addEventListener('change', () => { if (pick.checked) selectedIds.add(r.id); else selectedIds.delete(r.id); paintBulk(visible); });
+      a.append(pick, make('h3', r.title),
         make('p', r.body || 'بدون نص'),
         make('small', 'الجمهور: ' + audience.describe(r)),
         make(
@@ -234,7 +248,31 @@
       a.append(actions);
       host.append(a);
     }
+    for (const id of [...selectedIds]) if (!visible.some(row => row.id === id)) selectedIds.delete(id);
+    paintBulk(visible);
   }
+  bulkToolbar?.addEventListener('click', async event => {
+    const button = event.target.closest('[data-bulk-notice]');
+    if (!button) return;
+    const action = button.dataset.bulkNotice;
+    if (action === 'clear') { selectedIds.clear(); render(); return; }
+    const selected = records.filter(row => selectedIds.has(row.id));
+    if (!selected.length || !selected.every(row => permitted(row, action))) { status('لا تملك الصلاحية لتنفيذ العملية على كل العناصر المحددة.'); return; }
+    const verb = action === 'delete' ? 'حذف نهائياً' : action === 'hide' ? 'إخفاء' : 'نشر';
+    if (!confirm(`هل تريد ${verb} ${selected.length} ${label()}؟`)) return;
+    button.disabled = true;
+    try {
+      const results = await Promise.all(selected.map(row => action === 'delete'
+        ? db.from('riwaq_notifications').delete().eq('id', row.id)
+        : db.from('riwaq_notifications').update({ published: action === 'publish', updated_at: new Date().toISOString() }).eq('id', row.id)));
+      const failed = results.filter(result => result.error);
+      if (failed.length) status(`نجحت العملية على ${results.length - failed.length} من ${results.length}. بعض العناصر تحتاج مراجعة الصلاحيات.`);
+      else status(`تم ${verb} العناصر المحددة بنجاح.`);
+      selectedIds.clear(); await load();
+    } catch (error) { status(error.message || 'تعذرت العملية الجماعية.'); }
+    finally { button.disabled = false; }
+  });
+
   async function load() {
     const request = ++generation;
     const result = owner
@@ -323,6 +361,7 @@
     const current = ++openRequest;
     ++generation;
     mode = session.route === 'announcements' ? 'announcements' : 'notices';
+    selectedIds.clear();
     db = session.db;
     owner = session.owner;
     permissions = session.grants.filter((grant) => grant.permission === mode);

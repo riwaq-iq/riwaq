@@ -33,37 +33,33 @@
   }
 
   function parseLinks() {
-    const lines = String(fields.pdf_links.value || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const lines = String(fields.pdf_links.value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     if (!lines.length) return [];
     if (lines.length > 30) throw new Error('الحد الأقصى ٣٠ رابطاً في الدفعة الواحدة.');
     return lines.map((line, index) => {
-      const parts = line.split('|');
-      let subject;
-      let title;
-      let url;
+      const parts = line.split('|').map(part => part.trim());
+      let subject, title, url, sortRaw;
       if (mode() === 'single') {
-        if (parts.length < 2) throw new Error('السطر ' + (index + 1) + ': استخدم عنوان الملزمة | الرابط.');
+        if (parts.length < 2 || parts.length > 3) throw new Error('السطر ' + (index + 1) + ': استخدم عنوان الملزمة | الرابط | ترتيب الظهور (اختياري).');
         subject = subjectById(fields.subject.value);
-        title = parts.shift().trim();
-        url = parts.join('|').trim();
+        [title, url, sortRaw] = parts;
       } else {
-        if (parts.length < 3) throw new Error('السطر ' + (index + 1) + ': استخدم اسم المادة | عنوان الملزمة | الرابط.');
-        const subjectName = normalize(parts.shift());
-        const matches = subjects.filter((row) => normalize(row.name) === subjectName);
-        if (matches.length !== 1) throw new Error('اسم المادة في السطر ' + (index + 1) + ' غير موجود أو غير فريد؛ اكتب اسم المادة كما يظهر في القائمة.');
+        if (parts.length < 3 || parts.length > 4) throw new Error('السطر ' + (index + 1) + ': استخدم اسم المادة | عنوان الملزمة | الرابط | ترتيب الظهور (اختياري).');
+        const subjectName = normalize(parts[0]);
+        const matches = subjects.filter(row => normalize(row.name) === subjectName);
+        if (matches.length !== 1) throw new Error('اسم المادة في السطر ' + (index + 1) + ' غير موجود أو غير فريد؛ اكتب اسم المادة كما تظهر في القائمة.');
         subject = matches[0];
-        title = parts.shift().trim();
-        url = parts.join('|').trim();
+        [, title, url, sortRaw] = parts;
       }
       let parsed;
       try { parsed = new URL(url); } catch { throw new Error('الرابط في السطر ' + (index + 1) + ' غير صحيح.'); }
-      const supportedPdfSource = ['drive.google.com', 'docs.google.com'].includes(parsed.hostname) ||
-        parsed.pathname.toLowerCase().endsWith('.pdf');
-      if (!subject || !title || title.length > 160 || parsed.protocol !== 'https:' ||
-          parsed.href.length > 2048 || !supportedPdfSource) {
-        throw new Error('استخدم رابط Google Drive/Docs أو رابطاً ينتهي بـ PDF في السطر ' + (index + 1) + '.');
+      const sort_order = sortRaw ? Number(sortRaw) : index + 1;
+      if (!subject || !title || title.length > 160 || parsed.protocol !== 'https:' || parsed.href.length > 2048 || parsed.username || parsed.password || !Number.isInteger(sort_order) || sort_order < 0) {
+        throw new Error('تحقق من العنوان ورابط HTTPS وترتيب الظهور في السطر ' + (index + 1) + '.');
       }
-      return { subject_id: subject.id, title, url: parsed.href, subject };
+      const file_type = parsed.pathname.toLowerCase().endsWith('.pdf') ? 'PDF' :
+        ['drive.google.com','docs.google.com'].includes(parsed.hostname) ? 'Drive' : 'Link';
+      return { subject_id: subject.id, title, url: parsed.href, file_type, sort_order, subject };
     });
   }
 
@@ -168,8 +164,8 @@
     commonSubjectLabel.hidden = perItem;
     fields.subject.required = !perItem;
     document.getElementById('campus-bulk-link-help').textContent = perItem
-      ? 'كل سطر: اسم المادة | عنوان الملزمة | رابط HTTPS. استخدم اسم المادة كما يظهر في القائمة.'
-      : 'كل سطر: عنوان الملزمة | رابط HTTPS. تُسند كل الروابط إلى المادة المختارة أعلاه.';
+      ? 'كل سطر: اسم المادة | عنوان الملزمة | رابط HTTPS | ترتيب الظهور (اختياري). استخدم اسم المادة كما تظهر في القائمة.'
+      : 'كل سطر: عنوان الملزمة | رابط HTTPS | ترتيب الظهور (اختياري). تُسند كل الروابط إلى المادة المختارة أعلاه.';
     renderFileRows();
     syncPermissions();
   });
@@ -213,8 +209,8 @@
           if (publish && !needed('publish', item.subject)) throw new Error('لا تملك صلاحية نشر الملزمات في المادة: ' + item.subject.name);
         }
         tell('جارٍ حفظ ' + links.length + ' رابط…');
-        await C.query(state.db.rpc('riwaq_batch_note_links_multi_v121', {
-          p_items: links.map(({ subject_id, title, url }) => ({ subject_id, title, url })),
+        await C.query(state.db.rpc('riwaq_batch_note_links_multi_v127', {
+          p_items: links.map(({ subject_id, title, url, file_type, sort_order }) => ({ subject_id, title, url, file_type, sort_order })),
           p_publish: publish,
         }));
         tell(publish ? 'تم حفظ ونشر دفعة الروابط.' : 'تم حفظ دفعة الروابط مخفية للمراجعة؛ لم تظهر للطلاب.');

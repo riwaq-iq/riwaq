@@ -24,7 +24,8 @@
     loading = null,
     loaded = false,
     loadError = '',
-    cachedAt = '';
+    cachedAt = '',
+    hideWeeklyScheduleHome = false;
   const t = (x) => (x ? String(x).slice(0, 5) : ''),
     clean = (x) =>
       String(x || '')
@@ -39,6 +40,7 @@
         events = v.events;
         attachmentsMap = v.attachmentsMap || {};
         cachedAt = v.savedAt || '';
+        hideWeeklyScheduleHome = v.hideWeeklyScheduleHome === true;
         return true;
       }
     } catch (e) {
@@ -52,7 +54,7 @@
       cachedAt = new Date().toISOString();
       localStorage.setItem(
         CACHE,
-        JSON.stringify({ slots, events, attachmentsMap, savedAt: cachedAt }),
+        JSON.stringify({ slots, events, attachmentsMap, savedAt: cachedAt, hideWeeklyScheduleHome }),
       );
     } catch (e) {
       window.RiwaqDebug?.warn('Local cache full/unavailable', e);
@@ -163,7 +165,7 @@
     }
     let html = '';
     for (const [planName, planRows] of plans) {
-      html += `<section class="exam-plan-public"><h3 class="exam-plan-public-title">${esc(planName)}</h3><div class="riwaq-matrix-wrap v26-week-wrap exam-matrix-wrap"><table class="riwaq-week-matrix v26-exam-matrix"><thead><tr><th>التاريخ</th><th>الوقت</th><th>المادة</th><th>المجموعة</th><th>المكان / الملاحظة</th></tr></thead><tbody>`;
+      html += `<section class="exam-plan-public"><h3 class="exam-plan-public-title">${esc(planName)}</h3><div class="exam-desktop-table"><div class="riwaq-matrix-wrap v26-week-wrap exam-matrix-wrap"><table class="riwaq-week-matrix v26-exam-matrix"><thead><tr><th>التاريخ</th><th>الوقت</th><th>المادة</th><th>المجموعة</th><th>المكان / الملاحظة</th></tr></thead><tbody>`;
       for (const x of planRows) {
         const dt = new Date(x.event_at);
         const date = dt.toLocaleDateString('ar-IQ',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Baghdad'});
@@ -171,7 +173,15 @@
         const subject = isExamBreak(x) ? 'OFF' : x.subjects?.name || 'امتحان';
         html += `<tr><th class="matrix-day exam-date-cell">${esc(date)}</th><td class="matrix-time" dir="ltr">${esc(time)}</td><td class="v26-event-subject"><strong>${esc(subject)}</strong>${x.description ? `<small>${esc(x.description)}</small>` : ''}${attachmentLinks(x.id)}</td><td class="v26-event-group">${esc(x.group_code || 'كل المجموعات')}</td><td>${esc(x.location || '—')}</td></tr>`;
       }
-      html += '</tbody></table></div></section>';
+      html += '</tbody></table></div></div><div class="exam-mobile-cards">';
+      for (const x of planRows) {
+        const dt = new Date(x.event_at);
+        const date = dt.toLocaleDateString('ar-IQ',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Baghdad'});
+        const time = isExamBreak(x) ? '—' : dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'});
+        const subject = isExamBreak(x) ? 'OFF' : x.subjects?.name || 'امتحان';
+        html += `<article class="exam-mobile-card"><div class="exam-mobile-card-head"><strong>${esc(subject)}</strong><time dir="ltr">${esc(time)}</time></div><p class="exam-mobile-date">${esc(date)}</p><div class="exam-mobile-meta"><span>المجموعة: ${esc(x.group_code || 'كل المجموعات')}</span><span>المكان: ${esc(x.location || '—')}</span></div>${x.description ? `<p class="exam-mobile-note">${esc(x.description)}</p>` : ''}<div class="exam-mobile-attachments">${attachmentLinks(x.id)}</div></article>`;
+      }
+      html += '</div></section>';
     }
     return html;
   }
@@ -413,6 +423,8 @@
         view = 'focused';
       }
     }
+    const weeklyCard = document.querySelector('.schedule-week-card');
+    if (weeklyCard) weeklyCard.hidden = hideWeeklyScheduleHome;
     renderWeekly();
     focusSlot();
     renderEvents();
@@ -425,7 +437,7 @@
     const select = $('#student-group-select');
     if (select) select.value = group;
     const section = $('#student-schedule-section');
-    if (section) section.hidden = !(slots.length || events.length || loadError || loading);
+    if (section) section.hidden = !((slots.length && !hideWeeklyScheduleHome) || events.length || loadError || loading);
     const scheduleLink = $('#footer-schedule-link');
     if (scheduleLink && section) scheduleLink.hidden = section.hidden;
     const homeScheduleLink = $('#home-schedule-link');
@@ -451,7 +463,7 @@
     }
     loading = (async () => {
       try {
-        let [w, e] = await Promise.all([
+        let [w, e, settings] = await Promise.all([
           db
             .from('weekly_schedule_slots')
             .select(
@@ -468,6 +480,7 @@
             .eq('is_visible', true)
             .order('event_at', { ascending: false })
             .limit(300),
+          db.from('site_settings').select('settings').eq('id', 1).maybeSingle(),
         ]); // An older database may not yet have v31/v33 academic columns. Query only the
         // legacy columns in that case, but scope.js limits these rows to the historical track.
         const missingColumn = (r) =>
@@ -503,7 +516,8 @@
             .order('event_at', { ascending: false })
             .limit(300);
         if (w.error) throw w.error;
-        if (e.error) throw e.error; // Optional v41 attachments: the legacy site stays functional if the optional migration was not applied.
+        if (e.error) throw e.error; // Optional v41 attachments; legacy site stays functional without it.
+        if (!settings?.error) hideWeeklyScheduleHome = settings?.data?.settings?.hide_weekly_schedule_home === true;
         attachmentsMap = {};
         const evIds = (e.data || []).map((x) => x.id).filter(Boolean);
         if (evIds.length) {

@@ -29,14 +29,6 @@
       }
     } catch { /* نكمل */ }
 
-    // عدّاد دخول الحساب (مرة كل 30 دقيقة كحد أقصى)
-    try {
-      const last = Number(localStorage.getItem('riwaq-touch-at') || 0);
-      if (Date.now() - last > 30 * 60 * 1000) {
-        const t = await db.rpc('riwaq_touch_my_profile_v125');
-        if (!t.error) localStorage.setItem('riwaq-touch-at', String(Date.now()));
-      }
-    } catch { /* تجاهل */ }
     const pass = () => { try { sessionStorage.setItem('riwaq-profile-ok', user.id); } catch { /* تجاهل */ } reveal(); };
     if (Object.prototype.hasOwnProperty.call(user.user_metadata || {}, 'job_title')) return pass(); // أنشأه المالك
     if (hint('riwaq-owner-hint') || hint('riwaq-teacher-hint')) return pass();

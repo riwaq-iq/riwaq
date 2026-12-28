@@ -1,0 +1,28 @@
+/* v127 admin controls: restrained, responsive additions that preserve Riwaq's existing theme. */
+.rv59-bulk-toolbar,.rv50-bulk-toolbar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.7rem;margin:.6rem 0;border:1px solid var(--line);border-radius:.7rem;background:var(--surface)}
+.rv59-bulk-toolbar button,.rv50-bulk-toolbar button{border:1px solid var(--line);border-radius:.55rem;padding:.45rem .75rem;background:var(--surface);color:inherit;cursor:pointer}
+.rv59-bulk-toolbar .button-danger,.rv50-bulk-toolbar .rv50-danger{color:#b42318;border-color:#e4a5a0}
+.rv59-bulk-toolbar button:disabled,.rv50-bulk-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+.rv59-user-select,.rv50-select{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--accent,#7768e8);margin-inline-end:.65rem}
+.rv59-student-row{align-items:center}
+#notes-visible-count{margin:.35rem 0;color:var(--muted)}
+#notes-show-all[hidden]{display:none}
+@media(max-width:650px){.rv59-bulk-toolbar,.rv50-bulk-toolbar{align-items:stretch}.rv59-bulk-toolbar button,.rv50-bulk-toolbar button{flex:1 1 auto}}
+
+/* v128: optional account-selection mode; guests and registered accounts share one selector. */
+.users-heading-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.rv59-user-pick{display:flex;align-items:center;justify-content:center;flex:0 0 34px;min-width:34px;min-height:42px;margin:0;border-radius:.55rem;background:var(--surface-2,var(--surface));border:1px solid var(--line);cursor:pointer}
+.rv59-user-pick .rv59-user-select{width:18px;height:18px;margin:0;accent-color:var(--accent,#7768e8)}
+.rv59-student-row .rv59-student-link{min-width:0}
+.rv59-bulk-toolbar[hidden]{display:none!important}
+@media(max-width:650px){.users-heading-actions{width:100%}.users-heading-actions button{flex:1}.rv59-user-pick{flex-basis:38px}}
+
+.notes-heading-actions,.exam108-saved-tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.exam108-saved-tools label{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--muted)}
+.exam108-saved-tools select{min-height:40px;max-width:190px}
+.note-batch-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin:.8rem 0 .45rem}
+.note-batch-rows{display:grid;gap:.55rem;max-height:42vh;overflow:auto;padding:.2rem}
+.note-batch-row{display:grid;grid-template-columns:1fr 1.6fr .6fr;gap:.5rem;padding:.65rem;border:1px solid var(--line);border-radius:.7rem;background:var(--surface)}
+.note-batch-row label{display:grid;gap:.25rem;font-size:.8rem}
+.note-batch-row input{width:100%;min-width:0}
+@media(max-width:650px){.notes-heading-actions{width:100%}.notes-heading-actions button{flex:1}.note-batch-row{grid-template-columns:1fr 1fr}.note-batch-row label:nth-child(2){grid-column:1/-1}.exam108-saved-tools{width:100%;align-items:stretch}.exam108-saved-tools label{flex:1;display:grid}.exam108-saved-tools select{max-width:none;width:100%}}

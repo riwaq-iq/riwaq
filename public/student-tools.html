@@ -8,14 +8,14 @@
     <title>مهامي الشخصية | رِواق</title>
     <link rel="icon" href="icons/icon-192.png?v=77" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="icons/icon-192.png?v=77" />
-    <script src="assets/js/study-banner.js?v=77"></script><script defer src="assets/js/profile-gate.js?v=125"></script>
+    <script src="assets/js/study-banner.js?v=77"></script><script defer src="assets/js/profile-gate.js?v=128"></script>
     <script src="assets/js/theme.js?v=77"></script>
     <link rel="stylesheet" href="assets/css/styles.css?v=77" />
     <link rel="stylesheet" href="assets/css/typography.css?v=81" />
     <link rel="stylesheet" href="assets/css/release-ui.css?v=77" />
     <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
     <link rel="stylesheet" href="assets/css/student-journey.css?v=77" />
-    <link rel="stylesheet" href="assets/css/student-tools.css?v=77" />
+    <link rel="stylesheet" href="assets/css/student-tools.css?v=128" />
     <script defer src="assets/js/academic-scope.js?v=77"></script>
     
     <script defer src="assets/js/student-guide.js?v=77"></script>
@@ -23,9 +23,10 @@
     <script defer src="config.js"></script>
     <script defer src="assets/js/security.js?v=80"></script>
     <script defer src="assets/js/supabase-client.js?v=80"></script>
-    <script defer src="assets/js/guest-registry.js?v=123"></script>
-    <script defer src="assets/js/task-account.js?v=85"></script>
-    <script defer src="assets/js/student-tasks.js?v=97"></script>
+    <script defer src="assets/js/guest-registry.js?v=127"></script>
+    <script defer src="assets/js/task-account.js?v=127"></script>
+    <script defer src="assets/js/student-tasks.js?v=128"></script>
+    <script defer src="assets/js/student-schedule-v128.js?v=128"></script>
     <script defer src="assets/js/release-public-v43.js?v=77"></script>
     <script defer src="assets/js/overlays-public-v48.js?v=77"></script>
     <script defer src="assets/js/student-welcome.js?v=86"></script>
@@ -76,6 +77,11 @@
             <div><dt>متأخرة</dt><dd data-task-overdue>٠</dd></div>
           </dl>
           <p class="tasks-chart-note" data-task-summary>ما عندك مهام مجدولة اليوم.</p>
+          <div class="tasks-feedback" data-task-feedback>
+            <span class="task-completion-mark" data-task-completion-mark aria-hidden="true"></span>
+            <p role="status" aria-atomic="true" data-task-status></p>
+            <button class="tasks-secondary" data-task-undo type="button" hidden>تراجع</button>
+          </div>
         </section>
 
         <section class="tasks-board tasks-card" aria-labelledby="tasks-list-title">
@@ -146,11 +152,68 @@
         </section>
       </div>
 
-      <div class="tasks-feedback" data-task-feedback>
-        <span class="task-completion-mark" data-task-completion-mark aria-hidden="true"></span>
-        <p role="status" aria-atomic="true" data-task-status></p>
-        <button class="tasks-secondary" data-task-undo type="button" hidden>تراجع</button>
-      </div>
+      <section class="tasks-card personal-schedule" data-personal-schedule aria-labelledby="personal-schedule-title">
+        <div class="schedule-heading">
+          <div>
+            <span class="schedule-kicker">خطتك الدراسية</span>
+            <h2 id="personal-schedule-title">مخططك الأسبوعي</h2>
+            <p>وزّع المواد والمراجعة والامتحانات على أيام الأسبوع، واحتفظ بجدولك في حسابك.</p>
+          </div>
+          <button class="tasks-primary" type="button" data-schedule-new>＋ إنشاء مخطط</button>
+        </div>
+        <div class="schedule-toolbar" data-schedule-toolbar hidden>
+          <label>المخطط الحالي
+            <select data-schedule-select aria-label="اختر المخطط الدراسي"></select>
+          </label>
+          <div class="schedule-toolbar-actions">
+            <button class="tasks-secondary" type="button" data-schedule-edit>تعديل</button>
+            <button class="tasks-secondary" type="button" data-schedule-share>مشاركة نسخة</button>
+            <button class="tasks-secondary task-delete" type="button" data-schedule-delete>حذف</button>
+          </div>
+        </div>
+        <div class="schedule-board" data-schedule-list aria-live="polite">
+          <div class="schedule-empty-state">
+            <span aria-hidden="true">▦</span>
+            <strong>لم تنشئ مخططك الأسبوعي بعد</strong>
+            <p>ابدأ بإضافة أوقات المواد والمراجعة، وسيظهر توزيعها هنا طوال الأسبوع.</p>
+          </div>
+        </div>
+        <form class="schedule-editor" data-schedule-form hidden>
+          <div class="schedule-editor-heading">
+            <div><strong data-schedule-editor-title>مخطط جديد</strong><p>أضف الفترات التي تريدها، ويمكنك تعديلها لاحقاً.</p></div>
+            <label>اسم المخطط <input name="title" maxlength="100" required value="جدولي الدراسي" /></label>
+          </div>
+          <div class="schedule-entry-head">
+            <strong>الفترات الأسبوعية</strong>
+            <button class="tasks-secondary" type="button" data-schedule-add>＋ إضافة فترة</button>
+          </div>
+          <div class="schedule-entries" data-schedule-entries></div>
+          <div class="tasks-editor-actions">
+            <button class="tasks-primary" type="submit">حفظ المخطط</button>
+            <button class="tasks-secondary" type="button" data-schedule-cancel>إلغاء</button>
+          </div>
+        </form>
+        <details class="schedule-import">
+          <summary>استيراد مخطط من طالب آخر</summary>
+          <div class="schedule-share-import">
+            <label>رمز المشاركة <input data-schedule-import placeholder="ألصق رمز المشاركة هنا" inputmode="text" /></label>
+            <button class="tasks-secondary" type="button" data-schedule-import-button>استيراد نسخة</button>
+          </div>
+        </details>
+        <p class="schedule-status" data-schedule-status role="status" aria-live="polite"></p>
+        <datalist id="schedule-subject-options"></datalist>
+        <template data-schedule-row-template>
+          <div class="schedule-entry">
+            <label>اليوم<select data-field="day"><option value="الأحد">الأحد</option><option value="الاثنين">الاثنين</option><option value="الثلاثاء">الثلاثاء</option><option value="الأربعاء">الأربعاء</option><option value="الخميس">الخميس</option><option value="الجمعة">الجمعة</option><option value="السبت">السبت</option></select></label>
+            <label>المادة أو النشاط<input data-field="subject" list="schedule-subject-options" maxlength="100" required placeholder="اختر مادة أو اكتب نشاطاً" /></label>
+            <label>النوع<select data-field="kind"><option value="subject">مادة</option><option value="revision">مراجعة</option><option value="exam">امتحان</option><option value="task">واجب</option><option value="other">أخرى</option></select></label>
+            <label>من <input data-field="start" type="time" required value="08:00" /></label>
+            <label>إلى <input data-field="end" type="time" required value="09:00" /></label>
+            <button class="tasks-secondary task-delete" type="button" data-schedule-remove aria-label="حذف الفترة">حذف</button>
+          </div>
+        </template>
+      </section>
+
       <template id="task-completion-template">
         <svg viewBox="0 0 32 32" focusable="false">
           <circle class="task-completion-ring" cx="16" cy="16" r="10" pathLength="1" />
@@ -200,5 +263,6 @@
         </details>
       </div>
     </footer>
+    <script defer src="assets/js/activity-tracker-v127.js?v=128"></script>
 </body>
 </html>

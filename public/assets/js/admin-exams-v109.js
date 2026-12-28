@@ -43,7 +43,14 @@
   function renderItems(){
     const host=$('exam108-items');host.replaceChildren();$('exam108-count').textContent=String(state.rows.length);
     if(!state.rows.length){const e=document.createElement('div');e.className='exam108-empty';e.innerHTML='<strong>لا توجد مواد أو مواعيد في هذا الجدول</strong><span>يمكنك إضافة المواد لاحقاً؛ الجدول نفسه محفوظ.</span>';host.append(e);return;}
-    state.rows.forEach((r,index)=>{
+    const sortMode=$('exam108-items-sort')?.value||'date-asc';
+    const orderedRows=state.rows.map((row,index)=>({row,index})).sort((a,b)=>{
+      if(sortMode==='date-desc') return String(b.row.date||'').localeCompare(String(a.row.date||'')) || String(a.row.time||'').localeCompare(String(b.row.time||''));
+      if(sortMode==='subject') return String(a.row.subject_name||'').localeCompare(String(b.row.subject_name||''),'ar');
+      if(sortMode==='time') return String(a.row.time||'').localeCompare(String(b.row.time||''));
+      return String(a.row.date||'').localeCompare(String(b.row.date||'')) || String(a.row.time||'').localeCompare(String(b.row.time||''));
+    });
+    orderedRows.forEach(({row:r,index})=>{
       const card=document.createElement('article');card.className='exam109-item-editor';
       const subjectOptions=state.subjects.map(s=>`<option value="${s.id}" ${String(s.id)===String(r.subject_id)?'selected':''}>${esc(s.name)}</option>`).join('');
       const activePlan=state.plans.find(p=>String(p.id)===String(state.planId));const itemGroups=activePlan?.group_mode==='selected'?state.groups.filter(g=>(activePlan.group_codes||[]).includes(String(g.code))):state.groups;
@@ -64,7 +71,7 @@
     const host=$('exam108-saved');host.textContent='جارٍ تحميل الجداول…';
     const result=await state.db.from('riwaq_exam_plans').select('*').order('created_at',{ascending:false});
     if(result.error){host.textContent='تعذر تحميل الجداول: '+result.error.message;return;}
-    state.plans=(result.data||[]).filter(scopeOk);renderPlanSelect();host.replaceChildren();
+    state.plans=(result.data||[]).filter(scopeOk);const mode=$('exam108-plan-sort')?.value||'newest';state.plans.sort((a,b)=>mode==='oldest'?Date.parse(a.created_at||'')-Date.parse(b.created_at||''):mode==='name-asc'?String(a.title||labels[a.plan_type]||'').localeCompare(String(b.title||labels[b.plan_type]||''),'ar'):mode==='name-desc'?String(b.title||labels[b.plan_type]||'').localeCompare(String(a.title||labels[a.plan_type]||''),'ar'):Date.parse(b.created_at||'')-Date.parse(a.created_at||''));renderPlanSelect();host.replaceChildren();
     if(!state.plans.length){const p=document.createElement('p');p.className='exam108-empty';p.textContent='لا توجد جداول محفوظة بعد. أنشئ جدولاً فارغاً وسيظهر هنا مباشرة.';host.append(p);return;}
     for(const plan of state.plans){
       const card=document.createElement('article');card.className='exam108-saved-card';const title=document.createElement('div');const name=document.createElement('strong');name.textContent=plan.title||labels[plan.plan_type]||labels.general;const meta=document.createElement('p');meta.textContent=`${labels[plan.plan_type]||'جدول'} · ${plan.group_mode==='selected'?(plan.group_codes||[]).join('، '):'كل المجموعات'} · ${plan.status==='published'?'منشور':'مسودة'}`;title.append(name,meta);
@@ -128,7 +135,7 @@
     fillSelect($('exam108-course'),state.courses,'كل الفصول');fillSelect($('exam108-subject'),state.subjects,'اختر المادة');fillSelect($('exam108-one-group'),state.groups,'اختر المجموعة','code','name');renderGroupPicker();syncTarget();
     $('exam108-course').addEventListener('change',()=>fillSelect($('exam108-subject'),state.subjects.filter(s=>$('exam108-course').value==='all'||String(s.semester)===$('exam108-course').value),'اختر المادة'));
     $('exam108-scope-groups').addEventListener('change',()=>{renderGroupPicker();fillSelect($('exam108-one-group'),planGroups(),'اختر المجموعة','code','name');});$('exam108-target').addEventListener('change',syncTarget);
-    $('exam108-new-plan').addEventListener('click',createPlan);$('exam108-add-item').addEventListener('click',addItems);$('exam108-save-draft').addEventListener('click',()=>saveItems(false));$('exam108-publish').addEventListener('click',()=>saveItems(true));$('exam108-refresh').addEventListener('click',loadPlans);
+    $('exam108-new-plan').addEventListener('click',createPlan);$('exam108-add-item').addEventListener('click',addItems);$('exam108-save-draft').addEventListener('click',()=>saveItems(false));$('exam108-publish').addEventListener('click',()=>saveItems(true));$('exam108-refresh').addEventListener('click',loadPlans);$('exam108-plan-sort')?.addEventListener('change',loadPlans);$('exam108-items-sort')?.addEventListener('change',renderItems);
     $('exam108-clear-items').addEventListener('click',()=>{if(confirm('مسح كل العناصر من المحرر؟')){state.rows=[];renderItems();}});
     const metaActions=$('exam108-new-plan').parentElement;const update=document.createElement('button');update.type='button';update.className='button button-secondary';update.textContent='حفظ بيانات الجدول';update.addEventListener('click',savePlanMeta);metaActions.append(update);
     const standalone=document.createElement('button');standalone.type='button';standalone.className='button button-secondary';standalone.textContent='تحميل المواعيد بدون جدول';standalone.addEventListener('click',loadStandalone);$('exam108-refresh').parentElement.append(standalone);

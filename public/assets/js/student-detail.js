@@ -72,9 +72,15 @@
       );
     let profile = await readProfile();
     if (!profile) {
-      status.textContent = 'تعذّر العثور على حساب الطالب.';
-      return;
+      const ensured = await db.functions.invoke('riwaq-create-supervisor', { body: { action: 'ensure_profile', user_id: id } });
+      if (ensured.error) {
+        const body = await ensured.error.context?.json?.().catch(() => null);
+        status.textContent = body?.error || 'تعذّر تهيئة ملف الحساب القديم.';
+        return;
+      }
+      profile = await readProfile();
     }
+    if (!profile) { status.textContent = 'تعذّر العثور على حساب الطالب.'; return; }
 
     const [department, stage, group] = await Promise.all([
       readName('academic_departments', 'name', profile.academic_department_id),
@@ -217,7 +223,7 @@
         for (const entry of rows || []) {
           const row = element('div', '', 'activity-record');
           const label =
-            { visit: 'زيارة', login: 'تسجيل دخول', open_note: 'فتح ملزمة' }[entry.event_type] ||
+            { visit: 'زيارة', login: 'تسجيل دخول', open_note: 'فتح ملزمة', page_view: 'فتح صفحة' }[entry.event_type] ||
             'نشاط';
           row.append(
             element('strong', label),

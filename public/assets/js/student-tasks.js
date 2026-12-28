@@ -6,6 +6,9 @@
   if (!page) return;
 
   const key = window.RiwaqTaskAccount.key();
+  const deletedKey = key + ':deleted-v127';
+  const taskUserId = window.RiwaqTaskAccount.userId?.() || null;
+  const taskDb = window.RiwaqDb?.get?.() || null;
   const labels = { custom: 'مهمة شخصية', chapter: 'إكمال فصل', subject: 'مرتبطة بمادة' };
   const timeZone = 'Asia/Baghdad';
   const dateKey = new Intl.DateTimeFormat('sv-SE', { timeZone });
@@ -49,15 +52,109 @@
     }
   }
 
-  function save(items) {
+  function readTombstones() {
+    try { const rows = JSON.parse(localStorage.getItem(deletedKey) || '[]'); return Array.isArray(rows) ? rows : []; }
+    catch { return []; }
+  }
+  function clearTombstone(id) {
+    try { localStorage.setItem(deletedKey, JSON.stringify(readTombstones().filter(row => String(row.id) !== String(id)))); } catch {}
+  }
+
+  function cloudStatus(message) {
+    const note = page.querySelector('.tasks-local');
+    if (note && message) note.textContent = message;
+  }
+  function save(items, changedId = null) {
     try {
       localStorage.setItem(key, JSON.stringify(items));
       tasks = items;
+      if (changedId !== null) clearTombstone(changedId);
+      if (taskUserId && taskDb && navigator.onLine !== false && changedId !== null) {
+        const changed = items.find(item => String(item.id) === String(changedId));
+        if (changed) {
+          cloudStatus('جارٍ حفظ التغيير في حسابك…');
+          taskDb.from('riwaq_student_tasks').upsert({ user_id: taskUserId, task_id: String(changed.id), payload: changed, updated_at: changed.updatedAt || new Date().toISOString() }, { onConflict: 'user_id,task_id' }).then(({ error }) => {
+            if (error) {
+              console.warn('[Riwaq] task sync failed:', error.message);
+              cloudStatus('حُفظت المهمة على هذا الجهاز، لكن تعذرت مزامنتها مع الحساب. تأكد من تطبيق ترحيل المهام في Supabase.');
+            } else cloudStatus('تتم مزامنة مهامك مع حسابك عند الاتصال بالإنترنت.');
+          }).catch(error => cloudStatus('حُفظت المهمة محلياً؛ تعذرت المزامنة حالياً.'));
+        }
+      } else if (taskUserId && navigator.onLine === false) cloudStatus('أنت غير متصل؛ حُفظت التغييرات محلياً وستتم المزامنة عند عودة الإنترنت.');
+      else if (!taskUserId) cloudStatus('تُحفظ المهام محلياً على هذا الجهاز. سجّل الدخول لمزامنتها بين أجهزتك.');
       return true;
     } catch {
       notify('تعذّر حفظ المهام في هذا المتصفح.');
       return false;
     }
+  }
+
+  async function syncCloudTasks() {
+    if (!taskUserId || !taskDb || navigator.onLine === false) return;
+    const result = await taskDb.from('riwaq_student_tasks').select('task_id,payload,updated_at').eq('user_id', taskUserId);
+    if (result.error) {
+      console.warn('[Riwaq] task download failed:', result.error.message);
+      cloudStatus('مهامك الحالية محفوظة محلياً، لكن مزامنة الحساب غير جاهزة. نفّذ ترحيل مهام v128 في Supabase.');
+      return;
+    }
+    cloudStatus('تتم مزامنة مهامك مع حسابك عند الاتصال بالإنترنت.');
+    const local = read();
+    const tombstones = readTombstones();
+    const tombstoneById = new Map(tombstones.map(row => [String(row.id), row]));
+    const localById = new Map(local.map(row => [String(row.id), row]));
+    const cloudById = new Map((result.data || []).map(row => [String(row.task_id), row]));
+    const merged = new Map();
+    const upload = [];
+    const stamp = value => Date.parse(value || '') || 0;
+    for (const [id, row] of cloudById) {
+      if (row.payload && !row.payload._deleted && typeof row.payload.text === 'string') merged.set(id, row.payload);
+    }
+    for (const item of local) {
+      const id = String(item.id);
+      const tombstone = tombstoneById.get(id);
+      if (tombstone && stamp(tombstone.updatedAt) > stamp(item.updatedAt)) continue;
+      const cloud = cloudById.get(id);
+      if (!cloud) {
+        merged.set(id, item); upload.push({ id, payload: item, updatedAt: item.updatedAt }); continue;
+      }
+      const localIsNewer = stamp(item.updatedAt) > stamp(cloud.updated_at || cloud.payload?.updatedAt);
+      if (localIsNewer) {
+        merged.set(id, item); upload.push({ id, payload: item, updatedAt: item.updatedAt });
+      } else if (cloud.payload?._deleted) merged.delete(id);
+    }
+    for (const tombstone of tombstones) {
+      const id = String(tombstone.id);
+      const localItem = localById.get(id);
+      if (localItem && stamp(localItem.updatedAt) > stamp(tombstone.updatedAt)) continue;
+      const cloud = cloudById.get(id);
+      if (!cloud || stamp(tombstone.updatedAt) > stamp(cloud.updated_at || cloud.payload?.updatedAt)) {
+        merged.delete(id);
+        upload.push({ id, payload: { id, _deleted: true, updatedAt: tombstone.updatedAt }, updatedAt: tombstone.updatedAt });
+      } else if (cloud.payload?._deleted) merged.delete(id);
+    }
+    if (upload.length) {
+      const uploaded = await taskDb.from('riwaq_student_tasks').upsert(upload.map(item => ({
+        user_id: taskUserId, task_id: String(item.id), payload: item.payload, updated_at: item.updatedAt || new Date().toISOString(),
+      })), { onConflict: 'user_id,task_id' });
+      if (uploaded.error) { console.warn('[Riwaq] local task merge failed:', uploaded.error.message); return; }
+    }
+    try {
+      localStorage.setItem(key, JSON.stringify([...merged.values()]));
+      localStorage.setItem(deletedKey, '[]');
+      tasks = [...merged.values()];
+    } catch {}
+  }
+
+  async function deleteCloudTask(id) {
+    const tombstone = { id, updatedAt: new Date().toISOString() };
+    try {
+      const rows = readTombstones().filter(row => String(row.id) !== String(id));
+      rows.push(tombstone);
+      localStorage.setItem(deletedKey, JSON.stringify(rows));
+    } catch {}
+    if (!taskUserId || !taskDb || navigator.onLine === false) return;
+    const result = await taskDb.from('riwaq_student_tasks').upsert({ user_id: taskUserId, task_id: String(id), payload: { id, _deleted: true, updatedAt: tombstone.updatedAt }, updated_at: tombstone.updatedAt }, { onConflict: 'user_id,task_id' });
+    if (result.error) console.warn('[Riwaq] task delete sync failed:', result.error.message);
   }
 
   function notify(message, completed = false) {
@@ -190,10 +287,10 @@
       return;
     }
     const next = items.map((item) => item.id === task.id
-      ? { ...item, done, completedAt: done ? new Date().toISOString() : null }
+      ? { ...item, done, completedAt: done ? new Date().toISOString() : null, updatedAt: new Date().toISOString() }
       : item,
     );
-    if (!save(next)) {
+    if (!save(next, task.id)) {
       checkbox.checked = Boolean(current.done);
       return;
     }
@@ -208,6 +305,7 @@
     const index = items.findIndex((item) => item.id === task.id);
     if (index < 0 || !save(items.filter((item) => item.id !== task.id))) return;
     deleted = { task: items[index], index };
+    deleteCloudTask(task.id);
     if (editing === task.id) closeEditor();
     render();
     notify('حُذفت المهمة.');
@@ -322,9 +420,10 @@
       done: previous?.done || false,
       subjectId: subjectId || null,
       subjectName: subjectId ? editor.subject.selectedOptions[0].text : null,
+      updatedAt: new Date().toISOString(),
     };
     deleted = null;
-    if (!save(previous ? items.map((entry) => entry.id === editing ? item : entry) : [item, ...items])) return;
+    if (!save(previous ? items.map((entry) => entry.id === editing ? item : entry) : [item, ...items], item.id)) return;
     closeEditor();
     setFilter('all');
     notify(previous ? 'حُفظ التعديل.' : 'أضفنا المهمة إلى قائمتك.');
@@ -333,9 +432,11 @@
   undo.addEventListener('click', () => {
     if (!deleted) return;
     const { task, index } = deleted;
+    task.updatedAt = new Date().toISOString();
+    clearTombstone(task.id);
     const items = read();
     if (!items.some((item) => item.id === task.id)) items.splice(index, 0, task);
-    if (!save(items)) return;
+    if (!save(items, task.id)) return;
     deleted = null;
     render(task.id);
     notify('استرجعنا المهمة.');
@@ -352,7 +453,9 @@
     render();
   });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) render();
+    if (!document.hidden) syncCloudTasks().then(() => render()).catch(() => render());
   });
+  window.addEventListener('online', () => syncCloudTasks().then(() => { cloudStatus('تمت مزامنة مهامك مع حسابك.'); render(); }).catch(() => {}));
+  await syncCloudTasks().catch(error => console.warn('[Riwaq] task cloud sync unavailable:', error?.message || error));
   render();
 })();

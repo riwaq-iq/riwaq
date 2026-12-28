@@ -18,6 +18,7 @@
     reports = [],
     users = [],
     activity = [],
+    activitySessions = [],
     courses = [],
     scheduleEvents = [],
     legacyAnnouncements = [],
@@ -29,7 +30,8 @@
     editing = null,
     editType = null,
     toastTimer,
-    auditSearchTimer;
+    auditSearchTimer,
+    showAllNotes = false;
   const say = (m) => {
     const t = $('#admin-toast');
     t.textContent = m;
@@ -362,6 +364,7 @@
       ['#add-course', 'courses', 'create'],
       ['#add-subject', 'subjects', 'create'],
       ['#add-note', 'notes', 'create'],
+      ['#add-note-batch', 'notes', 'create'],
       ['#save-weekly-table', 'schedule', 'publish'],
       ['.add-weekly-day, #add-weekly-slot-all', 'schedule', 'create'],
       ['[data-announcement-edit]', 'legacy-announcements', 'update'],
@@ -395,7 +398,7 @@
                   : null;
         const operation = record && selector.startsWith('[data-toggle-')
           ? visibilityAction(record.is_visible) : action;
-        let allowed = selector === '#add-note'
+        let allowed = selector === '#add-note' || selector === '#add-note-batch'
           ? supervisorOwner || subjects.some((subject) => supervisorAllows('notes', 'create', { ...subject, subject_id: subject.id }))
           : supervisorAllows(tab, operation, record);
         if (selector === '#add-schedule-event' || selector === '#delete-selected-events') {
@@ -426,7 +429,7 @@
 
   async function loadAll() {
     const ownerData = (query) => (supervisorOwner ? query : Promise.resolve({ data: [] }));
-    const [s, n, r, u, a, settings, c, ev, wk, sug, rm, cm] = await Promise.all([
+    const [s, n, r, u, a, activitySessionResult, settings, c, ev, wk, sug, rm, cm] = await Promise.all([
       db.from('subjects').select('*').order('semester').order('sort_order'),
       db.from('notes').select('*, subjects(name, semester)').order('sort_order'),
       mayHandleFeedback('view')
@@ -440,6 +443,7 @@
           .order('created_at', { ascending: false })
           .limit(500),
       ),
+      ownerData(db.from('riwaq_activity_sessions').select('user_id,last_page,last_seen_at').order('last_seen_at', { ascending: false }).limit(2000)),
       db.from('site_settings').select('settings').eq('id', 1).maybeSingle(),
       db.from('courses').select('*').order('sort_order'),
       db.from('schedule_events').select('*, subjects(name)').order('event_at'),
@@ -470,7 +474,9 @@
     reports = r.data || [];
     users = u.error ? [] : u.data || [];
     activity = a.error ? [] : a.data || [];
+    activitySessions = activitySessionResult.error ? [] : activitySessionResult.data || [];
     siteSettings = settings.error ? {} : settings.data?.settings || {};
+    paintWeeklyHomeVisibility();
     courses = c.error ? [] : c.data || [];
     scheduleEvents = ev.error ? [] : ev.data || [];
     weeklyRows = wk.error ? [] : wk.data || [];
@@ -804,6 +810,11 @@
         (sem === 'all' || String(s.semester) === sem) &&
         (!q || s.name.toLocaleLowerCase('ar').includes(q)),
     );
+    const subjectSort = $('#subject-sort')?.value || 'manual';
+    arr.sort((a,b) => subjectSort === 'name-asc' ? a.name.localeCompare(b.name,'ar')
+      : subjectSort === 'name-desc' ? b.name.localeCompare(a.name,'ar')
+      : subjectSort === 'visible' ? Number(b.is_visible)-Number(a.is_visible) || Number(a.sort_order)-Number(b.sort_order)
+      : Number(a.sort_order)-Number(b.sort_order));
     $('#admin-subjects').innerHTML = arr.length
       ? arr
           .map(
@@ -859,43 +870,43 @@
   }
   function renderNotes() {
     const q = $('#note-filter').value.trim().toLocaleLowerCase('ar');
-    const arr = scopeNotes().filter(
-      (n) =>
-        canSee('notes', n) &&
-        `${n.title} ${n.subjects?.name || ''}`.toLocaleLowerCase('ar').includes(q),
+    const semester = $('#note-semester-filter')?.value || 'all';
+    const subjectSelect = $('#note-subject-filter');
+    if (subjectSelect) {
+      const previous = subjectSelect.value || 'all';
+      const scopedSubjects = scopeSubjects().filter(subject => semester === 'all' || String(subject.semester) === semester);
+      subjectSelect.replaceChildren(new Option('كل المواد', 'all'));
+      scopedSubjects.forEach(subject => subjectSelect.add(new Option(subject.name, subject.id)));
+      subjectSelect.value = [...subjectSelect.options].some(option => option.value === previous) ? previous : 'all';
+    }
+    const subjectId = subjectSelect?.value || 'all';
+    const arr = scopeNotes().filter(n =>
+      canSee('notes', n) &&
+      (semester === 'all' || String(n.subjects?.semester || '') === semester) &&
+      (subjectId === 'all' || String(n.subject_id) === subjectId) &&
+      `${n.title} ${n.subjects?.name || ''}`.toLocaleLowerCase('ar').includes(q)
     );
-    $('#admin-notes').innerHTML = arr.length
-      ? arr
-          .map(
-            (n) =>
-              /* HTML */ `<article class="admin-row">
-                <span class="file-icon">PDF</span>
-                <div class="admin-row-main">
-                  <strong>${esc(n.title)}</strong
-                  ><small
-                    >${esc(n.subjects?.name || 'مادة غير معروفة')} ·
-                    ${n.is_visible ? 'ظاهر للطلاب' : 'مخفي'}${n.drive_url ? ' · رابط مضاف' : ' · لا يوجد رابط'}</small
-                  >
-                </div>
-                <div class="row-actions">
-                  <button class="small-action" data-edit-note="${esc(n.id)}">تعديل</button
-                  ><button class="small-action" data-toggle-note="${esc(n.id)}">
-                    ${n.is_visible ? 'إخفاء' : 'إظهار'}</button
-                  ><button class="small-action danger" data-delete-note="${esc(n.id)}">حذف</button>
-                </div>
-              </article>`,
-          )
-          .join('')
-      : '<div class="admin-empty">لا توجد ملازم. أضف أول ملزمة من الزر أعلاه.</div>';
-    $('#admin-notes')
-      .querySelectorAll('[data-edit-note]')
-      .forEach((b) => (b.onclick = () => openNoteForm(b.dataset.editNote)));
-    $('#admin-notes')
-      .querySelectorAll('[data-toggle-note]')
-      .forEach((b) => (b.onclick = () => toggleNote(b.dataset.toggleNote)));
-    $('#admin-notes')
-      .querySelectorAll('[data-delete-note]')
-      .forEach((b) => (b.onclick = () => deleteNote(b.dataset.deleteNote)));
+    const noteSort = $('#note-sort')?.value || 'manual';
+    arr.sort((a,b) => noteSort === 'name-asc' ? a.title.localeCompare(b.title,'ar')
+      : noteSort === 'name-desc' ? b.title.localeCompare(a.title,'ar')
+      : noteSort === 'newest' ? Date.parse(b.created_at||'')-Date.parse(a.created_at||'')
+      : Number(a.sort_order)-Number(b.sort_order));
+    const shown = showAllNotes ? arr : arr.slice(0, 20);
+    $('#notes-visible-count').textContent = `المعروض ${shown.length} من ${arr.length} ملزمة`;
+    const showButton = $('#notes-show-all');
+    showButton.hidden = arr.length <= 20;
+    showButton.textContent = showAllNotes ? 'عرض مختصر' : 'إظهار كل الملازم';
+    showButton.setAttribute('aria-expanded', String(showAllNotes));
+    $('#admin-notes').innerHTML = shown.length
+      ? shown.map(n => `<article class="admin-row">
+          <span class="file-icon">${esc((n.file_type || 'PDF').slice(0,4))}</span>
+          <div class="admin-row-main"><strong>${esc(n.title)}</strong><small>${esc(n.subjects?.name || 'مادة غير معروفة')} · الفصل ${Number(n.subjects?.semester) || 'غير محدد'} · ${n.is_visible ? 'ظاهر للطلاب' : 'مخفي'}${n.drive_url ? ' · رابط مضاف' : ' · لا يوجد رابط'}</small></div>
+          <div class="row-actions"><button class="small-action" data-edit-note="${esc(n.id)}">تعديل</button><button class="small-action" data-toggle-note="${esc(n.id)}">${n.is_visible ? 'إخفاء' : 'إظهار'}</button><button class="small-action danger" data-delete-note="${esc(n.id)}">حذف</button></div>
+        </article>`).join('')
+      : '<div class="admin-empty">لا توجد ملازم تطابق الفلاتر الحالية.</div>';
+    $('#admin-notes').querySelectorAll('[data-edit-note]').forEach(b => b.onclick = () => openNoteForm(b.dataset.editNote));
+    $('#admin-notes').querySelectorAll('[data-toggle-note]').forEach(b => b.onclick = () => toggleNote(b.dataset.toggleNote));
+    $('#admin-notes').querySelectorAll('[data-delete-note]').forEach(b => b.onclick = () => deleteNote(b.dataset.deleteNote));
   }
   const weekDays = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   function subjectOptions(selected = '') {
@@ -1785,7 +1796,7 @@
     say(announcement ? 'تم حذف الإعلان.' : 'تم حذف الموعد.');
   }
   function renderUsers() {
-    if (supervisorOwner) window.RiwaqStudentAccounts.render(db, users, activity);
+    if (supervisorOwner) window.RiwaqStudentAccounts.render(db, users, activity, activitySessions);
   }
   const isReport = (entry) => String(entry.category || '').includes('بلاغ');
   // بلاغات الطلاب
@@ -1935,6 +1946,29 @@
       ...currentScope(), group_code: host.querySelector('[name="group_code"]').value || null,
     }));
   }
+  function openNoteBatchForm() {
+    const options = scopeSubjects()
+      .filter(subject => supervisorOwner || supervisorAllows('notes','create',{...subject,subject_id:subject.id}))
+      .map(subject => `<option value="${esc(subject.id)}">${esc(academicLabel(courses.find(c=>Number(c.id)===Number(subject.semester))?.name)||'الفصل '+subject.semester)} — ${esc(subject.name)}</option>`).join('');
+    if (!options) return say('لا توجد مادة تملك صلاحية إضافة ملازم إليها.');
+    openDialog('إضافة عدة ملازم', `<p class="muted">اختر المادة، ثم أضف أسماء الملازم وروابطها وترتيب ظهور كل واحدة. يمكنك إضافة حتى 30 ملزمة في الدفعة.</p>
+      <label>المادة التابعة لها<select name="batch_subject_id" required>${options}</select></label>
+      <div class="note-batch-head"><strong>قائمة الملازم</strong><button type="button" class="button button-secondary" id="note-batch-add-row">＋ إضافة ملزمة</button></div>
+      <div class="note-batch-rows" id="note-batch-rows">
+        <div class="note-batch-row"><label>اسم الملزمة<input data-batch-title required maxlength="160"></label><label>رابط HTTPS<input data-batch-url required type="url" placeholder="https://..."></label><label>ترتيب الظهور<input data-batch-order type="number" min="0" value="1"></label></div>
+        <div class="note-batch-row"><label>اسم الملزمة<input data-batch-title maxlength="160"></label><label>رابط HTTPS<input data-batch-url type="url" placeholder="https://..."></label><label>ترتيب الظهور<input data-batch-order type="number" min="0" value="2"></label></div>
+      </div>
+      <label class="check-field"><input type="checkbox" name="batch_publish"> نشر الملازم مباشرةً بعد الحفظ (إذا كانت لديك صلاحية النشر)</label>`, 'note-batch', null);
+    const host = $('#note-batch-rows');
+    $('#note-batch-add-row').addEventListener('click', () => {
+      if (host.children.length >= 30) return say('الحد الأقصى 30 ملزمة في الدفعة.');
+      const index = host.children.length + 1;
+      const row = document.createElement('div'); row.className='note-batch-row';
+      row.innerHTML = `<label>اسم الملزمة<input data-batch-title maxlength="160"></label><label>رابط HTTPS<input data-batch-url type="url" placeholder="https://..."></label><label>ترتيب الظهور<input data-batch-order type="number" min="0" value="${index}"></label>`;
+      host.append(row);
+    });
+  }
+
   async function submitEdit(e) {
     e.preventDefault();
     if (!db) {
@@ -1945,6 +1979,35 @@
     saveButton.disabled = true;
     saveButton.textContent = 'جارٍ الحفظ...';
     try {
+      if (editType === 'note-batch') {
+        const host = $('#note-batch-rows');
+        const subjectId = $('#edit-fields [name="batch_subject_id"]').value;
+        const subject = scopeSubjects().find(item => String(item.id) === String(subjectId));
+        if (!subject || (!supervisorOwner && !supervisorAllows('notes','create',{...subject,subject_id:subject.id})))
+          throw new Error('اختر مادة تملك صلاحية إضافة الملازم إليها.');
+        const rows = [...host.querySelectorAll('.note-batch-row')].map((row,index) => {
+          const title = row.querySelector('[data-batch-title]').value.trim();
+          const urlText = row.querySelector('[data-batch-url]').value.trim();
+          const orderText = row.querySelector('[data-batch-order]').value;
+          if (!title && !urlText) return null;
+          let url; try { url = new URL(urlText); } catch { throw new Error('تحقق من رابط الملزمة رقم '+(index+1)+'.'); }
+          const order = orderText === '' ? index+1 : Number(orderText);
+          if (!title || title.length > 160 || url.protocol !== 'https:' || url.username || url.password || !Number.isInteger(order) || order < 0)
+            throw new Error('تحقق من الاسم والرابط HTTPS وترتيب الظهور في الملزمة رقم '+(index+1)+'.');
+          return {subject_id:subject.id,title,url:url.href,file_type:/\.pdf([?#].*)?$/i.test(url.href)?'PDF':(/^(drive\.google\.com|docs\.google\.com)$/i.test(url.hostname)?'Drive':'Link'),sort_order:order};
+        }).filter(Boolean);
+        if (!rows.length) throw new Error('أدخل ملزمة واحدة على الأقل.');
+        if (rows.length > 30) throw new Error('الحد الأقصى 30 ملزمة في الدفعة.');
+        const publish = $('#edit-fields [name="batch_publish"]').checked;
+        if (publish && !supervisorOwner && !supervisorAllows('notes','publish',{...subject,subject_id:subject.id}))
+          throw new Error('تملك صلاحية الإضافة، لكن لا تملك صلاحية النشر. اترك خيار النشر غير محدد.');
+        const {data,error} = await db.rpc('riwaq_batch_note_links_multi_v127',{p_items:rows,p_publish:publish});
+        if (error) throw error;
+        $('#edit-dialog').close();
+        await loadAll();
+        say(`تمت إضافة ${Number(data)||rows.length} ملزمة إلى ${subject.name}${publish?' ونشرها':' كمسودات مخفية'}.`);
+        return;
+      }
       const form = new FormData(e.currentTarget);
       const silent = e.submitter?.id === 'edit-publish-silent';
       const val = (k) => String(form.get(k) || '').trim();
@@ -2338,6 +2401,7 @@
     courses.length ? openSubjectForm(null) : say('أضف فصلًا أولاً.');
   $('#add-note').onclick = () =>
     subjects.length ? openNoteForm(null) : say('أضف مادة أولاً قبل إضافة ملزمة.');
+  $('#add-note-batch')?.addEventListener('click', () => openNoteBatchForm());
   $('#edit-close').onclick = () => $('#edit-dialog').close();
   $('#edit-cancel').onclick = () => $('#edit-dialog').close();
   $('#edit-form').addEventListener('submit', submitEdit);
@@ -2416,8 +2480,13 @@
     for (let d = 0; d < 7; d++) addWeeklySlot(d);
   });
   $('#filter-semester')?.addEventListener('change', renderSubjects);
+  $('#subject-sort')?.addEventListener('change', renderSubjects);
   $('#subject-filter')?.addEventListener('input', renderSubjects);
-  $('#note-filter')?.addEventListener('input', renderNotes);
+  $('#note-filter')?.addEventListener('input', () => { showAllNotes = false; renderNotes(); });
+  $('#note-semester-filter')?.addEventListener('change', () => { showAllNotes = false; renderNotes(); });
+  $('#note-subject-filter')?.addEventListener('change', () => { showAllNotes = false; renderNotes(); });
+  $('#note-sort')?.addEventListener('change', () => { showAllNotes = false; renderNotes(); });
+  $('#notes-show-all')?.addEventListener('click', () => { showAllNotes = !showAllNotes; renderNotes(); });
   function renderSuggestions() {
     const host = $('#admin-suggestions');
     if (!host) return;
@@ -2564,6 +2633,30 @@
         f.elements[key].value = siteSettings[key];
     }
   }
+  function paintWeeklyHomeVisibility() {
+    const button = $('#weekly-home-visibility');
+    if (!button) return;
+    button.hidden = !supervisorOwner;
+    const hidden = siteSettings.hide_weekly_schedule_home === true;
+    button.textContent = hidden ? 'إظهار الجدول الأسبوعي في الواجهة الرئيسية' : 'إخفاء الجدول الأسبوعي من الواجهة الرئيسية';
+    button.setAttribute('aria-pressed', String(hidden));
+  }
+  $('#weekly-home-visibility')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const next = siteSettings.hide_weekly_schedule_home !== true;
+    button.disabled = true;
+    try {
+      const updated = { ...siteSettings, hide_weekly_schedule_home: next };
+      const { error } = await db.from('site_settings').upsert({ id: 1, settings: updated, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      siteSettings = updated;
+      paintWeeklyHomeVisibility();
+      say(next ? 'تم إخفاء الجدول الأسبوعي من الواجهة الرئيسية. سيبقى جدول الامتحانات ظاهراً.' : 'تم إظهار الجدول الأسبوعي في الواجهة الرئيسية.');
+      const message = $('#weekly-save-message'); if (message) message.textContent = next ? 'الجدول الأسبوعي مخفي من الرئيسية فقط؛ بيانات الامتحانات لم تتغير.' : 'الجدول الأسبوعي ظاهر في الرئيسية.';
+    } catch (error) { say('تعذر حفظ إعداد الظهور: ' + errorText(error)); }
+    finally { button.disabled = false; }
+  });
+
   $('#save-active-semester')?.addEventListener('click', async () => {
     const select = $('#riwaq-active-semester');
     const message = $('#active-semester-message');

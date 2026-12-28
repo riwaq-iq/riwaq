@@ -59,11 +59,11 @@
         department_name: p.department_name, stage_id: p.stage_id, stage_name: p.stage_name,
         group_id: p.group_id, group_code: p.group_code, shift: p.shift, first_seen: firstSeen(p),
       };
-      const sig = JSON.stringify(payload);
+      const page = location.pathname.split('/').pop() || 'index.html';
+      const sig = JSON.stringify({ payload, page });
       let last = {};
       try { last = JSON.parse(read(SENT_KEY) || '{}'); } catch { /* تجاهل */ }
       if (!force && last.sig === sig && Date.now() - (last.t || 0) < THROTTLE) return { ok: true, reason: 'recent' };
-      const page = location.pathname.split('/').pop() || 'index.html';
       let { data: canonical, error } = await db.rpc('riwaq_guest_touch_v125',
         { p_guest_id: guestId(), p_prefs: payload, p_page: page });
       if (error && /could not find|schema cache|does not exist/i.test(error.message || '')) {

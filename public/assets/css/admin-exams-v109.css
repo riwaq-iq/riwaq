@@ -12,3 +12,31 @@
 
 /* v109: editable item cards and independent plan controls */
 .exam109-item-editor{display:grid;gap:13px;padding:16px;border:1px solid var(--border,rgba(120,130,150,.2));border-radius:15px;background:var(--surface, #fff)}.exam109-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.exam109-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.exam109-fields label{display:grid;gap:6px;font-size:.84rem;font-weight:600;min-width:0}.exam109-fields input,.exam109-fields select{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--border,#d8dce4);border-radius:10px;background:var(--input-bg,var(--surface,#fff));color:inherit;font:inherit;box-sizing:border-box}.exam109-fields .exam109-note{grid-column:1/-1}@media(max-width:720px){.exam109-fields{grid-template-columns:1fr 1fr}}@media(max-width:460px){.exam109-fields{grid-template-columns:1fr}}
+
+/* v128: reduce wasted space in the exam editor on small screens. */
+.exam108-saved-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exam108-saved-tools label{display:flex;align-items:center;gap:6px;font-size:.78rem}
+@media(max-width:600px){
+ .exam108-shell{gap:10px;padding:4px 0 16px}
+ .exam108-heading{gap:8px;padding:12px;border-radius:13px}
+ .exam108-heading p{font-size:.78rem;line-height:1.5}
+ .exam108-stat{min-width:58px;padding:7px;border-radius:10px}
+ .exam108-stat strong{font-size:1.3rem}
+ .exam108-card{padding:11px;border-radius:13px}
+ .exam108-card-title{gap:8px;margin-bottom:10px}
+ .exam108-card-title h4{font-size:.92rem}
+ .exam108-card-title p{font-size:.74rem;line-height:1.45}
+ .exam108-meta-grid,.exam108-add-grid,.exam108-date-grid,.exam108-separate-grid{gap:8px}
+ .exam108-group-picker{gap:5px;margin-top:8px;padding:8px}
+ .exam108-item{gap:7px;padding:9px;border-radius:10px}
+ .exam108-item-main{gap:7px}
+ .exam108-item-number{flex-basis:26px;height:26px;border-radius:8px}
+ .exam108-item-meta{gap:4px;margin-top:4px}
+ .exam108-item-meta span{font-size:.7rem;padding:2px 6px}
+ .exam108-footer{gap:8px;margin-top:12px;padding-top:10px}
+ .exam108-saved{grid-template-columns:1fr;gap:7px}
+ .exam108-saved-card{padding:10px;border-radius:10px}
+ .exam108-saved-tools{width:100%}
+ .exam108-saved-tools label{flex:1;display:grid}
+ .exam108-saved-tools select{width:100%;max-width:none}
+}
