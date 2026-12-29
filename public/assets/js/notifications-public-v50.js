@@ -19,6 +19,19 @@
       (!n.group_code || n.group_code === p.group_code)
     );
   }
+  function relativeAge(value) {
+    const stamp = Date.parse(value || '');
+    if (!Number.isFinite(stamp)) return '';
+    const elapsed = Math.max(0, Date.now() - stamp);
+    const hours = Math.floor(elapsed / 3600000);
+    const days = Math.floor(elapsed / 86400000);
+    if (days >= 3) return new Date(stamp).toLocaleDateString('ar-IQ', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Baghdad' });
+    if (days === 2) return 'قبل يومين';
+    if (days === 1) return 'قبل يوم';
+    if (hours >= 1) return `قبل ${hours} ${hours === 1 ? 'ساعة' : hours === 2 ? 'ساعتين' : hours <= 10 ? 'ساعات' : 'ساعة'}`;
+    const minutes = Math.floor(elapsed / 60000);
+    return minutes < 1 ? 'الآن' : `قبل ${minutes} دقيقة`;
+  }
   function safeLink(s) {
     try {
       const u = new URL(s);
@@ -115,7 +128,9 @@
       const badge = text('small', label);
       badge.className = 'notice-kind-label';
       const scheduleNotice = isScheduleChange(n);
-      a.append(badge, text('h3', n.title), scheduleNotice ? scheduleBody(n.body) : text('p', n.body));
+      const age = text('small', relativeAge(n.created_at));
+      age.className = 'rv50-notice-age';
+      a.append(badge, age, text('h3', n.title), scheduleNotice ? scheduleBody(n.body) : text('p', n.body));
       if (n.contributor_title) a.append(text('small', 'بواسطة ' + n.contributor_title));
       if (n.image_url && safeLink(n.image_url)) {
         const img = document.createElement('img');

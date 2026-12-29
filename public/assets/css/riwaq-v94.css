@@ -25,20 +25,44 @@
   .home-page .site-footer { margin-block-start:1.5rem!important; }
 }
 
-/* v128: compact exam presentation on phones; desktop retains the comparison table. */
-.exam-mobile-cards{display:none}
+/* v131: restore the original compact exam table on phones (date / time / subject). */
+.exam-mobile-cards{display:none!important}
 @media(max-width:680px){
-  .exam-desktop-table{display:none!important}
-  .exam-mobile-cards{display:grid;gap:.55rem}
-  .exam-plan-public{margin-block:0 1rem}
+  .exam-desktop-table{display:block!important;min-width:0}
+  .exam-mobile-cards{display:none!important}
+  .exam-plan-public{margin-block:0 1rem;min-width:0}
   .exam-plan-public-title{margin:.5rem 0;font-size:.92rem}
-  .exam-mobile-card{display:grid;gap:.3rem;padding:.7rem .75rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface);min-width:0}
-  .exam-mobile-card-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-  .exam-mobile-card-head strong{font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
-  .exam-mobile-card-head time{flex:none;padding:.22rem .45rem;border-radius:.45rem;background:var(--surface-2);font-size:.78rem;font-weight:700}
-  .exam-mobile-date{margin:0;color:var(--muted);font-size:.76rem}
-  .exam-mobile-meta{display:flex;flex-wrap:wrap;gap:.3rem .6rem;color:var(--muted);font-size:.72rem}
-  .exam-mobile-note{margin:.15rem 0 0;font-size:.76rem;line-height:1.5}
-  .exam-mobile-attachments{display:flex;flex-wrap:wrap;gap:.35rem}
-  .exam-mobile-attachments:empty{display:none}
+  .exam-matrix-wrap{width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .v26-exam-matrix{width:100%;min-width:40px!important;table-layout:fixed}
+  .v26-exam-matrix th:nth-child(1),.v26-exam-matrix td:nth-child(1){width:92px;min-width:92px;font-size:11px;padding:7px 5px!important}
+  .v26-exam-matrix th:nth-child(2),.v26-exam-matrix td:nth-child(2){width:66px;min-width:66px;font-size:11px;padding:7px 5px!important;white-space:nowrap}
+  .v26-exam-matrix th:nth-child(3),.v26-exam-matrix td:nth-child(3){min-width:240px;padding:7px 8px!important;font-size:12px}
+  .v26-exam-matrix th:nth-child(4),.v26-exam-matrix td:nth-child(4),
+  .v26-exam-matrix th:nth-child(5),.v26-exam-matrix td:nth-child(5){display:none!important}
+  .v26-exam-matrix .exam-date-cell{white-space:normal;line-height:1.55}
+  .v26-exam-matrix .v26-event-subject strong{display:block;overflow-wrap:anywhere}
+  .v26-exam-matrix .v26-event-subject small{display:block;margin-top:3px}
+  .v26-exam-matrix .v26-event-subject a{display:inline-block;margin-top:4px}
+}
+
+/* v130: restore the original compact focused weekly timetable on phones only. */
+@media(max-width:760px){
+  .riwaq-week-matrix.v26-focused{min-width:0!important;width:100%!important;table-layout:fixed!important}
+  .riwaq-week-matrix.v26-focused col.col-day{width:76px!important}
+  .riwaq-week-matrix.v26-focused col.col-period{width:58px!important}
+  .riwaq-week-matrix.v26-focused th.matrix-day{width:76px!important;min-width:0!important;white-space:normal}
+  .riwaq-week-matrix.v26-focused td.matrix-time{width:58px!important;min-width:0!important;max-width:58px!important;white-space:nowrap!important}
+  .riwaq-week-matrix.v26-focused .matrix-lecture{min-width:0!important;overflow-wrap:break-word}
+  .riwaq-week-matrix.v26-focused .v18-lecture-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.45}
+  .riwaq-week-matrix.v26-focused .v18-lecture-card strong{font-size:12px;line-height:1.5}
+  .riwaq-week-matrix.v26-focused .v18-lecture-card small{display:block;font-size:10px;line-height:1.45}
+}
+@media(max-width:500px){
+  .riwaq-week-matrix.v26-focused col.col-day{width:65px!important}
+  .riwaq-week-matrix.v26-focused col.col-period{width:44px!important}
+  .riwaq-week-matrix.v26-focused th.matrix-day{width:65px!important;min-width:0!important;font-size:11px}
+  .riwaq-week-matrix.v26-focused td.matrix-time{width:44px!important;min-width:0!important;max-width:44px!important;padding-inline:2px!important;font-size:11px}
+  .riwaq-week-matrix.v26-focused th,.riwaq-week-matrix.v26-focused td{padding:6px 3px!important}
+  .riwaq-week-matrix.v26-focused .v18-lecture-card strong{font-size:10px}
+  .riwaq-week-matrix.v26-focused .v18-lecture-card small{font-size:9px}
 }

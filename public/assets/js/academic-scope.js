@@ -36,22 +36,22 @@
     const dep = x.academic_department_id,
       stage = x.academic_stage_id,
       shift = x.study_shift;
-    if (x.university_id && p.university_id && x.university_id !== p.university_id) return false;
+    if (x.university_id && p.university_id && String(x.university_id) !== String(p.university_id)) return false;
     // Rows created before the academic upgrade belong to cyber security / stage 2 / morning ONLY.
     if (dep == null && stage == null && shift == null) return isLegacyScope(p);
-    return dep === p.department_id && stage === p.stage_id && shift === p.shift;
+    return String(dep) === String(p.department_id) && String(stage) === String(p.stage_id) && String(shift) === String(p.shift);
   }
   function sameScope(row, prefs = read()) {
-    return sameTrack(row, prefs) && (!row.group_code || row.group_code === prefs.group_code);
+    return sameTrack(row, prefs) && (!row.group_code || String(row.group_code).trim().toUpperCase() === String(prefs.group_code || '').trim().toUpperCase());
   }
   function noteMatches(note, subject, p = read()) {
     return !!(
       subject &&
       sameScope(subject, p) &&
-      (!note.academic_department_id || note.academic_department_id === p.department_id) &&
-      (!note.academic_stage_id || note.academic_stage_id === p.stage_id) &&
+      (!note.academic_department_id || String(note.academic_department_id) === String(p.department_id)) &&
+      (!note.academic_stage_id || String(note.academic_stage_id) === String(p.stage_id)) &&
       (!note.study_shift || note.study_shift === p.shift) &&
-      (!note.group_code || note.group_code === p.group_code)
+      (!note.group_code || String(note.group_code).trim().toUpperCase() === String(p.group_code || '').trim().toUpperCase())
     );
   }
   window.RiwaqAcademic = {

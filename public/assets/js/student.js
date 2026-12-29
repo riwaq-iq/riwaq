@@ -1,4 +1,4 @@
-/* Riwaq v27: student timetable, notices and last-successful-sync cache. */
+/* Riwaq v130: restored compact v25 mobile weekly timetable. */
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s),
@@ -66,7 +66,7 @@
     if (x.slot_type === 'break') return '<td class="matrix-break">استراحة</td>';
     const subject = x.subjects?.name || x.title || 'محاضرة';
     const color = /^#[0-9a-f]{6}$/i.test(x.card_color || '') ? x.card_color : '';
-    return `<td class="matrix-lecture" id="schedule-slot-${esc(x.id)}" ${color ? `style="--lecture-color:${color};background:color-mix(in srgb,${color} 15%,var(--surface))!important;border-inline-start:4px solid ${color}"` : ''}><div class="v26-cell"><strong>${esc(subject)}</strong>${x.title && x.title !== subject && x.title !== 'محاضرة' ? `<span>${esc(x.title)}</span>` : ''}${x.doctor_name ? `<small>${esc(clean(x.doctor_name))}</small>` : ''}${x.room || x.location ? `<small class="v26-room">${esc(clean(x.room || x.location))}</small>` : ''}</div></td>`;
+    return `<td class="matrix-lecture" id="schedule-slot-${esc(x.id)}" ${color ? `style="--lecture-color:${color};background:color-mix(in srgb,${color} 15%,var(--surface))!important;border-inline-start:4px solid ${color}"` : ''}><div class="v18-lecture-card v26-cell"><strong>${esc(subject)}</strong>${x.title && x.title !== subject && x.title !== 'محاضرة' ? `<small>${esc(x.title)}</small>` : ''}${x.doctor_name ? `<small>${esc(clean(x.doctor_name))}</small>` : ''}${x.room || x.location ? `<small class="v26-room">${esc(clean(x.room || x.location))}</small>` : ''}</div></td>`;
   }
   function viewButtons() {
     return `<div class="v18-view-switch v26-view-switch"><button type="button" data-v26-view="focused" class="${view === 'focused' ? 'active' : ''}">جدولي</button><button type="button" data-v26-view="all" class="${view === 'all' ? 'active' : ''}">عرض كل المجموعات</button></div>`;

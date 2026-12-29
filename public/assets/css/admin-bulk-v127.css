@@ -13,7 +13,7 @@
 .users-heading-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 .rv59-user-pick{display:flex;align-items:center;justify-content:center;flex:0 0 34px;min-width:34px;min-height:42px;margin:0;border-radius:.55rem;background:var(--surface-2,var(--surface));border:1px solid var(--line);cursor:pointer}
 .rv59-user-pick .rv59-user-select{width:18px;height:18px;margin:0;accent-color:var(--accent,#7768e8)}
-.rv59-student-row .rv59-student-link{min-width:0}
+.rv59-student-row .rv59-student-link{min-width:0;flex:1 1 100%}
 .rv59-bulk-toolbar[hidden]{display:none!important}
 @media(max-width:650px){.users-heading-actions{width:100%}.users-heading-actions button{flex:1}.rv59-user-pick{flex-basis:38px}}
 

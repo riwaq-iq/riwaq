@@ -76,10 +76,22 @@ Deno.serve(async (request) => {
             : { id, deleted: true });
         }
         for (const id of guestIds) {
-          const removed = await admin.from('riwaq_guest_visitors').delete().eq('guest_id', id).select('guest_id').maybeSingle();
-          results.push(removed.error || !removed.data
-            ? { id: 'guest:' + id, deleted: false, reason: 'تعذر حذف سجل الزائر أو أنه غير موجود' }
-            : { id: 'guest:' + id, deleted: true });
+          // This Edge Function has already authenticated the owner. Use the service-role
+          // client for the tombstone + row deletion; owner RPCs cannot see auth.uid() here.
+          const tombstone = await admin.from('riwaq_deleted_guest_ids')
+            .upsert({ guest_id: id }, { onConflict: 'guest_id' });
+          if (tombstone.error) {
+            results.push({ id: 'guest:' + id, deleted: false, reason: 'تعذر إبطال معرّف الزائر. تحقق من ترحيل v129.' });
+            continue;
+          }
+          const removed = await admin.from('riwaq_guest_visitors').delete()
+            .eq('guest_id', id).select('guest_id').maybeSingle();
+          if (removed.error || !removed.data) {
+            await admin.from('riwaq_deleted_guest_ids').delete().eq('guest_id', id);
+            results.push({ id: 'guest:' + id, deleted: false, reason: 'تعذر حذف حساب الزائر أو أنه غير موجود.' });
+          } else {
+            results.push({ id: 'guest:' + id, deleted: true });
+          }
         }
         audit(action, 'bulk_delete_' + results.filter(row => row.deleted).length);
         return respond(200, { results, deleted_count: results.filter(row => row.deleted).length });

@@ -39,7 +39,7 @@
       ['عدد الزيارات', String(g.visit_count || 1)],
       ['أول صفحة فتحها', g.first_page],
       ['آخر صفحة فتحها', g.last_page],
-      ['معرّف الزائر', g.guest_id],
+      ['معرّف حساب الزائر', g.guest_id],
     ];
     const fields = by('detail-fields');
     for (const [label, value] of items) {
@@ -47,12 +47,36 @@
       card.append(element('small', label), element('strong', value || 'غير محدد'));
       fields.append(card);
     }
+    let activityOffset = 0;
+    const activityLimit = 50;
+    const loadMore = by('guest-load-activity');
+    async function loadGuestActivity() {
+      loadMore.disabled = true;
+      const activityStatus = by('guest-activity-status');
+      try {
+        const history = await db.rpc('riwaq_owner_list_guest_activity_v129', { p_id: id, p_limit: activityLimit, p_offset: activityOffset });
+        if (history.error) throw history.error;
+        for (const entry of history.data || []) {
+          const row = element('div', ''); row.className = 'activity-record';
+          const label = { visit: 'زيارة جديدة', page_view: 'فتح صفحة', legacy_summary: 'ملخص السجل السابق' }[entry.event_type] || 'نشاط';
+          row.append(element('strong', label), element('small', [date(entry.created_at), entry.details].filter(Boolean).join(' · ')));
+          by('guest-activity').append(row);
+        }
+        activityOffset += (history.data || []).length;
+        loadMore.hidden = (history.data || []).length < activityLimit;
+        activityStatus.textContent = activityOffset ? `النشاط المعروض: ${activityOffset}` : 'لا يوجد سجل نشاط محفوظ لهذا الزائر.';
+      } catch { activityStatus.textContent = 'تعذّر تحميل سجل النشاط. تأكد من تشغيل ترحيل v129.'; }
+      finally { loadMore.disabled = false; }
+    }
+    loadMore.addEventListener('click', loadGuestActivity);
+    loadGuestActivity();
+
     by('guest-delete').addEventListener('click', async () => {
-      if (!confirm('سيُحذف سجل هذا الزائر نهائياً من قاعدة البيانات. هل أنت متأكد؟')) return;
-      const done = await db.rpc('riwaq_owner_delete_guest_v125', { p_id: id });
+      if (prompt('هذا حذف نهائي لحساب الزائر وبياناته وسجل نشاطه. اكتب DELETE للتأكيد:') !== 'DELETE') return;
+      const done = await db.rpc('riwaq_owner_delete_guest_v129', { p_id: id });
       const out = by('guest-action-status');
-      if (done.error) { out.textContent = 'تعذّر الحذف. تأكد من تشغيل ملف SQL الخاص بـ v125.'; return; }
-      out.textContent = 'تم حذف سجل الزائر. جارٍ الرجوع للقائمة…';
+      if (done.error) { out.textContent = 'تعذّر حذف حساب الزائر. تأكد من تشغيل ترحيل v129.'; return; }
+      out.textContent = 'تم حذف حساب الزائر نهائياً من جدول الحسابات، وأُبطلت هويته القديمة حتى لا يُعاد إنشاؤها تلقائياً. جارٍ الرجوع للقائمة…';
       setTimeout(() => { location.href = 'riwaq-control-8f2c.html#users'; }, 900);
     });
     by('detail-panel').hidden = false;

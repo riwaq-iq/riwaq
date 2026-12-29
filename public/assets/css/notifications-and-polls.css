@@ -299,3 +299,6 @@
 .report-notice-card p { margin: 0; white-space: pre-wrap; }
 .report-notice-card small { color: var(--muted); }
 .report-notice-card a { justify-self: start; }
+
+/* v129: relative notification age. */
+.rv50-notice-age{display:inline-block;margin-inline-start:.55rem;color:var(--muted);font-size:.78rem;white-space:nowrap}

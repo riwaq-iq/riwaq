@@ -7,7 +7,7 @@ li{margin:6px 0}.ok{color:#15803d}.bad{color:#b91c1c}code{direction:ltr;display:
 <script defer src="assets/vendor/supabase/supabase-2.119.0.min.js"></script>
 <script defer src="config.js"></script>
 <script defer src="assets/js/supabase-client.js?v=80"></script>
-<script defer src="assets/js/guest-registry.js?v=127"></script>
+<script defer src="assets/js/guest-registry.js?v=130"></script>
 </head><body>
 <h1>فحص تسجيل الزوار</h1><p>افتح هذي الصفحة من نفس المتصفح الذي تجرب منه كزائر.</p>
 <ul id="out"></ul>
@@ -28,5 +28,5 @@ addEventListener('load', async () => {
   if (r.ok) add(true, 'تم إرسال الزائر إلى قاعدة البيانات بنجاح (' + r.reason + ')');
   else add(false, 'فشل الإرسال: ' + r.reason + (/function|schema cache|find/i.test(r.reason) ? ' ← غالباً لم تشغّل ملف SQL الخاص بـ v123 في Supabase.' : ''));
 });
-</script>    <script defer src="assets/js/activity-tracker-v127.js?v=128"></script>
+</script>    <script defer src="assets/js/activity-tracker-v127.js?v=129"></script>
 </body></html>

@@ -713,13 +713,13 @@
   }
   const OFFLINE_CONTENT_KEY =
     'riwaq-courses-notes-cache-v33-' + (window.RiwaqAcademic?.cacheKey() || 'unconfigured');
-  function restoreCachedAcademicContent() {
+  function restoreCachedAcademicContent(notify = true) {
     try {
       const saved = JSON.parse(localStorage.getItem(OFFLINE_CONTENT_KEY) || 'null');
       if (!saved || !Array.isArray(saved.subjects)) return false;
       subjects = saved.subjects;
       if (Array.isArray(saved.courses) && saved.courses.length) courses = saved.courses;
-      showToast('نعرض آخر نسخة محفوظة من المواد والملازم. قد تكون قديمة.');
+      if (notify) showToast('نعرض آخر نسخة محفوظة من المواد والملازم. قد تكون قديمة.');
       return true;
     } catch {
       return false;
@@ -736,76 +736,92 @@
       window.RiwaqDebug?.warn('Academic cache unavailable', e);
     }
   }
-  // تحميل الفصول والمواد والملازم
+  // تحميل الفصول والمواد والملازم — مع عرض النسخة المحلية فوراً وتقليل حجم طلبات الشبكة.
   async function loadData() {
-    // لا نسمح لخطأ في إعدادات التواصل بإيقاف عرض الفصول والمواد.
-    await loadSiteSettings().catch((err) => window.RiwaqDebug?.error('تعذر تحميل إعدادات الموقع:', err));
+    if (restoreCachedAcademicContent(false)) render();
     if (db) {
       try {
-        const [
-          { data: subData, error: subErr },
-          { data: noteData, error: noteErr },
-          { data: courseData, error: courseErr },
-        ] = await Promise.all([
-          db.from('subjects').select('*').eq('is_visible', true).order('sort_order'),
-          db.from('notes').select('*').eq('is_visible', true).order('sort_order'),
-          db.from('courses').select('*').eq('is_visible', true).order('sort_order'),
-        ]);
-        if (subErr) throw subErr;
-        if (noteErr) throw noteErr;
-        if (!courseErr && Array.isArray(courseData) && courseData.length) {
-          courses = courseData;
-        } else if (courseErr) {
-          // إذا كان جدول الفصول غير جاهز، تبقى الفصول الافتراضية ظاهرة بدل شاشة التحميل.
-          window.RiwaqDebug?.error('تعذر تحميل الفصول من Supabase:', courseErr);
-        }
         const studyPrefs = window.RiwaqAcademic?.read();
+        const loadAllRows = async (makeQuery, label) => {
+          const rows = [];
+          for (let offset = 0; ; offset += 500) {
+            const result = await makeQuery().range(offset, offset + 499);
+            if (result.error) throw result.error;
+            rows.push(...(result.data || []));
+            if ((result.data || []).length < 500) break;
+          }
+          return rows;
+        };
+        const modernSubjectsQuery = () => db.from('subjects').select('*').eq('is_visible', true)
+          .eq('academic_department_id', studyPrefs?.department_id || '__no_scope__')
+          .eq('academic_stage_id', studyPrefs?.stage_id || '__no_scope__')
+          .eq('study_shift', studyPrefs?.shift || '__no_scope__').order('sort_order').order('id');
+        const legacySubjectsQuery = () => db.from('subjects').select('*').eq('is_visible', true)
+          .is('academic_department_id', null).is('academic_stage_id', null).is('study_shift', null)
+          .order('sort_order').order('id');
+        const [modernSubjects, legacySubjects, courseResult] = await Promise.all([
+          studyPrefs ? loadAllRows(modernSubjectsQuery, 'subjects') : Promise.resolve([]),
+          studyPrefs && window.RiwaqAcademic?.isLegacyScope(studyPrefs) ? loadAllRows(legacySubjectsQuery, 'legacy subjects') : Promise.resolve([]),
+          db.from('courses').select('*').order('sort_order'),
+          loadSiteSettings().catch((err) => window.RiwaqDebug?.error('تعذر تحميل إعدادات الموقع:', err)),
+        ]);
+        const { data: courseData, error: courseErr } = courseResult;
+        if (courseErr) throw courseErr;
+        const subData = [...modernSubjects, ...legacySubjects];
+        if (Array.isArray(courseData) && courseData.length) courses = courseData;
+        else if (Array.isArray(courseData) && !courseData.length) courses = [
+          { id: 1, name: 'الفصل الدراسي الأول', subtitle: 'المواد والملازم', is_visible: true },
+          { id: 2, name: 'الفصل الدراسي الثاني', subtitle: 'المواد والملازم', is_visible: true },
+        ];
+
         if (!studyPrefs) {
           subjects = [];
           courses = [];
         } else {
-          subjects = (subData || [])
-            .filter((s) => window.RiwaqAcademic.sameScope(s, studyPrefs))
-            .map((s) => ({
-              ...s,
-              semester: Number(s.semester),
-              notes: (noteData || []).filter(
-                (n) => n.subject_id === s.id && window.RiwaqAcademic.noteMatches(n, s, studyPrefs),
-              ),
-            }));
-          courses = courses.filter((c) =>
-            subjects.some((s) => Number(s.semester) === Number(c.id)),
-          );
-          if (courses.some((c) => Number(c.id) === Number(activeSemester))) semester = activeSemester;
-          else if (courses.length) semester = Number(courses[0].id);
+          const scopedSubjects = (subData || []).filter((subject) => window.RiwaqAcademic.sameScope(subject, studyPrefs));
+          // If a subject uses a semester ID whose course row is absent, retain a visible tab for it.
+          const knownCourseIds = new Set((courses || []).map((course) => String(course.id)));
+          for (const semesterId of new Set(scopedSubjects.map((subject) => Number(subject.semester)).filter(Number.isFinite))) {
+            if (!knownCourseIds.has(String(semesterId))) {
+              courses.push({ id: semesterId, name: semesterId === 1 ? 'الفصل الدراسي الأول' : semesterId === 2 ? 'الفصل الدراسي الثاني' : `الفصل الدراسي ${semesterId}`, subtitle: 'المواد والملازم', is_visible: true });
+            }
+          }
+          const subjectIds = scopedSubjects.map((subject) => subject.id).filter((id) => id != null);
+          let noteData = [];
+          if (subjectIds.length) {
+            noteData = await loadAllRows(() => db.from('notes').select('*').eq('is_visible', true).in('subject_id', subjectIds).order('sort_order').order('id'), 'notes');
+          }
+          subjects = scopedSubjects.map((subject) => ({
+            ...subject,
+            semester: Number(subject.semester),
+            notes: noteData.filter((note) => String(note.subject_id) === String(subject.id) && window.RiwaqAcademic.noteMatches(note, subject, studyPrefs)),
+          }));
+          // لا تحذف الفصل المنشور لمجرد أن مواد هذا المسار لم تُحمّل بعد.
+          courses = (courses || []).filter((course) => course.is_visible !== false);
+          if (courses.some((course) => Number(course.id) === Number(activeSemester))) semester = activeSemester;
+          else if (courses.length && !courses.some((course) => Number(course.id) === Number(semester))) semester = Number(courses[0].id);
         }
         saveAcademicContent();
       } catch (err) {
         window.RiwaqDebug?.error('Supabase read failed:', err);
-        if (!restoreCachedAcademicContent())
-          showToast(
-            /42703|PGRST|column|schema/i.test(
-              String(err?.code || '') + ' ' + String(err?.message || ''),
-            )
-              ? 'بيانات الموقع تحتاج تحديث قاعدة البيانات من المسؤول، ولم يتم حذف المواد.'
-              : 'تعذر جلب المواد؛ تحقق من الاتصال وأبلغ المسؤول.',
-          );
+        if (!restoreCachedAcademicContent(false))
+          showToast(/42703|PGRST|column|schema/i.test(String(err?.code || '') + ' ' + String(err?.message || ''))
+            ? 'بيانات الموقع تحتاج تحديث قاعدة البيانات من المسؤول، ولم يتم حذف المواد.'
+            : 'تعذر جلب المواد؛ تحقق من الاتصال وأبلغ المسؤول.');
+        else showToast('تعذر تحديث المواد الآن؛ نعرض آخر نسخة محفوظة.');
       }
-    } else restoreCachedAcademicContent();
+    } else restoreCachedAcademicContent(false);
     if (shelf.open) renderShelf();
     if (restoreReaderPosition()) return;
     render();
-    // Deep link for a published subject: scoped data are already loaded above.
     const target = new URLSearchParams(location.search).get('subject');
     if (target) {
       const match = subjects.find((x) => String(x.id) === target);
-      if (match) {
-        semester = Number(match.semester);
-        render();
-        openSubject(match.id);
-      } else showToast('هذه المادة غير متاحة لمسارك الدراسي.');
+      if (match) { semester = Number(match.semester); render(); openSubject(match.id); }
+      else showToast('هذه المادة غير متاحة لمسارك الدراسي.');
     }
   }
+
   // عرض الفصول والمواد
   function renderCourseTabs() {
     const host = $('#semester-tabs');
@@ -927,6 +943,30 @@
     currentSubject = subjects.find((s) => s.id === id);
     if (!currentSubject) return;
     $('#subject-work').href = 'course-work.html?subject='+encodeURIComponent(currentSubject.id);
+    const shareButton = $('#riwaq-subject-share');
+    if (shareButton) {
+      const shareUrl = new URL('index.html', location.href);
+      shareUrl.searchParams.set('subject', String(currentSubject.id));
+      shareButton.onclick = async () => {
+        const payload = { title: 'مادة ' + currentSubject.name + ' | رِواق', text: 'افتح مادة ' + currentSubject.name + ' وملازمها مباشرة عبر رِواق:', url: shareUrl.href };
+        try {
+          if (navigator.share) await navigator.share(payload);
+          else if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(shareUrl.href);
+            showToast('تم نسخ رابط المادة وملازمها.');
+          } else {
+            const helper = document.createElement('textarea'); helper.value = shareUrl.href;
+            helper.setAttribute('readonly',''); helper.style.position='fixed'; helper.style.opacity='0';
+            document.body.append(helper); helper.select();
+            const copied = document.execCommand('copy'); helper.remove();
+            if (!copied) throw new Error('clipboard unavailable');
+            showToast('تم نسخ رابط المادة وملازمها.');
+          }
+        } catch (error) {
+          if (error?.name !== 'AbortError') showToast('تعذرت مشاركة الرابط؛ حاول مرة أخرى.');
+        }
+      };
+    }
     $('#dialog-title').textContent = currentSubject.name;
     const subjectDetails = [
       currentSubject.description,

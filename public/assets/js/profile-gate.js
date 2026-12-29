@@ -1,4 +1,4 @@
-/* v124: يضمن وجود ملف لكل حساب، ويُلزم الطالب بكتابة اسمه واختيار مساره الدراسي.
+/* v129: يضمن وجود ملف لكل حساب، ويتعامل مع الحسابات المحذوفة ويرجعها للإعداد الدراسي.
    لا ينطبق على: المالك، الإداريين، التدريسيين، الحسابات التي أنشأها المالك. */
 (() => {
   'use strict';
@@ -18,6 +18,19 @@
     if (!db) return;
     const { data } = await db.auth.getSession();
     const user = data?.session?.user;
+    // Deleted Auth users may still have an old JWT cached in this browser. Validate it
+    // with Auth, clear the local session, and return the browser to study setup.
+    if (user && !user.is_anonymous) {
+      const validated = await db.auth.getUser();
+      const authError = validated.error;
+      if (authError && (authError.status === 401 || authError.status === 403 || /user not found|user_not_found|invalid claim|invalid jwt/i.test(authError.message || ''))) {
+        try { await db.auth.signOut({ scope: 'local' }); } catch {}
+        try { localStorage.removeItem('riwaq-study-preferences'); localStorage.removeItem('riwaq-profile-ok'); } catch {}
+        location.replace('study-setup.html?account-reset=1');
+        return;
+      }
+      if (authError) { reveal(); return; }
+    }
     // الزائر (بدون جلسة أو جلسة مجهولة) يتحقق منه study-banner.js عبر مساره المحلي
     if (!user || user.is_anonymous) { reveal(); return; }
 

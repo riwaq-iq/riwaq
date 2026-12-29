@@ -416,7 +416,7 @@
   async function loadUsers() {
     const data = [];
     for (let offset = 0; ; offset += 200) {
-      const page = await db.rpc('riwaq_owner_list_auth_accounts_v122', {
+      const page = await db.rpc('riwaq_owner_list_auth_accounts_v129', {
         p_limit: 200,
         p_offset: offset,
       });
@@ -429,6 +429,21 @@
 
   async function loadAll() {
     const ownerData = (query) => (supervisorOwner ? query : Promise.resolve({ data: [] }));
+    const loadAllRows = async (table, columns, orderColumn, extra = {}) => {
+      const rows = [];
+      for (let offset = 0; ; offset += 1000) {
+        let query = db.from(table).select(columns).order(orderColumn, { ascending: false });
+        if (extra.user_id) query = query.eq('user_id', extra.user_id);
+        if (extra.event_type) query = query.eq('event_type', extra.event_type);
+        query = query.range(offset, offset + 999);
+        const result = await query;
+        if (result.error) return { data: rows, error: result.error };
+        rows.push(...(result.data || []));
+        if ((result.data || []).length < 1000) return { data: rows, error: null };
+      }
+    };
+    const loadAllActivity = () => supervisorOwner ? loadAllRows('user_activity', 'id,user_id,event_type,details,created_at', 'created_at') : Promise.resolve({data:[],error:null});
+    const loadAllSessions = () => supervisorOwner ? loadAllRows('riwaq_activity_sessions', 'user_id,session_id,last_page,last_seen_at,started_at', 'last_seen_at') : Promise.resolve({data:[],error:null});
     const [s, n, r, u, a, activitySessionResult, settings, c, ev, wk, sug, rm, cm] = await Promise.all([
       db.from('subjects').select('*').order('semester').order('sort_order'),
       db.from('notes').select('*, subjects(name, semester)').order('sort_order'),
@@ -436,14 +451,8 @@
         ? db.from('reports').select('*').order('created_at', { ascending: false })
         : { data: [] },
       supervisorOwner ? loadUsers() : Promise.resolve({ data: [] }),
-      ownerData(
-        db
-          .from('user_activity')
-          .select('user_id,event_type,details,created_at')
-          .order('created_at', { ascending: false })
-          .limit(500),
-      ),
-      ownerData(db.from('riwaq_activity_sessions').select('user_id,last_page,last_seen_at').order('last_seen_at', { ascending: false }).limit(2000)),
+      loadAllActivity(),
+      loadAllSessions(),
       db.from('site_settings').select('settings').eq('id', 1).maybeSingle(),
       db.from('courses').select('*').order('sort_order'),
       db.from('schedule_events').select('*, subjects(name)').order('event_at'),
@@ -469,6 +478,9 @@
       say(errorText(s.error || n.error || r.error));
       return;
     }
+    if (supervisorOwner && u.error) say('تعذّر تحميل جميع حسابات Auth: ' + errorText(u.error));
+    if (supervisorOwner && a.error) say('تعذّر تحميل سجل النشاط الكامل: ' + errorText(a.error));
+    if (supervisorOwner && activitySessionResult.error) say('تعذّر تحميل جلسات النشاط: ' + errorText(activitySessionResult.error));
     subjects = s.data || [];
     notes = n.data || [];
     reports = r.data || [];

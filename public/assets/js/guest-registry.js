@@ -1,4 +1,4 @@
-/* v123: مزامنة الزائر (بدون حساب) مع قاعدة البيانات تلقائياً كلما اتصل بالإنترنت. */
+/* v130: guest account registry, history, and deleted-account invalidation. */
 (() => {
   'use strict';
   if (new URLSearchParams(location.search).get('preview') === '1') return;
@@ -64,13 +64,15 @@
       let last = {};
       try { last = JSON.parse(read(SENT_KEY) || '{}'); } catch { /* تجاهل */ }
       if (!force && last.sig === sig && Date.now() - (last.t || 0) < THROTTLE) return { ok: true, reason: 'recent' };
-      let { data: canonical, error } = await db.rpc('riwaq_guest_touch_v125',
-        { p_guest_id: guestId(), p_prefs: payload, p_page: page });
-      if (error && /could not find|schema cache|does not exist/i.test(error.message || '')) {
-        ({ error } = await db.rpc('riwaq_guest_touch_v123', { p_guest_id: guestId(), p_prefs: payload, p_page: page }));
-        canonical = null;
+      const submittedId = guestId();
+      const { data: canonical, error } = await db.rpc('riwaq_guest_touch_v129',
+        { p_guest_id: submittedId, p_prefs: payload, p_page: page });
+      // A null result for a complete profile means this browser ID was deleted/tombstoned.
+      if (!error && canonical === null) {
+        try { localStorage.removeItem(ID_KEY); localStorage.removeItem(FIRST_KEY); localStorage.removeItem(SENT_KEY); localStorage.removeItem(PREF_KEY); } catch {}
+        if (!location.pathname.toLowerCase().endsWith('/study-setup.html') && !location.pathname.toLowerCase().endsWith('study-setup.html')) location.replace('study-setup.html?account-reset=1');
+        return { ok: false, reason: 'deleted-account-reset' };
       }
-      // إن عرفنا الخادم بهذا الشخص مسبقاً (متصفح آخر/مسح بيانات) نستخدم معرّفه ولا نكرر السجل
       if (!error && typeof canonical === 'string' && /^[0-9a-f-]{36}$/i.test(canonical)) write(ID_KEY, canonical);
       if (error) {
         console.warn('[Riwaq] guest sync failed:', error.message);
@@ -85,7 +87,7 @@
   }
 
   try { navigator.storage?.persist?.(); } catch { /* تجاهل */ } // يقلل حذف Safari للبيانات
-  window.RiwaqGuests = { touch: () => touch(true), id: guestId };
+  window.RiwaqGuests = { touch: () => touch(true), id: guestId, reset: () => { try { localStorage.removeItem(ID_KEY); localStorage.removeItem(FIRST_KEY); localStorage.removeItem(SENT_KEY); localStorage.removeItem(PREF_KEY); } catch {} } };
   const soft = () => touch(false).catch(() => {});
   window.addEventListener('load', () => setTimeout(soft, 800), { once: true });
   window.addEventListener('online', () => setTimeout(() => touch(true).catch(() => {}), 500)); // رجع النت

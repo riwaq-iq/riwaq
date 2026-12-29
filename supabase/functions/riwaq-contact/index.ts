@@ -3,14 +3,16 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const origins = (Deno.env.get('RIWAQ_ALLOWED_ORIGINS') || '')
-  .split(',').map((x) => x.trim()).filter(Boolean);
+  .split(',').map((x) => { try { return new URL(x.trim()).origin; } catch { return ''; } }).filter(Boolean);
 
 function cors(origin: string | null) {
-  const ok = !origins.length || (!!origin && origins.includes(origin));
+  let normalized = '';
+  try { normalized = origin ? new URL(origin).origin : ''; } catch { normalized = ''; }
+  const ok = origins.length > 0 && !!normalized && origins.includes(normalized);
   return {
     ok,
     headers: {
-      'Access-Control-Allow-Origin': origins.length ? (ok ? origin! : 'null') : '*',
+      'Access-Control-Allow-Origin': ok ? normalized : 'null',
       'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Content-Type': 'application/json; charset=utf-8',

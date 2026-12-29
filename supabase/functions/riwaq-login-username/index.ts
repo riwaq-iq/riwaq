@@ -5,9 +5,9 @@ const allowedOrigins = (Deno.env.get('RIWAQ_ALLOWED_ORIGINS') || '').split(',').
 function headers(origin: string | null) {
   let normalizedOrigin = '';
   try { normalizedOrigin = origin ? new URL(origin).origin : ''; } catch { normalizedOrigin = ''; }
-  const accepted = allowedOrigins.length === 0 || (normalizedOrigin !== '' && allowedOrigins.includes(normalizedOrigin));
+  const accepted = allowedOrigins.length > 0 && normalizedOrigin !== '' && allowedOrigins.includes(normalizedOrigin);
   return { accepted, headers: {
-    'Access-Control-Allow-Origin': allowedOrigins.length ? (accepted ? normalizedOrigin : 'null') : '*',
+    'Access-Control-Allow-Origin': accepted ? normalizedOrigin : 'null',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store', 'Vary': 'Origin'

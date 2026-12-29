@@ -1,8 +1,8 @@
-/* Riwaq v127: one visit per tab session; page_view updates last-page visibility. */
+/* Riwaq v129: one visit per tab session; full page history and meaningful last page. */
 (() => {
   'use strict';
   if (new URLSearchParams(location.search).get('preview') === '1') return;
-  const key = 'riwaq-activity-session-v127';
+  const key = 'riwaq-activity-session-v129';
   function sessionId() {
     try {
       let value = sessionStorage.getItem(key);
@@ -22,7 +22,7 @@
     const id = sessionId();
     if (!id) return;
     const page = (location.pathname.split('/').pop() || 'index.html').slice(0, 120);
-    const { error } = await db.rpc('riwaq_track_activity_v127', { p_session_id: id, p_page: page });
+    const { error } = await db.rpc('riwaq_track_activity_v129', { p_session_id: id, p_page: page });
     if (error && !/function.*not found|schema cache|does not exist/i.test(error.message || ''))
       console.warn('[Riwaq] activity tracking failed:', error.message);
   }

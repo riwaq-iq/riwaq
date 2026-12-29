@@ -58,6 +58,7 @@
               'account_active',
               'created_at',
               'last_seen_at',
+              'visit_count',
               'department',
               'stage',
               'group_code',
@@ -103,6 +104,7 @@
       ['النبذة', profile.bio],
       ['تاريخ التسجيل', date(profile.created_at)],
       ['آخر نشاط مسجّل', date(profile.last_seen_at)],
+      ['عدد الزيارات', String(profile.visit_count || 0)],
     ];
     const fields = by('detail-fields');
     for (const [label, value] of items) {

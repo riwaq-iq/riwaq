@@ -8,7 +8,7 @@
     sortBy = by('user-sort'),
     sortDir = by('user-sort-dir');
   const PLACEHOLDER = ['زائر رِواق', 'مستخدم رِواق', 'حساب دون اسم'];
-  const pageNames = { 'index.html':'الرئيسية', 'student-tools.html':'المهام الشخصية', 'my-study.html':'مركز الدراسة', 'reader.html':'قارئ الملازم', 'profile.html':'الملف الشخصي', 'account.html':'الحساب', 'study-campus.html':'المكتبة الدراسية', 'riwaq-control-8f2c.html':'لوحة الإدارة', 'notifications-admin.html':'الإشعارات', 'settings.html':'الإعدادات', 'attendance.html':'الحضور والغياب', 'help.html':'المساعدة' };
+  const pageNames = { 'study-setup.html':'إعداد المسار الدراسي', 'index.html':'الرئيسية', 'student-tools.html':'المهام الشخصية', 'my-study.html':'مركز الدراسة', 'reader.html':'قارئ الملازم', 'profile.html':'الملف الشخصي', 'account.html':'الحساب', 'study-campus.html':'المكتبة الدراسية', 'riwaq-control-8f2c.html':'لوحة الإدارة', 'notifications-admin.html':'الإشعارات', 'settings.html':'الإعدادات', 'attendance.html':'الحضور والغياب', 'help.html':'المساعدة' };
   const hasName = (u) => {
     const n = String(u.display_name || '').trim();
     return n.length >= 2 && !PLACEHOLDER.includes(n);
@@ -47,6 +47,7 @@
   let activitySessions = [];
   let selectMode = false;
   let currentMatches = [];
+  let guestLoadError = '';
   let ownerIdsLoaded = false;
   const bulkToolbar = by('users-bulk-toolbar');
   function paintBulk() {
@@ -67,12 +68,15 @@
       const data = [];
       for (let offset = 0; ; offset += 500) {
         const page = await client.rpc('riwaq_owner_list_guests_v123', { p_limit: 500, p_offset: offset });
-        if (page.error || !Array.isArray(page.data)) return data.map(mapGuest);
+        if (page.error || !Array.isArray(page.data)) throw page.error || new Error('تعذّر قراءة حسابات الزوار.');
         data.push(...page.data);
         if (page.data.length < 500) break;
       }
       return data.map(mapGuest);
-    } catch { return []; }
+    } catch (error) {
+      guestLoadError = 'تعذّر تحميل حسابات الزوار من Supabase: ' + (error?.message || 'خطأ غير معروف');
+      return [];
+    }
   }
   function mapGuest(g) {
       return ({
@@ -158,9 +162,9 @@
     }
     for (const entry of activity) {
       if (!lastActivity.has(entry.user_id)) lastActivity.set(entry.user_id, entry.created_at);
-      if (!lastPage.has(entry.user_id) && entry.event_type === 'page_view') lastPage.set(entry.user_id, entry.details);
+      if (!lastPage.has(entry.user_id) && entry.event_type === 'page_view' && entry.details) lastPage.set(entry.user_id, entry.details);
     }
-    for (const user of users) if (user.guest && user.last_page) lastPage.set(user.id, user.last_page);
+    for (const user of users) if (!lastPage.has(user.id) && user.last_page) lastPage.set(user.id, user.last_page);
     const type = typeFilter?.value || '';
     const matches = users.filter((user) => {
       if (type === 'guest' && !(user.guest || user.is_anonymous)) return false;
@@ -176,8 +180,15 @@
     const stageNames = new Map((catalog?.stages || []).map((item) => [item.id, item.name]));
     const stageLabel = (u) => stageNames.get(stageKey(u)) || u.stage || '';
     const nameOf = (u) => String(u.display_name || '').trim();
-    const created = (u) => Date.parse(u.created_at || '') || 0;
-    const seenOf = (u) => Date.parse(lastActivity.get(u.id) || u.last_seen_at || u.last_sign_in_at || '') || 0;
+    const timestamp = (value) => {
+      if (typeof value === 'number' && Number.isFinite(value)) return value;
+      if (typeof value !== 'string' || !value.trim()) return 0;
+      const parsed = Date.parse(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+    const created = (u) => timestamp(u.created_at || u.auth_created_at || u.createdAt);
+    const seenOf = (u) => timestamp(lastActivity.get(u.id) || u.last_seen_at || u.last_sign_in_at || '');
+    // The initial account view is always newest-first; the direction control can reverse it deliberately.
     const dir = sortDir?.dataset.dir === 'asc' ? 1 : -1;
     const mode = sortBy?.value || 'created';
     matches.sort((a, b) => {
@@ -194,7 +205,11 @@
         if (la && !lb) return -1;
         r = la.localeCompare(lb, 'ar', { numeric: true });
       } else r = created(a) - created(b);
-      return r * dir || created(b) - created(a);
+      if (mode === 'created') {
+        const delta = created(a) - created(b);
+        return delta * dir || String(a.id || '').localeCompare(String(b.id || ''));
+      }
+      return r * dir || created(b) - created(a) || String(a.id || '').localeCompare(String(b.id || ''));
     });
     currentMatches = matches;
     const pages = Math.max(1, Math.ceil(matches.length / perPage));
@@ -261,7 +276,8 @@
       row.append(element('small', 'تاريخ التسجيل: ' + formatDate(user.created_at), 'rv59-student-activity'));
       if (!user.guest) row.append(element('small', 'آخر تسجيل دخول: ' + formatDate(user.last_sign_in_at), 'rv59-student-activity'));
       row.append(element('small', seen ? 'آخر نشاط مسجل: ' + formatDate(seen) : 'لا يوجد نشاط مسجل', 'rv59-student-activity'));
-      if (lastPage.has(user.id)) { const page = lastPage.get(user.id); row.append(element('small', 'آخر صفحة: ' + (pageNames[page] || page), 'rv59-student-activity')); }
+      if (lastPage.has(user.id)) { const page = lastPage.get(user.id); row.append(element('small', 'آخر صفحة فعلية: ' + (pageNames[page] || page), 'rv59-student-activity')); }
+      else row.append(element('small', 'آخر صفحة فعلية: لا توجد زيارة لصفحة محتوى مسجلة بعد', 'rv59-student-activity'));
       if (user.phone) row.append(element('small', 'الهاتف: ' + user.phone, 'rv59-student-activity'));
       if (user.email_confirmed_at) row.append(element('small', 'البريد مؤكد', 'rv59-student-activity'));
       else if (user.email && !user.is_anonymous) row.append(element('small', 'البريد غير مؤكد', 'rv59-student-activity'));
@@ -269,7 +285,8 @@
       if (user.account_status === 'banned') row.append(element('small', 'الحساب محظور مؤقتاً', 'rv59-student-activity'));
       else if (user.account_status === 'deleted') row.append(element('small', 'الحساب محذوف من Auth', 'rv59-student-activity'));
       else if (user.account_active === false) row.append(element('small', 'الحساب معطّل', 'rv59-student-activity'));
-      if (Number(user.visit_count) > 0) row.append(element('small', 'عدد الزيارات: ' + Number(user.visit_count), 'rv59-student-activity'));
+      if (!user.guest) row.append(element('small', 'عدد الزيارات: ' + Number(user.visit_count || 0), 'rv59-student-activity'));
+      else row.append(element('small', 'عدد الزيارات: ' + Number(user.visit_count || 0), 'rv59-student-activity'));
       host.append(row);
     }
     paintBulk();
@@ -308,6 +325,8 @@
     paintDir();
     resetPage();
   });
+  if (sortBy) sortBy.value = 'created';
+  if (sortDir) sortDir.dataset.dir = 'desc';
   paintDir();
   group.addEventListener('change', resetPage);
   stage.addEventListener('change', () => {
@@ -346,7 +365,7 @@
     if (!ids.length || ids.length > 50) return;
     const userIds = ids.filter(id => !String(id).startsWith('guest:'));
     const guestIds = ids.filter(id => String(id).startsWith('guest:')).map(id => String(id).slice(6));
-    if (!confirm(`سيتم حذف ${userIds.length} حساب مسجل و${guestIds.length} سجل زائر نهائياً. لا يمكن التراجع. هل تريد المتابعة؟`)) return;
+    if (!confirm(`سيتم حذف ${userIds.length} حساب تسجيل دخول نهائياً من Supabase Auth، وحذف ${guestIds.length} حساب زائر نهائياً من جدول الزوار مع سجل نشاطه. لا يمكن التراجع. هل تريد المتابعة؟`)) return;
     const button = by('users-bulk-delete'); button.disabled = true;
     try {
       const response = await db.functions.invoke('riwaq-create-supervisor', { body: { action: 'bulk_delete', user_ids: userIds, guest_ids: guestIds, confirm: 'DELETE' } });
@@ -360,7 +379,7 @@
       removed.forEach(id => selectedIds.delete(id));
       updateFilters(); draw();
       const skipped = results.filter(item => !item.deleted);
-      by('user-match-count').textContent = `تم حذف ${removed.size} من ${ids.length} سجلاً.` + (skipped.length ? ` تعذر حذف ${skipped.length} سجلاً (قد يكون محمياً أو غير موجود).` : '');
+      by('user-match-count').textContent = `تم حذف ${removed.size} من ${ids.length} حساباً.` + (skipped.length ? ` تعذر حذف ${skipped.length} حساباً (قد يكون محمياً أو غير موجود).` : '');
     } catch (error) {
       by('user-match-count').textContent = error.message || 'تعذّر الحذف الجماعي.';
     } finally { button.disabled = false; paintBulk(); }
@@ -382,10 +401,11 @@
       updateFilters();
       draw();
       loadGuests(client).then((guests) => {
-        if (db !== client || !guests.length) return;
+        if (db !== client) return;
         users = rows.concat(guests);
         updateFilters();
         draw();
+        if (guestLoadError) by('user-match-count').textContent += ' · ' + guestLoadError;
       });
       if (catalog) return;
       const version = ++session;
@@ -409,6 +429,7 @@
       protectedOwnerIds.clear(); ownerIdsLoaded = false;
       paintBulk();
       users = [];
+      guestLoadError = '';
       activity = [];
       activitySessions = [];
       catalog = null;

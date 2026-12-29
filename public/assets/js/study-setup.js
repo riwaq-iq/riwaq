@@ -169,7 +169,7 @@
     try {
       const requested = new URL(current.searchParams.get('return') || home.href, home);
       const page = allowed.find((file) => requested.pathname === new URL(file, home).pathname);
-      if ((!fromSetup || ['attendance.html','course-work.html'].includes(page)) && requested.origin === home.origin && page) {
+      if ((!fromSetup || ['attendance.html','course-work.html','index.html'].includes(page)) && requested.origin === home.origin && page) {
         target = new URL(page, home);
         for (const [key, value] of requested.searchParams) {
           if (

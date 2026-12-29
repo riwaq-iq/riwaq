@@ -1,11 +1,15 @@
 export function originHeaders(request: Request) {
   const requestOrigin = request.headers.get('origin');
   const entries = (Deno.env.get('RIWAQ_ALLOWED_ORIGINS') || '').split(',')
-    .map((value) => value.trim()).filter(Boolean);
+    .map((value) => { try { return new URL(value.trim()).origin; } catch { return ''; } })
+    .filter(Boolean);
+  let normalizedOrigin = '';
+  try { normalizedOrigin = requestOrigin ? new URL(requestOrigin).origin : ''; } catch { normalizedOrigin = ''; }
 
-  if (requestOrigin && entries.length > 0 && !entries.includes(requestOrigin)) return null;
+  // Fail closed: a missing allowlist or missing Origin must never become wildcard CORS.
+  if (!entries.length || !normalizedOrigin || !entries.includes(normalizedOrigin)) return null;
   return {
-    'Access-Control-Allow-Origin': entries.length > 0 ? requestOrigin ?? 'null' : '*',
+    'Access-Control-Allow-Origin': normalizedOrigin,
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Cache-Control': 'no-store',
