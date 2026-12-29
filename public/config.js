@@ -5,10 +5,9 @@ window.PORTAL_CONFIG = {
   SITE_TITLE: "رِواق الجامعي",
   // اجعلها true فقط إذا أردت أن تستبدل إعدادات Supabase نصوص HTML.
   USE_DATABASE_HERO_CONTENT: false,
-  PUSH_VAPID_PUBLIC_KEY: 'BJ97fKTZSlQ9f86xC5l3pHn2u0HYvdbgRJ8TLQuNCf7gg4lZl_worrF6bpRTk18QXD3d19PqF-2-yvh5Aqq9c50',
-  TELEGRAM_URL: 'https://t.me/riwaq_iq',   // مثال: https://t.me/اسم_القناة
-  WHATSAPP_URL: '',   // مثال: https://whatsapp.com/channel/XXXXXXXX
-  CONTACT_EMAIL: '',  // مثال: support@example.com
-  WEB3FORMS_ACCESS_KEY: '65d1f561-884b-4e7a-8e33-142496bf6caf', // مفتاح عام من Web3Forms لإشعارات البريد المجانية (250 رسالة شهرياً)
-  DEBUG: false
+  PUSH_VAPID_PUBLIC_KEY: 'BAWL7d9YZkABdBkPQlOyghpqIbgL-ySDJby27Amf6CSv4d1vgfgOh4BFfsG7yxnn7GzpJ5rnDCTqsFENeWdqUGI',
+  TELEGRAM_URL: 'https://t.me/riwaq_iq',
+  WHATSAPP_URL: '',  
+  CONTACT_EMAIL: '',
+  WEB3FORMS_ACCESS_KEY: '65d1f561-884b-4e7a-8e33-142496bf6caf', 
 };
