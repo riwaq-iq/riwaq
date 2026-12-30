@@ -156,7 +156,7 @@ body.rq-has-footer>.site-footer{margin-top:auto!important;flex:none}
 /* ─── نافذة المادة: أزرار مرتبة ─── */
 .subject-dialog .dialog-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .subject-dialog .dialog-tools>:is(a,button){min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
-.subject-dialog .dialog-tools .dialog-search{flex:1 1 220px;min-width:0}
+.subject-dialog .dialog-tools .dialog-search{min-width:0}
 .subject-dialog .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
 .subject-dialog #subject-resources,.subject-dialog #subject-notes{display:grid;gap:.6rem}
 .subject-dialog :is(.note-row,.resource-row) :is(a,button){min-height:40px}
