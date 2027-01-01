@@ -21,3 +21,4 @@ body.riwaq-celebration-open{overflow:hidden!important}
 .riwaq-birthday-card[data-effect=none] .riwaq-birthday-mark{animation:none}
 
 .riwaq-all-day-reminder{position:fixed;z-index:9998;inset:auto 18px 18px auto;max-width:min(92vw,420px);padding:12px 18px;border:1px solid rgba(255,220,150,.45);border-radius:999px;background:linear-gradient(135deg,#44316b,#241d3b);color:#fff;box-shadow:0 12px 40px #0005;font:inherit;font-weight:700;cursor:pointer;animation:riwaq-all-day-pulse 2.5s ease-in-out infinite}@keyframes riwaq-all-day-pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){.riwaq-all-day-reminder{animation:none}}
+button.button-2 {background: #fff;    position: relative;z-index: 3;padding: 12px 22px;min-width: 150px;border-radius: 999px;background: #fff; color: #2a2140;font-weight: 700;text-decoration: none;border: 0;}
