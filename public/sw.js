@@ -1,7 +1,7 @@
 /* Public offline shell. Keep settings, accounts and Supabase requests on the network. */
 const ROOT = new URL(self.registration.scope);
 const CACHE_PREFIX = 'riwaq-shell:' + ROOT.pathname + ':';
-const CACHE = CACHE_PREFIX + 'v133-newyear-celebrations-profile-schedule-push-diagnostics';
+const CACHE = CACHE_PREFIX + 'v134-push-permission-diagnostics-celebration-check';
 const CORE = [
   'assets/css/riwaq-v91.css?v=94',
   'assets/css/riwaq-v94.css?v=131',
@@ -111,7 +111,7 @@ const CORE = [
   'assets/js/academic-admin.js?v=108',
   'assets/js/student-accounts-v59.js?v=131',
   'assets/js/admin.js?v=133',
-  'assets/js/publication-tools-v60.js?v=133',
+  'assets/js/publication-tools-v60.js?v=134',
   'assets/js/student-detail.js?v=133',
   'assets/css/student-detail.css?v=133',
   'assets/js/campus-admin.js?v=121',

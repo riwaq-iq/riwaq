@@ -209,18 +209,32 @@
     }
     let sub = subscription;
     if (!sub) {
+      // اطلب الإذن صراحةً أثناء ضغطة المستخدم قبل استدعاء PushManager.
+      // بعض المتصفحات لا تُظهر نافذة الإذن تلقائيًا من subscribe().
+      if (Notification.permission === 'default') {
+        const permission = await bounded(Notification.requestPermission());
+        if (permission !== 'granted') {
+          if (permission === 'denied') throw Error(labels.denied);
+          throw Error('لم تمنح إذن الإشعارات. اضغط تفعيل واختر سماح حتى ينشأ الاشتراك.');
+        }
+      }
       try {
+        // تأكد من أن العامل النشط تابع لنطاق رواق قبل إنشاء الاشتراك.
+        await bounded(registration.update());
+        if (!registration.active) registration = await bounded(navigator.serviceWorker.ready);
         sub = await bounded(registration.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: key,
         }));
       } catch (error) {
         if (Notification.permission === 'denied') throw Error(labels.denied);
-        if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError')
-          throw Error('لم يوافق المتصفح على التفعيل. اضغط تفعيل مجددًا واختر سماح عند ظهور الطلب.');
-        if (error.name === 'InvalidAccessError' || error.name === 'InvalidCharacterError')
-          throw Error('إعداد مفتاح إشعارات الهاتف يحتاج مراجعة من إدارة رِواق.');
-        throw Error('تعذّر إنشاء الاشتراك لدى مزوّد إشعارات المتصفح. جرّب إعادة فتح رِواق ثم التفعيل.');
+        const name = String(error?.name || 'UnknownError');
+        const detail = String(error?.message || '').replace(/[\r\n\t]+/g, ' ').slice(0, 180);
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError')
+          throw Error('رفض المتصفح إنشاء الاشتراك. تأكد أن إذن الإشعارات مسموح لهذا الموقع، ثم أعد المحاولة. (' + name + ')');
+        if (name === 'InvalidAccessError' || name === 'InvalidCharacterError' || name === 'TypeError')
+          throw Error('مفتاح VAPID العام في إعدادات رواق غير مقبول من المتصفح. راجع تطابقه مع المفتاح الخاص في Supabase. (' + name + ')');
+        throw Error('فشل مزوّد إشعارات المتصفح. رمز التشخيص: ' + name + (detail ? ' — ' + detail : '') + '؛ افتح رواق من المتصفح نفسه وتأكد من عدم حجب خدمة Push.');
       }
     }
     const keys = sub.toJSON().keys;
