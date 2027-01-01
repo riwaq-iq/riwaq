@@ -30,7 +30,7 @@
     const title = document.createElement('h2'); title.id = 'riwaq-birthday-title'; let rawTitle = item.title || (isBirthday ? 'عيد ميلاد سعيد!' : 'تهانينا!'); if (isBirthday && !rawTitle.includes('عيد ميلاد سعيد')) rawTitle = 'عيد ميلاد سعيد — ' + rawTitle; title.textContent = rawTitle.replaceAll('{name}', name || 'صديق رِواق'); if (isBirthday && !rawTitle.includes('{name}')) { const who=document.createElement('span'); who.className='riwaq-birthday-user-name'; who.textContent=name || 'صديق رِواق'; title.append(document.createTextNode(' '),who); }
     const message = document.createElement('p');
     message.textContent = (item.body || (isBirthday ? 'نتمنى لك عاماً مليئاً بالنجاح والفرح والإنجازات.' : 'أطيب التهاني من أسرة رِواق.')).replaceAll('{name}', name || 'صديق رِواق');
-    const close = document.createElement('button'); close.type = 'button'; close.className = 'button'; close.textContent = 'متابعة الدراسة';
+    const close = document.createElement('button'); close.type = 'button-2'; close.className = 'button'; close.textContent = 'متابعة الدراسة';
     const finish = () => { if (dialog.open) dialog.close(); dialog.remove(); document.body.classList.remove('riwaq-celebration-open'); next?.(); };
     close.addEventListener('click', finish);
     const effects = document.createElement('div'); effects.className = 'riwaq-birthday-effects'; effects.setAttribute('aria-hidden', 'true');
