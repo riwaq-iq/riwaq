@@ -28,9 +28,7 @@
     }
   };
   function draw(r) {
-    const isPopup = r.kind === 'popup',
-      key = 'riwaq-v48-notice:' + r.id;
-    if (isPopup && sessionStorage.getItem(key)) return;
+    const isPopup = r.kind === 'popup';
     const holder = node('div');
     holder.dataset.riwaqOverlay = r.id;
     holder.className = isPopup ? 'rv48-popup-backdrop' : 'rv48-urgent';
@@ -44,7 +42,6 @@
     close.setAttribute('aria-label', 'إغلاق الإعلان');
     close.onclick = () => {
       holder.remove();
-      if (isPopup) sessionStorage.setItem(key, '1');
     };
     const mark = node('small', isPopup ? 'إعلان من رِواق' : 'تنبيه مهم');
     const h = node('h2', r.title),
@@ -112,10 +109,54 @@
         .slice(0, 4)
         .reverse()
         .forEach(draw);
-      const popup = list.find(
-        (x) => x.kind === 'popup' && !sessionStorage.getItem('riwaq-v48-notice:' + x.id),
-      );
-      if (popup) draw(popup);
+      const popups = list.filter((item) => item.kind === 'popup');
+      if (!popups.length) return;
+      if (preview) {
+        draw({ ...popups[0], display_limit: 1 });
+        return;
+      }
+      const settings = await db.rpc('riwaq_overlay_display_settings_v133', {
+        p_ids: popups.map((item) => item.id),
+      });
+      if (settings.error) {
+        window.RiwaqDebug?.warn('Riwaq popup display settings unavailable:', settings.error.message);
+        return;
+      }
+      const byId = new Map((settings.data || []).map((item) => [item.id, item]));
+      const auth = await db.auth.getUser();
+      const userId = auth.data?.user?.id || null;
+      for (const popup of popups) {
+        const option = byId.get(popup.id);
+        if (!option) continue; // Includes popups targeted to another account.
+        const limit = Number(option.display_limit) === 2 ? 2 : 1;
+        let allowed = false;
+        let useLocalFallback = !userId;
+        if (userId) {
+          const claim = await db.rpc('riwaq_claim_overlay_view_v133', {
+            p_overlay_id: popup.id,
+            p_max_views: limit,
+          });
+          if (!claim.error) allowed = claim.data === true;
+          else {
+            useLocalFallback = true;
+            window.RiwaqDebug?.warn('Riwaq popup counter unavailable:', claim.error.message);
+          }
+        }
+        if (useLocalFallback) {
+          // Guest fallback, or a local fallback if the counter RPC is temporarily unavailable.
+          const key = `riwaq-overlay-view-v133:${userId || 'guest'}:${popup.id}`;
+          let count = 0;
+          try { count = Number(localStorage.getItem(key) || 0) || 0; } catch {}
+          if (count < limit) {
+            try { localStorage.setItem(key, String(count + 1)); } catch {}
+            allowed = true;
+          }
+        }
+        if (allowed) {
+          draw({ ...popup, display_limit: limit });
+          break;
+        }
+      }
     } catch (e) {
       window.RiwaqDebug?.warn('Riwaq overlay unavailable', e);
     }

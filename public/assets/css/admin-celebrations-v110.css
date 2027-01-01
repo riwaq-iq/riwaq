@@ -19,3 +19,13 @@
 @keyframes celebration-cake-bounce{0%,100%{transform:translateY(0) rotate(-3deg)}25%{transform:translateY(-10px) rotate(3deg)}50%{transform:translateY(-3px) rotate(-2deg)}75%{transform:translateY(-8px) rotate(2deg)}}
 
 .riwaq-all-day-reminder{position:fixed;z-index:9998;inset:auto 18px 18px auto;max-width:min(92vw,420px);padding:12px 18px;border:1px solid rgba(255,220,150,.45);border-radius:999px;background:linear-gradient(135deg,#44316b,#241d3b);color:#fff;box-shadow:0 12px 40px #0005;font:inherit;font-weight:700;cursor:pointer;animation:riwaq-all-day-pulse 2.5s ease-in-out infinite}@keyframes riwaq-all-day-pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){.riwaq-all-day-reminder{animation:none}}
+
+.weekly-scope-visibility{margin-block:1rem;padding:1rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface-2)}
+.weekly-scope-visibility h3{margin:0 0 .35rem;font-size:1.05rem}
+.weekly-scope-visibility p{color:var(--muted);font-size:.86rem;line-height:1.7}
+.weekly-scope-visibility-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.weekly-scope-visibility-fields label{display:grid;gap:.35rem;min-width:0}
+.weekly-scope-visibility-fields select{width:100%;min-width:0;min-height:42px}
+.weekly-scope-visibility-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.8rem}
+#weekly-scope-visibility-status{min-height:1.4em;margin-bottom:0}
+@media(max-width:650px){.weekly-scope-visibility-fields{grid-template-columns:1fr}.weekly-scope-visibility-actions>*{flex:1 1 100%}}

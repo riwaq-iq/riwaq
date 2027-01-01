@@ -15,11 +15,11 @@
     <script defer src="assets/js/private-avatar-v57.js?v=77"></script>
     <script defer src="assets/js/campus-data.js?v=97"></script>
     <script defer src="assets/js/permission-editor-v59.js?v=100"></script>
-    <script defer src="assets/js/student-detail.js?v=129"></script>
+    <script defer src="assets/js/student-detail.js?v=133"></script>
     <script src="assets/js/theme.js?v=77"></script>
     <link rel="stylesheet" href="assets/css/styles.css?v=77" />
     <link rel="stylesheet" href="assets/css/typography.css?v=81" />
-    <link rel="stylesheet" href="assets/css/student-detail.css?v=77" />
+    <link rel="stylesheet" href="assets/css/student-detail.css?v=133" />
     <link rel="stylesheet" href="assets/css/permission-editor.css?v=77" />
     <link rel="stylesheet" href="assets/css/daylight.css?v=77" />
     <link rel="stylesheet" href="assets/css/riwaq-my-edits.css?v=77" />
@@ -84,6 +84,18 @@
             <label>الصفة أو الوظيفة<input id="detail-edit-job" maxlength="100"></label>
             <button class="button button-primary" type="submit">حفظ بيانات الحساب</button>
           </form>
+          <section class="detail-study-path-editor" aria-labelledby="detail-study-path-title">
+            <h3 id="detail-study-path-title">تعديل المسار الدراسي</h3>
+            <p>غيّر القسم والمرحلة والدوام والمجموعة لهذا الحساب، وسيُحفظ المسار في ملف الطالب.</p>
+            <form id="detail-study-path-form" class="v90-form">
+              <label>القسم الدراسي<select id="detail-study-department" required><option value="">جارٍ تحميل الأقسام…</option></select></label>
+              <label>المرحلة الدراسية<select id="detail-study-stage" required><option value="">اختر المرحلة</option></select></label>
+              <label>الدوام<select id="detail-study-shift" required><option value="morning">صباحي</option><option value="evening">مسائي</option></select></label>
+              <label>المجموعة الدراسية<select id="detail-study-group" required><option value="">اختر المجموعة</option></select></label>
+              <button class="button button-primary" type="submit">حفظ المسار الدراسي</button>
+            </form>
+            <p id="detail-study-path-status" role="status"></p>
+          </section>
           <div class="v90-actions">
             <button id="detail-disable-account" class="button button-secondary" type="button">تعطيل الحساب</button>
             <button id="detail-enable-account" class="button button-secondary" type="button">إعادة تفعيل الحساب</button>

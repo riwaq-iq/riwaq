@@ -137,6 +137,39 @@ Deno.serve(async (request) => {
         audit(action, 'profile_updated');
         return respond(200, { updated: true, user_id: targetId });
       }
+      if (mode === 'update_study_path') {
+        const departmentId = typeof input.department_id === 'string' ? input.department_id : '';
+        const stageId = typeof input.stage_id === 'string' ? input.stage_id : '';
+        const groupId = typeof input.group_id === 'string' ? input.group_id : '';
+        const shift = input.shift === 'morning' || input.shift === 'evening' ? input.shift : '';
+        const validId = (value: string) => /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
+        if (!validId(departmentId) || !validId(stageId) || !validId(groupId) || !shift)
+          return respond(400, { error: 'اختر القسم والمرحلة والدوام والمجموعة بصورة صحيحة.' });
+        const [department, stage, group] = await Promise.all([
+          admin.from('academic_departments').select('id,name,university_id,active').eq('id', departmentId).maybeSingle(),
+          admin.from('academic_stages').select('id,name,department_id,active').eq('id', stageId).maybeSingle(),
+          admin.from('academic_groups').select('id,code,stage_id,shift,active').eq('id', groupId).maybeSingle(),
+        ]);
+        if (department.error || stage.error || group.error)
+          return respond(409, { error: 'تعذّر التحقق من بيانات المسار الدراسي.' });
+        if (!department.data || department.data.active === false || !stage.data || stage.data.active === false ||
+            stage.data.department_id !== departmentId || !group.data || group.data.active === false ||
+            group.data.stage_id !== stageId || group.data.shift !== shift)
+          return respond(400, { error: 'المجموعة أو المرحلة لا تتبع القسم والدوام المحددين.' });
+        const updatedPath = await admin.from('profiles').update({
+          university_id: department.data.university_id || null,
+          academic_department_id: departmentId,
+          academic_stage_id: stageId,
+          academic_group_id: groupId,
+          study_shift: shift,
+          department: department.data.name,
+          stage: stage.data.name,
+          group_code: group.data.code,
+        }).eq('id', targetId).select('id').single();
+        if (updatedPath.error) return respond(409, { error: 'تعذّر حفظ المسار الدراسي لهذا الحساب.' });
+        audit(action, 'study_path_updated');
+        return respond(200, { updated: true, user_id: targetId });
+      }
       if (mode === 'disable' || mode === 'enable') {
         const changed = await admin.auth.admin.updateUserById(targetId, { ban_duration: mode === 'disable' ? '876000h' : 'none' });
         if (changed.error) return respond(409, { error: 'تعذّر تغيير حالة الحساب.' });

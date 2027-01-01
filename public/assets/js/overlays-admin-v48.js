@@ -34,6 +34,7 @@
     'link_url',
     'link_label',
     'image_url',
+    'display_limit',
   ];
   const scope = ['university_id', 'department_id', 'stage_id', 'shift', 'group_code'];
   const permitted = (row, action) => owner || grants.some((grant) =>
@@ -45,6 +46,14 @@
     form.hidden = !canCreate();
     audience.setDefault(owner ? {} : grants.find((grant) => grant.can_create));
     form.elements.active.disabled = !owner && !grants.some((grant) => grant.can_publish);
+    if (form.elements.display_limit) {
+      form.elements.display_limit.value = '1';
+      form.elements.display_limit.closest('label').hidden = !owner;
+    }
+    if (form.elements.recipient_username) {
+      form.elements.recipient_username.closest('label').hidden = !owner;
+      form.elements.recipient_username.value = '';
+    }
   }
 
   const HTTPS = (s) => {
@@ -66,7 +75,7 @@
         desc = document.createElement('small'),
         foot = document.createElement('footer');
       title.textContent = r.title;
-      desc.textContent = `${r.kind === 'urgent' ? 'طارئ' : 'منبثق'} · ${r.page_key} · ${r.active ? 'مفعل' : 'معطل'} · ${r.starts_on || 'دون بداية'} — ${r.ends_on || 'دون نهاية'}`;
+      desc.textContent = `${r.kind === 'urgent' ? 'طارئ' : 'منبثق'} · ${r.page_key} · ${r.active ? 'مفعل' : 'معطل'} · الظهور: ${Number(r.display_limit) === 2 ? 'مرتان لكل مستخدم' : 'مرة واحدة لكل مستخدم'}${r.target_username ? ' · المستلم: @' + r.target_username : ''} · ${r.starts_on || 'دون بداية'} — ${r.ends_on || 'دون نهاية'}`;
       const target = document.createElement('small');
       target.textContent = 'الجمهور: ' + audience.describe(r);
       row.append(title, desc, target);
@@ -85,7 +94,7 @@
         foot.append(bt);
         return bt;
       };
-      if (permitted(r, 'update')) b('تعديل', () => {
+      if (permitted(r, 'update')) b('تعديل', async () => {
         form.hidden = false;
         const f = $('#overlay-form');
         for (const k of fields) {
@@ -94,6 +103,12 @@
         }
         f.elements.active.checked = r.active;
         f.elements.active.disabled = !permitted(r, r.active ? 'hide' : 'publish');
+        if (f.elements.display_limit) f.elements.display_limit.value = String(r.display_limit === 2 ? 2 : 1);
+        if (f.elements.recipient_username) f.elements.recipient_username.value = r.target_username || '';
+        if (r.target_user_id && f.elements.recipient_username && !r.target_username) {
+          const target = await db.from('profiles').select('username').eq('id', r.target_user_id).maybeSingle();
+          f.elements.recipient_username.value = target.data?.username || '';
+        }
         audience.set(r);
         $('#overlay-form').querySelector('details').open = Boolean(r.link_url || r.image_url);
         f.scrollIntoView({ behavior: 'smooth' });
@@ -137,6 +152,19 @@
     const r = await pages(db, 'riwaq_overlay_archive_v73');
     if (r.error) throw r.error;
     records = r.data || [];
+    if (owner && records.length) {
+      const details = await db.from('riwaq_overlays').select('id,target_user_id,display_limit').in('id', records.map((row) => row.id));
+      if (!details.error && details.data?.length) {
+        const targetIds = [...new Set(details.data.map((row) => row.target_user_id).filter(Boolean))];
+        let targetNames = new Map();
+        if (targetIds.length) {
+          const targets = await db.from('profiles').select('id,username').in('id', targetIds);
+          if (!targets.error) targetNames = new Map((targets.data || []).map((row) => [row.id, row.username || '']));
+        }
+        const meta = new Map(details.data.map((row) => [row.id, row]));
+        records = records.map((row) => ({ ...row, ...(meta.get(row.id) || {}), target_username: targetNames.get(meta.get(row.id)?.target_user_id) || '' }));
+      }
+    }
     render();
   }
   async function reloadAfterChange() {
@@ -197,9 +225,18 @@
         link_url: HTTPS(o.link_url),
         image_url: HTTPS(o.image_url),
         link_label: o.link_label.trim() || 'تفاصيل الإعلان',
+        display_limit: Number(o.display_limit) === 2 ? 2 : 1,
+        target_user_id: null,
         active: f.elements.namedItem('active').checked,
         updated_at: new Date().toISOString(),
       };
+      const recipient = String(o.recipient_username || '').trim();
+      if (recipient) {
+        const target = await db.from('profiles').select('id,username').ilike('username', recipient).maybeSingle();
+        if (target.error) throw target.error;
+        if (!target.data) throw Error('لم نعثر على مستخدم بهذا الاسم. تحقق من اسم المستخدم.');
+        vals.target_user_id = target.data.id;
+      }
       const previous = o.id && records.find((record) => record.id === o.id);
       if (o.id ? (!previous || !permitted(previous, 'update') || !permitted(vals, 'update'))
         : !permitted(vals, 'create')) {

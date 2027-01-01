@@ -25,34 +25,84 @@
     dialog.setAttribute('aria-labelledby', 'riwaq-birthday-title');
     const card = document.createElement('section');
     card.className = 'riwaq-birthday-card';
+    const isNewYear = item.effect === 'new-year-fireworks';
+    if (isNewYear) card.classList.add('riwaq-new-year-card');
     card.dataset.effect = reduced ? 'none' : (item.effect || 'confetti');
-    const mark = document.createElement('div'); mark.className = 'riwaq-birthday-mark'; mark.textContent = '🎂'; mark.setAttribute('aria-hidden', 'true');
-    const title = document.createElement('h2'); title.id = 'riwaq-birthday-title'; let rawTitle = item.title || (isBirthday ? 'عيد ميلاد سعيد!' : 'تهانينا!'); if (isBirthday && !rawTitle.includes('عيد ميلاد سعيد')) rawTitle = 'عيد ميلاد سعيد — ' + rawTitle; title.textContent = rawTitle.replaceAll('{name}', name || 'صديق رِواق'); if (isBirthday && !rawTitle.includes('{name}')) { const who=document.createElement('span'); who.className='riwaq-birthday-user-name'; who.textContent=name || 'صديق رِواق'; title.append(document.createTextNode(' '),who); }
+    let stopScene = null;
+    const title = document.createElement('h2');
+    title.id = 'riwaq-birthday-title';
+    const rawTitle = item.title || (isBirthday ? 'عيد ميلاد سعيد!' : 'تهانينا!');
+    title.textContent = rawTitle.replaceAll('{name}', name || 'صديق رِواق');
     const message = document.createElement('p');
     message.textContent = (item.body || (isBirthday ? 'نتمنى لك عاماً مليئاً بالنجاح والفرح والإنجازات.' : 'أطيب التهاني من أسرة رِواق.')).replaceAll('{name}', name || 'صديق رِواق');
-    const close = document.createElement('button'); close.type = 'button-2'; close.id='button-2'; close.className = 'button-2'; close.textContent = 'متابعة الدراسة';
-    const finish = () => { if (dialog.open) dialog.close(); dialog.remove(); document.body.classList.remove('riwaq-celebration-open'); next?.(); };
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'button-2';
+    close.textContent = 'متابعة الدراسة';
+    const finish = () => {
+      if (dialog.open) dialog.close();
+      stopScene?.();
+      dialog.remove();
+      document.body.classList.remove('riwaq-celebration-open');
+      next?.();
+    };
     close.addEventListener('click', finish);
-    const effects = document.createElement('div'); effects.className = 'riwaq-birthday-effects'; effects.setAttribute('aria-hidden', 'true');
-    if (!reduced && card.dataset.effect !== 'none') {
-      const glyph = card.dataset.effect === 'balloons' ? ['🎈','🎈','🎈','🎈','🎈','🎈'] : card.dataset.effect === 'stars' ? ['✨','🎂','✨','🎈','✨','🎂'] : card.dataset.effect === 'fireworks' ? ['🎉','🎊','🎂','🎉','🎊','🎂'] : ['🎂','🎈','🎉','🎂','🎈','🎉','🎂','🎈'];
-      glyph.forEach((symbol, index) => { const bit = document.createElement('i'); bit.textContent = symbol; bit.style.setProperty('--i', String(index)); effects.append(bit); });
+
+    if (isNewYear) {
+      const canvas = document.createElement('canvas');
+      canvas.className = 'riwaq-new-year-scene';
+      canvas.setAttribute('aria-hidden', 'true');
+      card.append(canvas);
+      title.classList.add('riwaq-celebration-sr-only');
+      card.append(title);
+      const caption = document.createElement('p');
+      caption.className = 'riwaq-new-year-caption';
+      caption.textContent = message.textContent || `كل عام وأنت بخير يا ${name}`;
+      card.append(caption);
+      if (!reduced && window.RiwaqNewYearScene?.mount)
+        stopScene = window.RiwaqNewYearScene.mount(canvas, name);
+    } else {
+      const mark = document.createElement('div');
+      mark.className = 'riwaq-birthday-mark';
+      mark.textContent = '🎂';
+      mark.setAttribute('aria-hidden', 'true');
+      const effects = document.createElement('div');
+      effects.className = 'riwaq-birthday-effects';
+      effects.setAttribute('aria-hidden', 'true');
+      if (!reduced && card.dataset.effect !== 'none') {
+        const glyph = card.dataset.effect === 'balloons' ? ['🎈','🎈','🎈','🎈','🎈','🎈'] : card.dataset.effect === 'stars' ? ['✨','🎂','✨','🎈','✨','🎂'] : card.dataset.effect === 'fireworks' ? ['🎉','🎊','🎂','🎉','🎊','🎂'] : ['🎂','🎈','🎉','🎂','🎈','🎉','🎂','🎈'];
+        glyph.forEach((symbol, index) => {
+          const bit = document.createElement('i');
+          bit.textContent = symbol;
+          bit.style.setProperty('--i', String(index));
+          effects.append(bit);
+        });
+      }
+      card.append(effects, mark, title, message);
     }
     if (item.media_url && validUrl(item.media_url)) {
-      const image = document.createElement('img'); image.src = validUrl(item.media_url); image.alt = 'صورة المناسبة'; image.loading = 'lazy'; image.className = 'riwaq-celebration-image'; card.append(image);
+      const image = document.createElement('img');
+      image.src = validUrl(item.media_url); image.alt = 'صورة المناسبة'; image.loading = 'lazy'; image.className = 'riwaq-celebration-image';
+      card.append(image);
     }
     if (item.video_url && validUrl(item.video_url)) {
-      const video = document.createElement('video'); video.src = validUrl(item.video_url); video.controls = true; video.playsInline = true; video.preload = 'metadata'; video.className = 'riwaq-celebration-video'; card.append(video);
+      const video = document.createElement('video');
+      video.src = validUrl(item.video_url); video.controls = true; video.playsInline = true; video.preload = 'metadata'; video.className = 'riwaq-celebration-video';
+      card.append(video);
     }
     if (item.custom_html) {
-      const frame = document.createElement('iframe'); frame.className = 'riwaq-celebration-custom'; frame.title = 'حركة احتفالية'; frame.setAttribute('sandbox', ''); frame.srcdoc = safeCustomHtml(item.custom_html); card.append(frame);
+      const frame = document.createElement('iframe');
+      frame.className = 'riwaq-celebration-custom'; frame.title = 'حركة احتفالية'; frame.setAttribute('sandbox', ''); frame.srcdoc = safeCustomHtml(item.custom_html);
+      card.append(frame);
     }
-    card.prepend(effects);
-    card.append(mark, title, message);
     if (item.link_url && validUrl(item.link_url)) {
-      const link = document.createElement('a'); link.href = validUrl(item.link_url); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'button'; link.textContent = item.link_label || 'عرض التفاصيل'; card.append(link);
+      const link = document.createElement('a');
+      link.href = validUrl(item.link_url); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'button'; link.textContent = item.link_label || 'عرض التفاصيل';
+      card.append(link);
     }
-    card.append(close); dialog.append(card); document.body.append(dialog);
+    card.append(close);
+    dialog.append(card);
+    document.body.append(dialog);
     dialog.addEventListener('click', (event) => { if (event.target === dialog) finish(); });
     dialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(); });
     document.body.classList.add('riwaq-celebration-open');
@@ -73,6 +123,28 @@
     button.textContent = isBirthday ? `🎂 تهنئة عيد ميلاد ${name}` : `🎉 ${String(item.title || 'تهنئة اليوم').replaceAll('{name}', name)}`;
     button.addEventListener('click', () => { button.remove(); buildDialog(name, item, () => addAllDayReminder(name, item, isBirthday), isBirthday); });
     document.body.append(button);
+  }
+
+  async function claimTotalView(item, userId) {
+    const limit = item._frequency === 'twice_total' ? 2 : 1;
+    try {
+      const result = await db.rpc('riwaq_claim_celebration_view_v133', {
+        p_celebration_id: item.id,
+        p_max_views: limit,
+        p_period_key: item._birthday ? today.slice(0, 4) : 'global',
+      });
+      if (!result.error) return result.data === true;
+      window.RiwaqDebug?.warn('Celebration view counter unavailable; using this device only.', result.error);
+    } catch (error) {
+      window.RiwaqDebug?.warn('Celebration view counter unavailable; using this device only.', error);
+    }
+    const period = item._birthday ? today.slice(0, 4) : 'global';
+    const key = `riwaq-celebration-total:${userId}:${item.id}:${period}`;
+    let count = 0;
+    try { count = Number(localStorage.getItem(key) || 0) || 0; } catch {}
+    if (count >= limit) return false;
+    try { localStorage.setItem(key, String(count + 1)); } catch {}
+    return true;
   }
 
   async function check() {
@@ -100,7 +172,7 @@
         const birthdayTemplate = birthdayTemplates.find(row => row.target_user_id === user.id) || birthdayTemplates.find(row => !row.target_user_id);
         const frequency = birthdayTemplate?.display_frequency || 'once_daily';
         const key = `riwaq-birthday-shown:${user.id}:${birthdayTemplate?.id || 'default'}:${today}`;
-        if (birthdayTemplate && (frequency === 'every_visit' || !localStorage.getItem(key))) {
+        if (birthdayTemplate && (frequency === 'every_visit' || frequency === 'once_total' || frequency === 'twice_total' || !localStorage.getItem(key))) {
           queue.push({ ...birthdayTemplate, title: birthdayTemplate.title || 'عيد ميلاد سعيد يا {name}!', body: birthdayTemplate.body || 'نتمنى لك عاماً مليئاً بالنجاح والفرح والإنجازات.', _key: key, _frequency: frequency, _birthday: true });
         }
         if (birthdayTemplate && frequency === 'all_day' && localStorage.getItem(key)) addAllDayReminder(profile.display_name || profile.username || 'تهنئة اليوم', birthdayTemplate, true);
@@ -111,17 +183,28 @@
         if (row.ends_at && Date.parse(row.ends_at) <= now) continue;
         const frequency = row.display_frequency || 'once_daily';
         const key = `riwaq-celebration-shown:${user.id}:${row.id}:${today}`;
-        if (frequency !== 'every_visit' && localStorage.getItem(key)) { if (frequency === 'all_day') addAllDayReminder(profile.display_name || profile.username || 'تهنئة اليوم', row, false); continue; }
+        if (!['every_visit', 'once_total', 'twice_total'].includes(frequency) && localStorage.getItem(key)) { if (frequency === 'all_day') addAllDayReminder(profile.display_name || profile.username || 'تهنئة اليوم', row, false); continue; }
         queue.push({ ...row, _key: key, _frequency: frequency });
       }
-      const showNext = (index) => {
+      const displayName = profile.display_name || profile.full_name || profile.username || user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'صديق رِواق';
+      const showNext = async (index) => {
         if (index >= queue.length) return;
         const item = queue[index];
-        if (item._frequency !== 'every_visit') localStorage.setItem(item._key, '1');
-        const displayName = profile.display_name || profile.full_name || profile.username || user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'صديق رِواق';
-        buildDialog(displayName, item, () => { if (item._frequency === 'all_day') addAllDayReminder(displayName, item, item._birthday === true); showNext(index + 1); }, item._birthday === true);
+        if (['once_total', 'twice_total'].includes(item._frequency)) {
+          const allowed = await claimTotalView(item, user.id);
+          if (!allowed) return showNext(index + 1);
+        } else if (item._frequency !== 'every_visit') {
+          localStorage.setItem(item._key, '1');
+        }
+        const greetingName = item.effect === 'new-year-fireworks' && profile.username
+          ? '@' + profile.username
+          : displayName;
+        buildDialog(greetingName, item, () => {
+          if (item._frequency === 'all_day') addAllDayReminder(displayName, item, item._birthday === true);
+          void showNext(index + 1);
+        }, item._birthday === true);
       };
-      showNext(0);
+      void showNext(0);
     } catch (error) { window.RiwaqDebug?.warn('Birthday / seasonal celebration unavailable', error); }
     finally { checking = false; }
   }

@@ -30,7 +30,7 @@
     $('trigger_type').value = 'birthday';
     if ($('audience')) $('audience').value = 'all';
     if ($('recipient_username')) $('recipient_username').value = '';
-    if ($('display_frequency')) $('display_frequency').value = 'once_daily';
+    if ($('display_frequency')) $('display_frequency').value = 'once_total';
     $('title').value = 'عيد ميلاد سعيد يا {name}!';
     $('body').value = 'نتمنى لك عاماً مليئاً بالنجاح والفرح والإنجازات.';
     $('effect').value = 'confetti';
@@ -62,7 +62,7 @@
   }
   function fill(row) {
     $('id').value = row.id;
-    for (const key of ['trigger_type','title','body','effect','custom_html','media_url','video_url','link_url','link_label','audience','display_frequency']) if ($(key)) $(key).value = row[key] || (key==='display_frequency'?'once_daily':'');
+    for (const key of ['trigger_type','title','body','effect','custom_html','media_url','video_url','link_url','link_label','audience','display_frequency']) if ($(key)) $(key).value = row[key] || (key==='display_frequency'?'once_total':'');
     if ($('recipient_username')) $('recipient_username').value = row.recipient_username || row.target_username || '';
     if ($('active')) $('active').checked = Boolean(row.active);
     $('starts_at').value = toLocal(row.starts_at);
@@ -77,7 +77,7 @@
       const card = document.createElement('article'); card.className='celebration-saved-card';
       const title = document.createElement('strong'); title.textContent = row.title;
       const audienceLabel = row.target_user_id ? `مستخدم محدد (${row.target_username || 'حساب مخصص'})` : (row.audience === 'students' ? 'الطلاب فقط' : 'كل المستخدمين المسجلين');
-      const frequencyLabel = ({once_daily:'مرة واحدة يومياً',all_day:'متاحة طوال اليوم',every_visit:'في كل زيارة'})[row.display_frequency] || 'مرة واحدة يومياً';
+      const frequencyLabel = ({once_total:'مرة واحدة لكل مستخدم',twice_total:'مرتين لكل مستخدم',once_daily:'مرة واحدة يومياً',all_day:'متاحة طوال اليوم',every_visit:'في كل زيارة'})[row.display_frequency] || 'مرة واحدة لكل مستخدم';
       const meta = document.createElement('p'); meta.textContent = (row.trigger_type === 'birthday' ? 'قالب عيد الميلاد · يوم ميلاد المستخدم' : `مناسبة بتاريخ محدد · ${row.starts_at ? new Date(row.starts_at).toLocaleString('ar-IQ') : 'بلا بداية'} — ${row.ends_at ? new Date(row.ends_at).toLocaleString('ar-IQ') : 'بلا نهاية'}`) + ` · النطاق: ${audienceLabel} · الظهور: ${frequencyLabel}`;
       const state = document.createElement('span'); state.className = row.active ? 'celebration-state is-active' : 'celebration-state'; state.textContent = row.active ? 'مفعّلة — تظهر للمستخدمين' : 'متوقفة — مخفية عن المستخدمين';
       const actions = document.createElement('div'); actions.className='celebration-card-actions';
@@ -121,7 +121,7 @@
       const end = trigger === 'seasonal' ? localDate($('ends_at').value) : null;
       if (trigger === 'seasonal' && (!start || !end || Date.parse(end) <= Date.parse(start))) throw new Error('حدد بداية ونهاية صحيحتين للمناسبة.');
       const payload = {
-        trigger_type: trigger, title: $('title').value.trim(), body: $('body').value.trim(), effect: $('effect').value, custom_html: $('custom_html').value.trim(), active: Boolean($('active')?.checked), audience: $('audience')?.value || 'all', display_frequency: $('display_frequency')?.value || 'once_daily', target_user_id: null, target_username: null,
+        trigger_type: trigger, title: $('title').value.trim(), body: $('body').value.trim(), effect: $('effect').value, custom_html: $('custom_html').value.trim(), active: Boolean($('active')?.checked), audience: $('audience')?.value || 'all', display_frequency: $('display_frequency')?.value || 'once_total', target_user_id: null, target_username: null,
         media_url: safeUrl($('media_url').value.trim()), video_url: safeUrl($('video_url').value.trim()),
         link_url: safeUrl($('link_url').value.trim()), link_label: $('link_label').value.trim() || 'عرض التفاصيل',
         starts_at: start, ends_at: end, updated_at: new Date().toISOString()
@@ -152,7 +152,15 @@
     finally { button.disabled=false; }
   });
   $('trigger_type').addEventListener('change',syncType);
-  $('effect').addEventListener('change',renderPreview);
+  $('effect').addEventListener('change', () => {
+    if ($('effect').value === 'new-year-fireworks') {
+      $('trigger_type').value = 'seasonal';
+      syncType();
+      if (!$('title').value.trim() || $('title').value.startsWith('عيد ميلاد سعيد')) $('title').value = 'HAPPY NEW YEAR 2027';
+      if (!$('body').value.trim() || $('body').value.startsWith('نتمنى لك عاماً')) $('body').value = 'كل عام وأنت بخير يا {name}، نتمنى لك سنة مليئة بالنجاح والفرح والإنجازات.';
+    }
+    renderPreview();
+  });
   $('title').addEventListener('input',renderPreview);
   $('body').addEventListener('input',renderPreview);
   $('custom_html').addEventListener('input',renderPreview);

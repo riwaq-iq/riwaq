@@ -157,6 +157,7 @@
     await window.RiwaqAdminScope?.reload(state);
     if (!supervisorOwner) applySupervisorSections();
     await loadAll();
+    if (supervisorOwner) await setupWeeklyScopeVisibility();
     dashboardLoaded = true;
     const target = location.hash.slice(1);
     const fallback = document.querySelector('.admin-sidebar [data-admin-tab]:not([hidden])')
@@ -2608,6 +2609,7 @@
     if (!result.error) {
       rooms = result.data || [];
       if (!weeklyEditorDirty) renderWeeklyEditor(weeklyDraft);
+      if (supervisorOwner) void setupWeeklyScopeVisibility();
     }
   });
   // Delegated navigation survives tab markup updates and prevents stale per-button handlers.
@@ -2645,6 +2647,92 @@
         f.elements[key].value = siteSettings[key];
     }
   }
+  async function setupWeeklyScopeVisibility() {
+    const root = $('#weekly-scope-visibility');
+    if (!root) return;
+    root.hidden = !supervisorOwner;
+    if (!supervisorOwner) return;
+    const department = $('#weekly-visibility-department');
+    const stage = $('#weekly-visibility-stage');
+    const room = $('#weekly-visibility-room');
+    const status = $('#weekly-scope-visibility-status');
+    const [departmentResult, stageResult, roomResult] = await Promise.all([
+      db.from('academic_departments').select('id,name,active').eq('active', true).order('name'),
+      db.from('academic_stages').select('id,name,department_id,active').eq('active', true).order('sort_order'),
+      db.from('riwaq_rooms').select('id,name,department_id,active').eq('active', true).order('name'),
+    ]);
+    const failure = [departmentResult, stageResult, roomResult].find((result) => result.error);
+    if (failure) {
+      status.textContent = 'تعذّر تحميل خيارات القسم والمرحلة والقاعة.';
+      return;
+    }
+    const departments = departmentResult.data || [];
+    const stages = stageResult.data || [];
+    const availableRooms = roomResult.data || [];
+    const fill = (select, rows, placeholder, value, label, selected = '') => {
+      select.replaceChildren(new Option(placeholder, ''), ...rows.map((row) => new Option(label(row), value(row))));
+      if (selected && rows.some((row) => value(row) === selected)) select.value = selected;
+    };
+    function refreshStages() {
+      const rows = stages.filter((row) => !department.value || row.department_id === department.value);
+      fill(stage, rows, 'كل المراحل', (row) => row.id, (row) => row.name);
+      refreshRooms();
+    }
+    function refreshRooms() {
+      const rows = availableRooms.filter((row) => !department.value || !row.department_id || row.department_id === department.value);
+      fill(room, rows, 'كل القاعات', (row) => row.id, (row) => row.name);
+    }
+    fill(department, departments, 'كل الأقسام', (row) => row.id, (row) => row.name);
+    refreshStages();
+    if (department.dataset.bound !== 'true') {
+      department.dataset.bound = 'true';
+      department.addEventListener('change', refreshStages);
+    }
+    for (const button of root.querySelectorAll('[data-weekly-scope-visible]')) {
+      if (button.dataset.bound === 'true') continue;
+      button.dataset.bound = 'true';
+      button.addEventListener('click', async () => {
+        const visible = button.dataset.weeklyScopeVisible === 'true';
+        const depId = department.value;
+        const stageId = stage.value;
+        const roomId = room.value;
+        if (!depId && !stageId && !roomId) {
+          status.textContent = 'اختر قسماً أو مرحلة أو قاعة واحدة على الأقل.';
+          return;
+        }
+        if (depId && stageId && !stages.some((row) => row.id === stageId && row.department_id === depId)) {
+          status.textContent = 'المرحلة المختارة لا تتبع القسم المحدد.';
+          return;
+        }
+        const scopeLabel = [
+          department.selectedOptions[0]?.textContent && depId ? department.selectedOptions[0].textContent : '',
+          stage.selectedOptions[0]?.textContent && stageId ? stage.selectedOptions[0].textContent : '',
+          room.selectedOptions[0]?.textContent && roomId ? room.selectedOptions[0].textContent : '',
+        ].filter(Boolean).join(' · ');
+        if (!confirm(`${visible ? 'إظهار' : 'إخفاء'} فترات الجدول الأسبوعي ضمن النطاق: ${scopeLabel}؟`)) return;
+        button.disabled = true;
+        status.textContent = visible ? 'جارٍ إظهار الفترات المطابقة…' : 'جارٍ إخفاء الفترات المطابقة…';
+        try {
+          let query = db.from('weekly_schedule_slots').update({ is_visible: visible }).select('id');
+          if (depId) query = query.eq('academic_department_id', depId);
+          if (stageId) query = query.eq('academic_stage_id', stageId);
+          if (roomId) query = query.eq('room_id', roomId);
+          const result = await query;
+          if (result.error) throw result.error;
+          const count = result.data?.length || 0;
+          await loadAll();
+          status.textContent = count
+            ? `${visible ? 'تم إظهار' : 'تم إخفاء'} ${count} فترة من الجدول الأسبوعي ضمن النطاق المحدد.`
+            : 'لم تُعثر على فترات مطابقة لهذا النطاق.';
+        } catch (error) {
+          status.textContent = 'تعذّر تغيير ظهور الجدول: ' + errorText(error);
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+  }
+
   function paintWeeklyHomeVisibility() {
     const button = $('#weekly-home-visibility');
     if (!button) return;

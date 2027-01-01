@@ -27,7 +27,7 @@
     <script defer="" src="assets/js/admin-academic.js?v=81"></script>
     <script defer src="assets/js/campus-admin.js?v=122"></script>
     <script defer src="assets/js/campus-bulk.js?v=127"></script>
-    <script defer="" src="assets/js/admin.js?v=128"></script>
+    <script defer="" src="assets/js/admin.js?v=133"></script>
     <link rel="stylesheet" href="assets/css/campus.css?v=121">
     <script defer="" src="assets/js/review-v42.js?v=77"></script>
     <script src="assets/js/theme.js?v=77"></script>
@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="assets/css/permission-editor-v100.css?v=100">
   <link rel="stylesheet" href="assets/css/admin-contact-v100.css?v=100">
 <link rel="stylesheet" href="assets/css/footer-sticky-v100.css?v=101">
-    <link rel="stylesheet" href="assets/css/admin-celebrations-v110.css?v=110" />
+    <link rel="stylesheet" href="assets/css/admin-celebrations-v110.css?v=133" />
       <link rel="stylesheet" href="assets/css/admin-exams-v109.css?v=128" />
       <link href="assets/css/admin-accounts-v125.css?v=125" rel="stylesheet" />
     <link rel="stylesheet" href="assets/css/admin-bulk-v127.css?v=128">
@@ -586,6 +586,22 @@
                     <ul></ul>
                   </div>
                 </div>
+                <section class="weekly-scope-visibility" id="weekly-scope-visibility" hidden aria-labelledby="weekly-scope-visibility-title">
+                  <div>
+                    <h3 id="weekly-scope-visibility-title">إظهار أو إخفاء الجدول حسب النطاق</h3>
+                    <p>يمكنك إخفاء فترات الجدول الأسبوعي أو إظهارها لقسم أو مرحلة أو قاعة محددة. اختر أكثر من محدد لتضييق النطاق.</p>
+                  </div>
+                  <div class="weekly-scope-visibility-fields">
+                    <label>القسم<select id="weekly-visibility-department"><option value="">كل الأقسام</option></select></label>
+                    <label>المرحلة<select id="weekly-visibility-stage"><option value="">كل المراحل</option></select></label>
+                    <label>القاعة<select id="weekly-visibility-room"><option value="">كل القاعات</option></select></label>
+                  </div>
+                  <div class="weekly-scope-visibility-actions">
+                    <button class="button button-secondary" type="button" data-weekly-scope-visible="false">إخفاء الجدول لهذا النطاق</button>
+                    <button class="button button-primary" type="button" data-weekly-scope-visible="true">إظهار الجدول لهذا النطاق</button>
+                  </div>
+                  <p id="weekly-scope-visibility-status" role="status"></p>
+                </section>
                 <details class="rv58-optional" id="rv58-weekly-history">
                   <summary>نسخ الجدول السابقة</summary>
                   <div id="rv58-weekly-versions"></div>
@@ -878,6 +894,14 @@
                     </label>
                   </div>
                   <div data-audience></div>
+                  <div class="grid">
+                    <label>عدد مرات الظهور لكل مستخدم
+                      <select name="display_limit"><option value="1">مرة واحدة لكل مستخدم</option><option value="2">مرتين لكل مستخدم</option></select>
+                    </label>
+                    <label>اسم مستخدم محدد <small>(اختياري — اتركه فارغاً ليظهر للجمهور المحدد)</small>
+                      <input name="recipient_username" maxlength="80" autocomplete="off" placeholder="username" />
+                    </label>
+                  </div>
                   <label>
                     عنوان الإعلان
                     <input maxlength="180" minlength="2" name="title" required="" />
@@ -988,12 +1012,12 @@
                     <label class="celebration-active-toggle"><input type="checkbox" name="active" checked> تفعيل المناسبة وعرضها للمستخدمين</label>
                     <label>نطاق العرض<select name="audience"><option value="all">كل المستخدمين المسجلين</option><option value="students">الطلاب فقط</option></select></label>
                     <label>المستلم المحدد <small>(اختياري — اكتب اسم المستخدم، واتركه فارغاً للجميع حسب النطاق)</small><input name="recipient_username" maxlength="80" autocomplete="off" placeholder="username"></label>
-                    <label>طريقة الظهور<select name="display_frequency"><option value="once_daily">مرة واحدة في اليوم</option><option value="all_day">تبقى متاحة طوال اليوم</option><option value="every_visit">في كل مرة يفتح فيها الموقع</option></select></label>
+                    <label>طريقة الظهور<select name="display_frequency"><option value="once_total">مرة واحدة لكل مستخدم</option><option value="twice_total">مرتين لكل مستخدم</option><option value="once_daily">مرة واحدة في اليوم</option><option value="all_day">تبقى متاحة طوال اليوم</option><option value="every_visit">في كل مرة يفتح فيها الموقع</option></select></label>
                     <label>نوع المناسبة<select name="trigger_type" required><option value="birthday">تهنئة عيد الميلاد الشخصية</option><option value="seasonal">احتفال موسمي / مناسبة عامة</option></select></label>
                     <label>عنوان التهنئة<input name="title" maxlength="140" required placeholder="عيد ميلاد سعيد يا {name}!" /></label>
                     <label class="celebration-wide">نص التهنئة<textarea name="body" rows="3" maxlength="2000" placeholder="اكتب رسالة التهنئة. يمكنك إدراج {name} لعرض اسم المستخدم..."></textarea></label>
                     <label class="celebration-wide">كود حركة مخصص (HTML + CSS فقط)<textarea name="custom_html" rows="7" maxlength="12000" dir="ltr" spellcheck="false" placeholder="الصق هنا تصميم HTML/CSS متحركاً مثل CSS keyframes..."></textarea></label>
-                    <label>الحركة والمؤثر<select name="effect"><option value="confetti">قصاصات احتفالية</option><option value="balloons">بالونات متحركة</option><option value="stars">نجوم لامعة</option><option value="fireworks">ألعاب نارية</option><option value="none">بدون حركة</option></select></label>
+                    <label>الحركة والمؤثر<select name="effect"><option value="confetti">قصاصات احتفالية</option><option value="balloons">بالونات متحركة</option><option value="stars">نجوم لامعة</option><option value="fireworks">ألعاب نارية بسيطة</option><option value="new-year-fireworks">احتفال رأس السنة 2027 — مشهد الألعاب النارية</option><option value="none">بدون حركة</option></select></label>
                     <label>رابط صورة أو GIF<input name="media_url" type="url" placeholder="https://..." /></label>
                     <label>رابط فيديو (اختياري)<input name="video_url" type="url" placeholder="https://..." /></label>
                     <label>رابط إضافي (اختياري)<input name="link_url" type="url" placeholder="https://..." /></label>
@@ -1460,12 +1484,12 @@
     <script defer="" src="assets/js/attachments-admin-v41.js?v=100"></script>
     <script defer="" src="assets/js/attachments-inline-v43.js?v=100"></script>
     <script defer="" src="assets/js/site-palette.js?v=77"></script>
-    <script defer src="assets/js/publication-tools-v60.js?v=77"></script>
+    <script defer src="assets/js/publication-tools-v60.js?v=133"></script>
     <script defer="" src="assets/js/notifications-admin-v50.js?v=127"></script>
-    <script defer="" src="assets/js/overlays-admin-v48.js?v=77"></script>
+    <script defer="" src="assets/js/overlays-admin-v48.js?v=133"></script>
     <script defer="" src="assets/js/admin-posts-v55.js?v=104"></script>
     <script defer src="assets/js/academic-admin.js?v=108"></script>
-    <script defer src="assets/js/admin-celebrations-v110.js?v=110"></script>
+    <script defer src="assets/js/admin-celebrations-v110.js?v=133"></script>
     <script defer src="assets/js/admin-university-v56.js?v=99"></script>
     <template id="riwaq-audience-template">
       <fieldset class="rv57-audience">

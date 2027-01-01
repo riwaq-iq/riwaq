@@ -47,6 +47,7 @@
           .select(
             [
               'id',
+              'university_id',
               'display_name',
               'email',
               'username',
@@ -189,6 +190,97 @@
         event.preventDefault(); const button=event.submitter; button.disabled=true; accountStatus.textContent='جارٍ حفظ البيانات…';
         try { await accountAction('update',{display_name:by('detail-edit-name').value.trim(),username:by('detail-edit-username').value.trim(),job_title:by('detail-edit-job').value.trim()}); accountStatus.textContent='تم تحديث بيانات الحساب.'; profile=await readProfile(); by('detail-name').textContent=profile.display_name; }
         catch(error){accountStatus.textContent=error.message;} finally{button.disabled=false;}
+      });
+      async function setupStudyPathEditor() {
+        const form = by('detail-study-path-form');
+        const pathStatus = by('detail-study-path-status');
+        if (!form || !pathStatus) return;
+        const departmentSelect = by('detail-study-department');
+        const stageSelect = by('detail-study-stage');
+        const shiftSelect = by('detail-study-shift');
+        const groupSelect = by('detail-study-group');
+        const [departmentResult, stageResult, groupResult] = await Promise.all([
+          db.from('academic_departments').select('id,name,university_id,active').eq('active', true).order('name'),
+          db.from('academic_stages').select('id,name,department_id,active').eq('active', true).order('sort_order'),
+          db.from('academic_groups').select('id,code,stage_id,shift,active').eq('active', true).order('code'),
+        ]);
+        const failed = [departmentResult, stageResult, groupResult].find((result) => result.error);
+        if (failed) {
+          pathStatus.textContent = 'تعذّر تحميل خيارات المسار الدراسي. تحقق من صلاحيات قراءة الهيكل الجامعي.';
+          return;
+        }
+        const departments = (departmentResult.data || []).filter((row) => !profile.university_id || row.university_id === profile.university_id);
+        const stages = stageResult.data || [];
+        const groups = groupResult.data || [];
+        const setOptions = (select, rows, label, valueOf, textOf, selected) => {
+          select.replaceChildren(new Option(label, ''), ...rows.map((row) => new Option(textOf(row), valueOf(row))));
+          if (selected && rows.some((row) => valueOf(row) === selected)) select.value = selected;
+        };
+        function fillStages(selected = '') {
+          const rows = stages.filter((row) => row.department_id === departmentSelect.value);
+          setOptions(stageSelect, rows, 'اختر المرحلة', (row) => row.id, (row) => row.name, selected);
+          fillGroups();
+        }
+        function fillGroups(selected = '') {
+          const rows = groups.filter((row) => row.stage_id === stageSelect.value && row.shift === shiftSelect.value);
+          setOptions(groupSelect, rows, 'اختر المجموعة', (row) => row.id, (row) => 'المجموعة ' + row.code, selected);
+        }
+        setOptions(departmentSelect, departments, 'اختر القسم', (row) => row.id, (row) => row.name, profile.academic_department_id);
+        shiftSelect.value = ['morning', 'evening'].includes(profile.study_shift) ? profile.study_shift : 'morning';
+        fillStages(profile.academic_stage_id);
+        fillGroups(profile.academic_group_id);
+        departmentSelect.addEventListener('change', () => fillStages());
+        stageSelect.addEventListener('change', () => fillGroups());
+        shiftSelect.addEventListener('change', () => fillGroups());
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (!departmentSelect.value || !stageSelect.value || !groupSelect.value) {
+            pathStatus.textContent = 'اختر القسم والمرحلة والدوام والمجموعة.';
+            return;
+          }
+          const button = event.submitter || form.querySelector('[type="submit"]');
+          button.disabled = true;
+          pathStatus.textContent = 'جارٍ تحديث المسار الدراسي…';
+          try {
+            const result = await db.functions.invoke('riwaq-create-supervisor', {
+              body: {
+                action: 'update_study_path', user_id: id,
+                department_id: departmentSelect.value, stage_id: stageSelect.value,
+                group_id: groupSelect.value, shift: shiftSelect.value,
+              },
+            });
+            if (result.error) {
+              let body = null;
+              try { if (result.error.context?.json) body = await result.error.context.json(); } catch {}
+              throw new Error(body?.error || 'تعذّر تحديث المسار. تحقق من إعادة نشر وظيفة إدارة الحسابات.');
+            }
+            if (result.data?.updated !== true) throw new Error(result.data?.error || 'لم يتم تأكيد تحديث المسار.');
+            profile = await readProfile();
+            const [depName, stageName, groupName] = await Promise.all([
+              readName('academic_departments', 'name', profile.academic_department_id),
+              readName('academic_stages', 'name', profile.academic_stage_id),
+              readName('academic_groups', 'code', profile.academic_group_id),
+            ]);
+            const values = {
+              'القسم': depName || profile.department,
+              'المرحلة': stageName || profile.stage,
+              'الدوام': ({ morning: 'صباحي', evening: 'مسائي' })[profile.study_shift],
+              'المجموعة': groupName || profile.group_code,
+            };
+            for (const card of fields.children) {
+              const label = card.querySelector('small')?.textContent;
+              if (values[label] !== undefined) card.querySelector('strong').textContent = values[label] || 'غير محدد';
+            }
+            pathStatus.textContent = 'تم تحديث المسار الدراسي لهذا الحساب بنجاح.';
+          } catch (error) {
+            pathStatus.textContent = error.message || 'تعذّر تحديث المسار الدراسي.';
+          } finally {
+            button.disabled = false;
+          }
+        });
+      }
+      setupStudyPathEditor().catch(() => {
+        by('detail-study-path-status').textContent = 'تعذّر تحميل محرر المسار الدراسي.';
       });
       by('detail-disable-account').addEventListener('click',async()=>{if(!confirm('سيُمنع هذا الطالب من تسجيل الدخول. هل تريد التعطيل؟'))return;try{await accountAction('disable');accountStatus.textContent='تم تعطيل الحساب.';}catch(error){accountStatus.textContent=error.message;}});
       by('detail-enable-account').addEventListener('click',async()=>{try{await accountAction('enable');accountStatus.textContent='تمت إعادة تفعيل الحساب.';}catch(error){accountStatus.textContent=error.message;}});

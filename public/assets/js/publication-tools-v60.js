@@ -112,7 +112,9 @@
       }
       if (data.already_sent) return 'سبق إرسال هذا المنشور أو أن الإرسال جارٍ.';
       if (!data.filtered) return 'لا توجد أجهزة مشتركة تطابق الجمهور وخيارات الاشتراك.';
-      return `أُرسل إلى ${data.sent} جهاز، وتعذّر الإرسال إلى ${data.failed}.`;
+      const reasonLabels = { provider_401: 'رفض المصادقة 401', provider_403: 'رفض مفتاح الإرسال 403', provider_404: 'اشتراك غير موجود 404', provider_410: 'اشتراك منتهي 410', invalid_endpoint: 'عنوان اشتراك غير مدعوم' };
+      const reasons = Object.entries(data.failure_reasons || {}).map(([key, count]) => `${reasonLabels[key] || key}: ${count}`).join('، ');
+      return `أُرسل إلى ${data.sent} جهاز، وتعذّر الإرسال إلى ${data.failed}.${reasons ? ' تفاصيل الفشل: ' + reasons : ''}`;
     } catch {
       return 'تعذّر الاتصال بخدمة إرسال الهاتف.';
     }

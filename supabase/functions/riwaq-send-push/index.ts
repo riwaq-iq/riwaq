@@ -139,11 +139,16 @@ Deno.serve(async (request) => {
     });
     let sent = 0;
     let failed = 0;
+    const failureReasons: Record<string, number> = {};
+    const markFailure = (reason: string) => {
+      failureReasons[reason] = (failureReasons[reason] || 0) + 1;
+      failed++;
+    };
     for (let start = 0; start < recipients.length; start += 12) {
       await Promise.all(
         recipients.slice(start, start + 12).map(async (recipient) => {
           if (!isPushEndpoint(recipient.endpoint)) {
-            failed++;
+            markFailure('invalid_endpoint');
             return;
           }
           try {
@@ -157,8 +162,9 @@ Deno.serve(async (request) => {
             );
             sent++;
           } catch (error) {
-            failed++;
-            const code = (error as { statusCode?: number })?.statusCode;
+            const detail = error as { statusCode?: number; name?: string };
+            const code = Number(detail?.statusCode || 0);
+            markFailure(code ? `provider_${code}` : `provider_${String(detail?.name || 'unknown').slice(0, 40)}`);
             if (code === 404 || code === 410) {
               await service.from('riwaq_push_subscriptions').delete().eq('id', recipient.id);
             }
@@ -176,7 +182,8 @@ Deno.serve(async (request) => {
       await log.delete().eq('source', source).eq('publication_id', id);
     }
     audit(action, sent > 0 ? 'sent' : 'all_failed');
-    return respond(200, { sent, failed, filtered: recipients.length });
+    if (failed) console.warn(JSON.stringify({ event: 'push_delivery_failures', failure_reasons: failureReasons }));
+    return respond(200, { sent, failed, filtered: recipients.length, failure_reasons: failureReasons });
   } catch (error) {
     if (error instanceof Response) {
       audit(action, 'invalid_payload');
