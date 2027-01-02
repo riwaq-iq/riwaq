@@ -32,8 +32,24 @@
     const holder = node('div');
     holder.dataset.riwaqOverlay = r.id;
     holder.className = isPopup ? 'rv48-popup-backdrop' : 'rv48-urgent';
+    if (isPopup) {
+      // Keep popup geometry independent from stale or overridden site styles.
+      Object.assign(holder.style, {
+        position: 'fixed', inset: '0', zIndex: '2147483000',
+        display: 'grid', placeItems: 'center', boxSizing: 'border-box',
+        width: '100%', height: '100%', minHeight: '100vh',
+        padding: '16px', overflowY: 'auto',
+        background: 'rgba(6, 11, 24, .78)',
+        backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)'
+      });
+    }
     const box = node('section');
     box.className = 'rv48-notice';
+    if (isPopup) Object.assign(box.style, {
+      position: 'relative', width: 'min(100%, 520px)', maxWidth: '520px',
+      maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', boxSizing: 'border-box',
+      margin: 'auto'
+    });
     box.setAttribute('role', isPopup ? 'dialog' : 'status');
     if (isPopup) box.setAttribute('aria-modal', 'true');
     const close = node('button', '×');
@@ -65,6 +81,13 @@
     }
     holder.append(box);
     if (isPopup) {
+      const previousOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+      const dismiss = () => {
+        holder.remove();
+        document.documentElement.style.overflow = previousOverflow;
+      };
+      close.onclick = dismiss;
       holder.addEventListener('click', (e) => {
         if (e.target === holder) close.click();
       });

@@ -140,6 +140,7 @@ Deno.serve(async (request) => {
     let sent = 0;
     let failed = 0;
     const failureReasons: Record<string, number> = {};
+    const providerDetails: Record<string, number> = {};
     const markFailure = (reason: string) => {
       failureReasons[reason] = (failureReasons[reason] || 0) + 1;
       failed++;
@@ -162,9 +163,14 @@ Deno.serve(async (request) => {
             );
             sent++;
           } catch (error) {
-            const detail = error as { statusCode?: number; name?: string };
+            const detail = error as { statusCode?: number; name?: string; body?: unknown; message?: string };
             const code = Number(detail?.statusCode || 0);
             markFailure(code ? `provider_${code}` : `provider_${String(detail?.name || 'unknown').slice(0, 40)}`);
+            // Provider response text distinguishes VAPID/authentication errors from stale subscriptions.
+            const raw = typeof detail?.body === 'string' ? detail.body : String(detail?.message || detail?.name || 'unknown');
+            const safe = raw.replace(/[\r\n\t]+/g, ' ').replace(/https?:\/\/[^\s]+/g, '[endpoint]').slice(0, 240);
+            const diagnostic = `${code || 'no_status'}:${safe}`;
+            providerDetails[diagnostic] = (providerDetails[diagnostic] || 0) + 1;
             if (code === 404 || code === 410) {
               await service.from('riwaq_push_subscriptions').delete().eq('id', recipient.id);
             }
@@ -182,7 +188,7 @@ Deno.serve(async (request) => {
       await log.delete().eq('source', source).eq('publication_id', id);
     }
     audit(action, sent > 0 ? 'sent' : 'all_failed');
-    if (failed) console.warn(JSON.stringify({ event: 'push_delivery_failures', failure_reasons: failureReasons }));
+    if (failed) console.warn(JSON.stringify({ event: 'push_delivery_failures', failure_reasons: failureReasons, provider_details: providerDetails }));
     return respond(200, { sent, failed, filtered: recipients.length, failure_reasons: failureReasons });
   } catch (error) {
     if (error instanceof Response) {

@@ -1,12 +1,14 @@
 .rv48-popup-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 99992;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
   background: #060b19bd;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid !important;
+  place-items: center !important;
   overflow-y: auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
   padding: 20px;
   backdrop-filter: blur(8px);
 }
