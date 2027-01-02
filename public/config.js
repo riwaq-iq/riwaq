@@ -5,7 +5,7 @@ window.PORTAL_CONFIG = {
   SITE_TITLE: "رِواق الجامعي",
   // اجعلها true فقط إذا أردت أن تستبدل إعدادات Supabase نصوص HTML.
   USE_DATABASE_HERO_CONTENT: false,
-  PUSH_VAPID_PUBLIC_KEY: 'BJ97fKTZSlQ9f86xC5l3pHn2u0HYvdbgRJ8TLQuNCf7gg4lZl_worrF6bpRTk18QXD3d19PqF-2-yvh5Aqq9c50',
+  PUSH_VAPID_PUBLIC_KEY: 'BOb0Z097vG4Z0Zht09b5UoW26DW0hJjIGL7O7cmPSEPhtDR0iCB_YeUYNdpFAVa9be5SSF7SeGMwIpmY6sscY-o',
   TELEGRAM_URL: 'https://t.me/riwaq_iq',   // مثال: https://t.me/اسم_القناة
   WHATSAPP_URL: '',   // مثال: https://whatsapp.com/channel/XXXXXXXX
   CONTACT_EMAIL: '',  // مثال: support@example.com
