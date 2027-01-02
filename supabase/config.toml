@@ -1,5 +1,0 @@
-[functions.riwaq-login-username]
-verify_jwt = false
-
-[functions.riwaq-contact]
-verify_jwt = false
